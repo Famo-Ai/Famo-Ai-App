@@ -4,1092 +4,1181 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>FAMO AI</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Fira+Code:wght@400;600&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg-deep: #0b021d;
-      --bg-mid: #1d0742;
-      --purple-neon: #b84dff;
-      --purple-bright: #d946ef;
-      --blue-glow: #38bdf8;
-      --pink-neon: #f472b6;
-      --card-glass: rgba(29, 9, 64, 0.78);
-      --card-border: rgba(192, 132, 252, 0.45);
-      --text-main: #ffffff;
-      --text-muted: #d8b4fe;
-      --gold: #f5c542;
-      --code-bg: #0c051c;
-      --nav-bg: rgba(18, 5, 42, 0.92);
+      --bg-1: #5a38e8;
+      --bg-2: #7e5cf6;
+      --bg-3: #efe9ff;
+      --surface: rgba(255, 255, 255, 0.88);
+      --surface-soft: #f6f2ff;
+      --ink: #211547;
+      --muted: #68599d;
+      --accent: #6c47ff;
+      --accent-2: #a07dff;
+      --glow: #ff2e7e;
+      --border: rgba(108, 71, 255, 0.18);
+      --shadow: 0 16px 36px rgba(59, 32, 158, 0.16);
     }
 
-    * {
-      box-sizing: border-box;
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
       margin: 0;
       padding: 0;
-      -webkit-tap-highlight-color: transparent;
-      font-family: 'Cairo', system-ui, -apple-system, sans-serif;
-    }
-
-    body {
-      background: #060110;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      min-height: 100vh;
-      color: var(--text-main);
+      height: 100%;
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      background: linear-gradient(180deg, var(--bg-1) 0%, var(--bg-2) 34%, var(--bg-3) 70%, var(--bg-3) 100%);
+      color: var(--ink);
       overflow: hidden;
     }
 
-    .app-frame {
-      width: 100%;
-      max-width: 430px;
-      height: 100vh;
-      max-height: 920px;
+    .shine {
       position: relative;
       overflow: hidden;
-      background: radial-gradient(circle at 50% 8%, #5b1bb8 0%, #1d0742 42%, #0a021a 100%);
-      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.9), 0 0 60px rgba(184, 77, 255, 0.3);
-      touch-action: pan-y;
     }
-
-    @media (min-width: 500px) {
-      .app-frame {
-        height: 92vh;
-        border-radius: 38px;
-        border: 2.5px solid rgba(217, 70, 239, 0.45);
-      }
-    }
-
-    /* Animated Aurora & Stars */
-    .aurora {
+    .shine::after {
+      content: "";
       position: absolute;
-      width: 260px;
-      height: 260px;
-      border-radius: 50%;
-      filter: blur(80px);
-      opacity: 0.38;
+      top: -45%;
+      left: -135%;
+      width: 65%;
+      height: 190%;
+      background: linear-gradient(
+        115deg,
+        transparent 0%,
+        rgba(255, 255, 255, 0.12) 35%,
+        rgba(255, 255, 255, 0.62) 50%,
+        rgba(255, 255, 255, 0.12) 65%,
+        transparent 100%
+      );
+      transform: skewX(-18deg);
+      animation: sweep 3.6s ease-in-out infinite;
       pointer-events: none;
-      z-index: 0;
-      animation: drift 9s ease-in-out infinite alternate;
     }
-    .aurora-1 { background: #d946ef; top: -60px; right: -40px; }
-    .aurora-2 { background: #38bdf8; bottom: 90px; left: -80px; animation-delay: -4s; }
-    @keyframes drift {
-      from { transform: translate(0, 0) scale(1); }
-      to { transform: translate(22px, 32px) scale(1.15); }
+    @keyframes sweep {
+      0%, 60% { left: -135%; }
+      100% { left: 175%; }
     }
 
-    .stars {
+    /* شعار F + Ai المتحرك داخل حلقة مضيئة (SVG + CSS) */
+    .famo-orbit-wrap {
+      position: relative;
+      display: grid;
+      place-items: center;
+      border-radius: 999px;
+    }
+    .orbit-ring {
       position: absolute;
       inset: 0;
-      pointer-events: none;
-      background-image:
-        radial-gradient(2px 2px at 14% 12%, #fff, transparent),
-        radial-gradient(1.5px 1.5px at 78% 18%, #f472b6, transparent),
-        radial-gradient(2px 2px at 88% 42%, #e9d5ff, transparent),
-        radial-gradient(1.5px 1.5px at 22% 58%, #fff, transparent),
-        radial-gradient(2px 2px at 62% 76%, #c084fc, transparent),
-        radial-gradient(1.5px 1.5px at 45% 28%, #38bdf8, transparent);
-      opacity: 0.85;
-      z-index: 0;
-      animation: twinkle 4s ease-in-out infinite alternate;
+      border-radius: 999px;
+      border: 2.5px solid transparent;
+      border-top-color: #ff4d94;
+      border-right-color: #b78aff;
+      filter: drop-shadow(0 0 12px rgba(255, 77, 148, 0.65));
+      animation: orbitSpin 2.4s linear infinite;
     }
-    @keyframes twinkle { from { opacity: 0.5; } to { opacity: 1; } }
+    .orbit-ring.reverse {
+      inset: 8%;
+      border-top-color: transparent;
+      border-bottom-color: #7b5cff;
+      border-left-color: #ff85b8;
+      animation: orbitSpinRev 3.2s linear infinite;
+    }
+    .famo-glyph-orbit {
+      position: relative;
+      z-index: 2;
+      animation: glyphOrbitPulse 2.4s ease-in-out infinite;
+      filter: drop-shadow(0 0 14px rgba(255, 77, 148, 0.55));
+    }
+    @keyframes orbitSpin { to { transform: rotate(360deg); } }
+    @keyframes orbitSpinRev { to { transform: rotate(-360deg); } }
+    @keyframes glyphOrbitPulse {
+      0%, 100% { transform: scale(0.96) rotate(-2deg); }
+      50% { transform: scale(1.05) rotate(2deg); }
+    }
 
-    /* Screens */
-    .screen {
-      position: absolute;
+    /* شاشة الدخول المظلمة */
+    #splash {
+      position: fixed;
       inset: 0;
+      z-index: 300;
+      background: radial-gradient(circle at center, #1b0d2e 0%, #07050c 72%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      transition: opacity 0.5s ease, visibility 0.5s ease;
+    }
+    #splash.hide { opacity: 0; visibility: hidden; }
+    .splash-brand {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 6px;
+      color: #fff;
+      font-weight: 900;
+      letter-spacing: 1px;
+    }
+    .splash-brand .ai-tag {
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 13px;
+      background: linear-gradient(135deg, #ff3b88, #7b5cff);
+      box-shadow: 0 0 16px rgba(255, 59, 136, 0.6);
+      margin-right: -6px;
+    }
+
+    /* التسجيل لأول مرة */
+    #onboarding {
+      position: fixed;
+      inset: 0;
+      z-index: 220;
       display: none;
       flex-direction: column;
-      z-index: 2;
-      overflow-y: auto;
-      scrollbar-width: none;
-      padding-bottom: 92px;
-    }
-    .screen::-webkit-scrollbar { display: none; }
-    .screen.active { display: flex; animation: screenIn 0.28s cubic-bezier(0.22, 1, 0.36, 1); }
-
-    @keyframes screenIn {
-      from { opacity: 0; transform: translateX(18px) scale(0.985); }
-      to { opacity: 1; transform: translateX(0) scale(1); }
-    }
-
-    /* Sheen / Gloss */
-    .shine { position: relative; overflow: hidden; }
-    .shine::after {
-      content: '';
-      position: absolute;
-      top: -50%;
-      left: -60%;
-      width: 45%;
-      height: 200%;
-      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.28), transparent);
-      transform: rotate(25deg);
-      animation: sheen 5s ease-in-out infinite;
-      pointer-events: none;
-    }
-    @keyframes sheen {
-      0%, 72% { left: -60%; }
-      100% { left: 135%; }
-    }
-
-    /* Top Bar */
-    .top-bar {
-      display: flex;
       justify-content: space-between;
-      align-items: center;
-      padding: 14px 18px 8px;
-      position: relative;
-      z-index: 5;
+      padding: 48px 22px 30px;
+      background: linear-gradient(180deg, #5634e4 0%, #7d5cf6 54%, #efe9ff 100%);
+    }
+    #onboarding.show { display: flex; }
+    .onboard-card {
+      background: var(--surface);
+      backdrop-filter: blur(18px);
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      padding: 26px 20px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .input-box {
+      width: 100%;
+      padding: 13px 15px;
+      border-radius: 16px;
+      border: 1.5px solid var(--border);
+      background: #faf8ff;
+      color: var(--ink);
+      font-size: 15px;
+      outline: none;
+    }
+    .btn-primary {
+      width: 100%;
+      padding: 14px 18px;
+      border: none;
+      border-radius: 18px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 12px 24px rgba(108, 71, 255, 0.34);
     }
 
-    .icon-btn {
-      width: 40px;
-      height: 40px;
-      border-radius: 50%;
-      border: 1px solid var(--card-border);
-      background: rgba(255, 255, 255, 0.08);
-      color: #fff;
+    /* هيكل التطبيق مع نزول القوائم لتحت شوية */
+    .app {
+      height: 100%;
+      max-width: 520px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      padding-top: env(safe-area-inset-top, 14px);
+    }
+    .topbar {
       display: flex;
       align-items: center;
-      justify-content: center;
-      font-size: 18px;
-      cursor: pointer;
-      backdrop-filter: blur(10px);
-      transition: transform 0.15s;
+      justify-content: space-between;
+      padding: 22px 18px 12px;
+      color: #fff;
     }
-    .icon-btn:active { transform: scale(0.9); }
-
-    .pro-badge {
-      background: linear-gradient(135deg, #2b1a06, #573409);
-      border: 1px solid var(--gold);
-      color: var(--gold);
-      padding: 4px 12px;
-      border-radius: 20px;
+    .icon-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(255, 255, 255, 0.16);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+    .wordmark {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      font-weight: 900;
+      font-size: 18px;
+    }
+    .wordmark .ai-inline {
+      font-size: 12px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #ff3b88, #8a63ff);
+      margin-right: -4px;
+    }
+    .pro-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.22);
+      border: 1px solid rgba(255, 255, 255, 0.32);
+      color: #fff;
       font-size: 12px;
       font-weight: 800;
-      box-shadow: 0 0 16px rgba(245, 197, 66, 0.35);
     }
 
-    .butterfly-glow {
-      filter: drop-shadow(0 0 16px #d946ef) drop-shadow(0 0 30px #a855f7);
-      animation: floatY 3.2s ease-in-out infinite;
-    }
-    @keyframes floatY {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-8px); }
-    }
-
-    /* Robot Slot (PNG fallback to SVG) */
-    .robot-img {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-      filter: drop-shadow(0 0 22px rgba(217, 70, 239, 0.7));
-    }
-
-    /* Splash */
-    #screen-splash {
-      justify-content: space-between;
-      align-items: center;
-      padding: 22px 22px 34px;
-      text-align: center;
-    }
-    .splash-title {
-      font-size: 42px;
-      font-weight: 900;
-      letter-spacing: 2px;
-      background: linear-gradient(180deg, #fff 15%, #f5d0fe 65%, #c084fc 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      text-shadow: 0 0 35px rgba(217, 70, 239, 0.65);
-    }
-    .splash-sub { font-size: 14px; font-weight: 700; color: #f3e8ff; letter-spacing: 1px; }
-    .splash-desc { font-size: 15px; color: #e9d5ff; margin-top: 4px; }
-
-    .robot-stage {
-      position: relative;
-      width: 210px;
-      height: 210px;
+    /* شريط التطبيقات المصغرة (Mini-Apps) */
+    .mini-switcher {
       display: flex;
-      align-items: center;
-      justify-content: center;
+      gap: 8px;
+      padding: 0 16px 10px;
+      overflow-x: auto;
+      scrollbar-width: none;
     }
-
-    .btn-primary-pill {
-      width: 100%;
-      max-width: 320px;
-      height: 54px;
-      border-radius: 30px;
-      border: 1.5px solid rgba(240, 171, 252, 0.65);
-      background: linear-gradient(90deg, #4c1d95 0%, #9333ea 50%, #c026d3 100%);
+    .mini-switcher::-webkit-scrollbar { display: none; }
+    .mini-tab {
+      flex-shrink: 0;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(255, 255, 255, 0.14);
       color: #fff;
-      font-size: 18px;
-      font-weight: 800;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0 22px;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 700;
       cursor: pointer;
-      box-shadow: 0 10px 28px rgba(147, 51, 234, 0.6), inset 0 1px 10px rgba(255,255,255,0.3);
+    }
+    .mini-tab.active {
+      background: #fff;
+      color: var(--accent);
     }
 
-    /* Home */
-    .hero-home {
-      padding: 4px 18px 10px;
+    /* التنقل السلس بين الصفحات */
+    .pages {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+    }
+    .page {
+      position: absolute;
+      inset: 0;
+      overflow-y: auto;
+      padding: 6px 16px 22px;
+      scrollbar-width: none;
+      opacity: 0;
+      transform: translateY(16px) scale(0.985);
+      pointer-events: none;
+      transition: opacity 0.28s ease, transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .page::-webkit-scrollbar { display: none; }
+    .page.active {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+
+    .hero {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 12px;
+      color: #fff;
+      padding: 2px 4px;
     }
-    .speech-bubble {
-      background: rgba(29, 9, 64, 0.85);
-      border: 1.5px solid var(--card-border);
-      border-radius: 20px 20px 20px 4px;
-      padding: 12px 16px;
-      box-shadow: 0 0 22px rgba(184, 77, 255, 0.25);
-    }
-    .speech-bubble h2 { font-size: 20px; font-weight: 900; }
-    .speech-bubble p { font-size: 13px; color: var(--text-muted); }
+    .hero h1 { margin: 0; font-size: 23px; font-weight: 900; }
+    .hero p { margin: 5px 0 0; font-size: 13.5px; color: rgba(255, 255, 255, 0.9); }
 
-    .hero-robot-box { width: 96px; height: 96px; flex-shrink: 0; }
-
-    /* Neon Ask Bar (matching new image) */
-    .search-bar-pill {
-      margin: 6px 16px 14px;
-      background: rgba(20, 6, 48, 0.85);
-      border: 1.5px solid rgba(192, 132, 252, 0.65);
-      border-radius: 32px;
-      padding: 6px 8px 6px 10px;
+    .ask-bar {
       display: flex;
       align-items: center;
       gap: 8px;
-      box-shadow: 0 0 24px rgba(168, 85, 247, 0.35), inset 0 0 14px rgba(192, 132, 252, 0.12);
+      background: #fff;
+      border-radius: 22px;
+      padding: 7px 9px 7px 14px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
     }
-    .search-bar-pill input {
+    .ask-bar input {
+      flex: 1;
       border: none;
-      outline: none;
       background: transparent;
-      width: 100%;
-      font-size: 14px;
-      font-weight: 700;
-      color: #fff;
-      padding: 6px;
+      font-size: 14.5px;
+      color: var(--ink);
+      outline: none;
     }
-    .search-bar-pill input::placeholder { color: #d8b4fe; opacity: 0.85; }
-
-    .sparkle-send {
-      width: 40px;
-      height: 40px;
+    .send-btn {
+      width: 42px;
+      height: 42px;
       border-radius: 50%;
-      border: 1px solid rgba(255,255,255,0.25);
-      background: radial-gradient(circle, #9333ea, #4c1d95);
+      border: none;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
       color: #fff;
-      font-size: 18px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      display: grid;
+      place-items: center;
       cursor: pointer;
-      flex-shrink: 0;
     }
 
-    /* Gemini Glowing Mic Circle */
-    .gemini-mic-btn {
-      width: 44px;
-      height: 44px;
-      border-radius: 50%;
-      border: 1.5px solid rgba(255,255,255,0.65);
-      background: linear-gradient(135deg, #4285f4, #9b72cb, #d946ef);
-      background-size: 200% 200%;
-      animation: geminiShift 3.5s ease infinite;
-      color: #fff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      flex-shrink: 0;
-      box-shadow: 0 0 20px rgba(217, 70, 239, 0.75);
-      transition: transform 0.15s;
-    }
-    .gemini-mic-btn:active { transform: scale(0.9); }
-    @keyframes geminiShift {
-      0% { background-position: 0% 50%; }
-      50% { background-position: 100% 50%; }
-      100% { background-position: 0% 50%; }
-    }
-
-    /* Neon 3D-Style Cards Grid (like image 322540.png) */
-    .home-grid {
+    .grid-3 {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      padding: 0 16px;
+      gap: 11px;
     }
-    .neon-card {
-      background: linear-gradient(160deg, rgba(58, 18, 122, 0.85), rgba(20, 6, 48, 0.92));
-      border: 1.5px solid rgba(192, 132, 252, 0.52);
-      border-radius: 20px;
-      padding: 12px 8px 10px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: space-between;
-      text-align: center;
-      min-height: 118px;
-      cursor: pointer;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4), inset 0 0 18px rgba(192, 132, 252, 0.18);
-      transition: transform 0.15s, border-color 0.2s;
-    }
-    .neon-card:active { transform: scale(0.94); }
-    .neon-card svg { filter: drop-shadow(0 0 10px rgba(217, 70, 239, 0.75)); }
-    .nc-footer {
-      width: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 4px;
-      margin-top: 6px;
-    }
-    .nc-title { font-size: 11.5px; font-weight: 800; line-height: 1.25; color: #fff; text-align: right; }
-    .nc-arrow {
-      width: 22px;
-      height: 22px;
-      border-radius: 50%;
-      border: 1px solid rgba(255,255,255,0.45);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 10px;
-      flex-shrink: 0;
-    }
-
-    /* Weekly Goal Bar */
-    .weekly-goal-card {
-      margin: 14px 16px 0;
-      background: linear-gradient(135deg, rgba(46, 16, 101, 0.9), rgba(20, 6, 48, 0.94));
-      border: 1.5px solid rgba(192, 132, 252, 0.5);
+    .tile {
+      background: var(--surface);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
       border-radius: 22px;
-      padding: 12px 14px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      box-shadow: 0 0 24px rgba(168, 85, 247, 0.28);
-      cursor: pointer;
-    }
-    .progress-track { width: 100%; height: 8px; background: rgba(255,255,255,0.16); border-radius: 10px; overflow: hidden; margin-top: 6px; }
-    .progress-fill { width: 35%; height: 100%; background: linear-gradient(90deg, #a855f7, #f472b6); border-radius: 10px; }
-
-    .swipe-hint { text-align: center; font-size: 11px; color: rgba(255,255,255,0.58); margin-top: 10px; }
-
-    /* Bottom Navigation */
-    .bottom-nav {
-      position: absolute;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      height: 74px;
-      background: var(--nav-bg);
-      backdrop-filter: blur(18px);
-      border-top-left-radius: 26px;
-      border-top-right-radius: 26px;
-      border-top: 1.5px solid rgba(192, 132, 252, 0.45);
-      display: none;
-      justify-content: space-around;
-      align-items: center;
-      padding: 0 8px;
-      z-index: 20;
-      box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.55);
-    }
-    .bottom-nav.show { display: flex; }
-
-    .nav-item {
-      border: none;
-      background: transparent;
-      color: #c4b5fd;
+      padding: 15px 9px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 3px;
-      font-size: 11px;
-      font-weight: 800;
+      gap: 9px;
       cursor: pointer;
-      padding: 6px 14px;
-      border-radius: 18px;
-      transition: all 0.2s;
+      box-shadow: 0 10px 22px rgba(68, 38, 173, 0.1);
     }
-    .nav-item.active {
-      color: #fff;
-      background: linear-gradient(135deg, rgba(168,85,247,0.45), rgba(217,70,239,0.35));
-      border: 1px solid rgba(240, 171, 252, 0.55);
-      box-shadow: 0 0 18px rgba(217, 70, 239, 0.45);
+    .tile span { font-size: 12.5px; font-weight: 800; text-align: center; line-height: 1.3; }
+
+    .glow-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(145deg, rgba(108, 71, 255, 0.16), rgba(255, 59, 136, 0.14));
+      box-shadow: 0 0 18px rgba(108, 71, 255, 0.25);
     }
 
-    /* Chat */
-    .chat-header {
-      padding: 12px 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      background: rgba(18, 5, 42, 0.8);
+    .goal-card, .card {
+      background: var(--surface);
       backdrop-filter: blur(14px);
-      border-bottom: 1px solid var(--card-border);
-    }
-    .auto-tts-btn {
-      border: 1px solid var(--card-border);
-      background: rgba(255,255,255,0.08);
-      color: #e9d5ff;
-      padding: 5px 10px;
-      border-radius: 16px;
-      font-size: 11px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-    .auto-tts-btn.on {
-      background: linear-gradient(135deg, #9333ea, #d946ef);
-      color: #fff;
-      box-shadow: 0 0 12px rgba(217, 70, 239, 0.6);
-    }
-
-    .chat-body {
-      flex: 1;
-      padding: 14px 16px;
-      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 15px;
+      box-shadow: var(--shadow);
       display: flex;
       flex-direction: column;
-      gap: 12px;
-      padding-bottom: 92px;
+      gap: 10px;
+    }
+    .progress-track {
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(108, 71, 255, 0.15);
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent), #ff4d94);
+      transition: width 0.35s ease;
+    }
+
+    /* الشات */
+    .chat-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 8px 10px;
+    }
+    .chip {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--ink);
+      border-radius: 12px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .chat-stream {
+      flex: 1;
+      min-height: 220px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
     }
     .msg-user {
       align-self: flex-start;
-      background: linear-gradient(135deg, #9333ea, #c026d3);
-      color: #fff;
-      padding: 10px 14px;
-      border-radius: 18px 18px 18px 4px;
       max-width: 82%;
-      font-size: 14px;
-      font-weight: 700;
-      box-shadow: 0 5px 16px rgba(147, 51, 234, 0.35);
-    }
-    .msg-ai-wrap { align-self: flex-end; display: flex; flex-direction: column; align-items: flex-end; max-width: 90%; gap: 6px; }
-    .msg-ai {
-      background: var(--card-glass);
-      border: 1px solid var(--card-border);
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
       color: #fff;
-      padding: 12px 14px;
-      border-radius: 18px 18px 4px 18px;
+      padding: 11px 14px;
+      border-radius: 18px 18px 6px 18px;
       font-size: 14px;
-      font-weight: 600;
-      line-height: 1.65;
-      width: 100%;
+      line-height: 1.55;
+      white-space: pre-wrap;
     }
-    .code-box {
-      background: var(--code-bg);
-      color: #f8fafc;
-      direction: ltr;
-      text-align: left;
-      padding: 12px;
-      border-radius: 14px;
-      margin: 8px 0;
-      font-family: 'Fira Code', monospace;
-      font-size: 12px;
-      line-height: 1.6;
-      overflow-x: auto;
-      border: 1px solid rgba(168, 85, 247, 0.45);
-    }
-    .c-pink { color: #f472b6; } .c-purple { color: #c084fc; } .c-green { color: #86efac; } .c-yellow { color: #fde047; }
-    .chat-actions { display: flex; gap: 6px; }
-    .mini-chip {
-      border: 1px solid rgba(192,132,252,0.45);
-      background: rgba(46, 16, 101, 0.85);
-      color: #f3e8ff;
-      padding: 5px 10px;
-      border-radius: 14px;
-      font-size: 11.5px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .chat-input-bar {
-      position: absolute;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      padding: 10px 14px 16px;
-      background: rgba(18, 5, 42, 0.94);
-      border-top: 1px solid var(--card-border);
-      backdrop-filter: blur(14px);
+    .msg-ai-wrap {
+      align-self: flex-end;
+      max-width: 88%;
       display: flex;
-      align-items: center;
-      gap: 8px;
-      z-index: 25;
+      flex-direction: column;
+      gap: 6px;
     }
-    .chat-input-bar input {
-      flex: 1;
-      border: 1px solid rgba(192, 132, 252, 0.4);
-      outline: none;
-      background: rgba(255,255,255,0.08);
-      padding: 11px 16px;
-      border-radius: 25px;
+    .msg-ai {
+      background: #fff;
+      border: 1px solid var(--border);
+      padding: 12px 14px;
+      border-radius: 18px 18px 18px 6px;
       font-size: 14px;
-      color: #fff;
-      font-weight: 600;
+      line-height: 1.65;
+      white-space: pre-wrap;
+      box-shadow: 0 8px 20px rgba(68, 38, 173, 0.09);
     }
-    .chat-input-bar input::placeholder { color: #d8b4fe; }
-
-    /* Tools Grid */
-    .tools-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
+    .msg-img {
+      max-width: 210px;
+      border-radius: 14px;
+      margin-bottom: 6px;
+      display: block;
+    }
+    .attach-preview {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
       gap: 10px;
-      padding: 0 16px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 8px 12px;
+      font-size: 12.5px;
     }
-    .list-card {
-      background: var(--card-glass);
-      border: 1px solid var(--card-border);
+    .attach-preview.show { display: flex; }
+    .attach-preview img { width: 42px; height: 42px; object-fit: cover; border-radius: 10px; }
+
+    .mic-btn.recording {
+      background: linear-gradient(135deg, #ff3b88, #c41d67);
       color: #fff;
-      border-radius: 18px;
-      padding: 13px 16px;
+      animation: micPulse 1s ease-in-out infinite;
+    }
+    @keyframes micPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(255, 59, 136, 0.55); }
+      50% { box-shadow: 0 0 0 9px rgba(255, 59, 136, 0); }
+    }
+
+    .task-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      cursor: pointer;
+      gap: 10px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 12px;
+      font-size: 13.5px;
     }
+    .task-row.done span { text-decoration: line-through; color: var(--muted); }
 
-    /* Profile */
-    .avatar-ring {
-      width: 104px;
-      height: 104px;
-      border-radius: 50%;
-      margin: 6px auto 10px;
-      padding: 4px;
-      background: linear-gradient(135deg, #f472b6, #a855f7, #38bdf8);
-      box-shadow: 0 0 32px rgba(217, 70, 239, 0.75);
+    .bottom-nav {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      padding: 8px 12px calc(12px + env(safe-area-inset-bottom, 0px));
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border);
     }
-    .avatar-inner {
-      width: 100%;
-      height: 100%;
-      border-radius: 50%;
-      background: radial-gradient(circle at 50% 35%, #7e22ce, #1e083d);
+    .nav-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      border-radius: 16px;
+      padding: 8px 4px;
       display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 46px;
-    }
-    .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding: 10px 16px 14px; }
-    .stat-box { background: var(--card-glass); border: 1px solid var(--card-border); border-radius: 16px; padding: 12px 6px; text-align: center; }
-    .stat-box .num { font-size: 20px; font-weight: 900; color: #f0abfc; }
-    .stat-box .lbl { font-size: 11px; font-weight: 700; color: var(--text-muted); }
-
-    /* Gemini Voice Overlay */
-    .voice-overlay {
-      position: absolute;
-      inset: 0;
-      background: radial-gradient(circle at 50% 55%, rgba(76, 29, 149, 0.95), rgba(8, 2, 22, 0.98));
-      backdrop-filter: blur(20px);
-      display: none;
       flex-direction: column;
       align-items: center;
-      justify-content: space-between;
-      padding: 50px 24px 44px;
-      z-index: 60;
-      text-align: center;
+      gap: 4px;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
     }
-    .voice-overlay.open { display: flex; }
+    .nav-btn.active {
+      background: linear-gradient(135deg, rgba(108, 71, 255, 0.16), rgba(255, 59, 136, 0.14));
+      color: var(--accent);
+    }
 
-    .gemini-orb-wrap { position: relative; width: 170px; height: 170px; display: flex; align-items: center; justify-content: center; }
-    .gemini-orb {
-      width: 124px;
-      height: 124px;
-      border-radius: 50%;
-      background: conic-gradient(from 0deg, #4285f4, #9b72cb, #d96570, #38bdf8, #4285f4);
-      animation: spinOrb 4s linear infinite, pulseOrb 1.8s ease-in-out infinite;
-      box-shadow: 0 0 55px rgba(155, 114, 203, 0.95), 0 0 90px rgba(66, 133, 244, 0.55);
-    }
-    .gemini-orb-core {
-      position: absolute;
-      width: 88px;
-      height: 88px;
-      border-radius: 50%;
-      background: rgba(15, 5, 36, 0.7);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    @keyframes spinOrb { to { transform: rotate(360deg); } }
-    @keyframes pulseOrb { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.08); } }
-
-    .wave-bars { display: flex; align-items: center; gap: 6px; height: 36px; margin-top: 18px; }
-    .wave-bars span {
-      width: 5px; height: 10px; border-radius: 6px;
-      background: linear-gradient(180deg, #38bdf8, #d946ef);
-      animation: wave 0.9s ease-in-out infinite;
-    }
-    .wave-bars span:nth-child(2) { animation-delay: 0.15s; }
-    .wave-bars span:nth-child(3) { animation-delay: 0.3s; }
-    .wave-bars span:nth-child(4) { animation-delay: 0.45s; }
-    .wave-bars span:nth-child(5) { animation-delay: 0.6s; }
-    @keyframes wave { 0%, 100% { height: 10px; } 50% { height: 34px; } }
-
-    /* Toast */
     .toast {
-      position: absolute;
-      top: 18px;
+      position: fixed;
+      bottom: 88px;
       left: 50%;
-      transform: translateX(-50%) translateY(-80px);
-      background: #2e0f68;
-      border: 1px solid #d946ef;
+      transform: translateX(-50%);
+      background: #211547;
       color: #fff;
-      padding: 8px 18px;
-      border-radius: 20px;
-      font-size: 13px;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 12.5px;
       font-weight: 700;
-      z-index: 99;
-      transition: transform 0.25s ease;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+      z-index: 400;
     }
-    .toast.show { transform: translateX(-50%) translateY(0); }
+    .toast.show { opacity: 1; }
   </style>
 </head>
 <body>
 
-<div class="app-frame" id="app-frame">
-  <div class="aurora aurora-1"></div>
-  <div class="aurora aurora-2"></div>
-  <div class="stars"></div>
-  <div class="toast" id="toast">تم!</div>
-
-  <!-- 1. SPLASH SCREEN -->
-  <section id="screen-splash" class="screen active">
-    <div style="width:100%; display:flex; justify-content:flex-start;">
-      <button class="icon-btn" onclick="go('home')">✨</button>
-    </div>
-    <div>
-      <svg class="butterfly-glow" width="110" height="90" viewBox="0 0 120 100" fill="none">
-        <path d="M60 48C48 16 12 10 10 38C8 56 32 62 54 55" stroke="#f0abfc" stroke-width="4" fill="rgba(192,132,252,0.32)"/>
-        <path d="M60 48C72 16 108 10 110 38C112 56 88 62 66 55" stroke="#f0abfc" stroke-width="4" fill="rgba(192,132,252,0.32)"/>
-        <path d="M56 56C38 62 22 80 34 88C46 95 58 76 60 60" stroke="#d946ef" stroke-width="3.5" fill="rgba(168,85,247,0.4)"/>
-        <path d="M64 56C82 62 98 80 86 88C74 95 62 76 60 60" stroke="#d946ef" stroke-width="3.5" fill="rgba(168,85,247,0.4)"/>
-        <ellipse cx="60" cy="54" rx="4" ry="16" fill="#fff"/>
-      </svg>
-      <h1 class="splash-title">FAMO AI</h1>
-      <p class="splash-sub">Dream • Learn • Achieve</p>
-      <p class="splash-desc">مساعدك الذكي في كل لحظة 💜</p>
-    </div>
-
-    <div class="robot-stage">
-      <!-- Uses robot.png if available in Acode folder, otherwise shows glowing SVG -->
-      <img src="robot.png" alt="FAMO Robot" class="robot-img" onerror="this.style.display='none'; document.getElementById('splash-svg-robot').style.display='block';" />
-      <svg id="splash-svg-robot" style="display:none;" width="180" height="190" viewBox="0 0 200 210" fill="none">
-        <rect x="34" y="64" width="22" height="44" rx="11" fill="#c084fc" stroke="#fff" stroke-width="3"/>
-        <rect x="144" y="64" width="22" height="44" rx="11" fill="#c084fc" stroke="#fff" stroke-width="3"/>
-        <rect x="48" y="42" width="104" height="82" rx="36" fill="url(#rGrad)" stroke="#e9d5ff" stroke-width="4"/>
-        <rect x="62" y="58" width="76" height="48" rx="22" fill="#180736"/>
-        <ellipse cx="85" cy="80" rx="8" ry="10" fill="#f0abfc"/>
-        <ellipse cx="115" cy="80" rx="8" ry="10" fill="#f0abfc"/>
-        <path d="M90 95Q100 103 110 95" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
-        <rect x="64" y="130" width="72" height="58" rx="24" fill="url(#rGrad)" stroke="#e9d5ff" stroke-width="3"/>
+  <!-- شاشة الدخول المظلمة + لوجو F و Ai المتحرك -->
+  <div id="splash">
+    <div class="famo-orbit-wrap shine" style="width:128px;height:128px;">
+      <div class="orbit-ring"></div>
+      <div class="orbit-ring reverse"></div>
+      <svg class="famo-glyph-orbit" width="76" height="76" viewBox="0 0 96 96" fill="none">
         <defs>
-          <linearGradient id="rGrad" x1="50" y1="40" x2="150" y2="190">
-            <stop offset="0%" stop-color="#ffffff"/>
-            <stop offset="100%" stop-color="#c4b5fd"/>
+          <linearGradient id="fGrad" x1="12" y1="14" x2="78" y2="82" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#ff3b88"/>
+            <stop offset="55%" stop-color="#e32d7b"/>
+            <stop offset="100%" stop-color="#8b5cf6"/>
           </linearGradient>
         </defs>
+        <path d="M22 74L31 24C32 19 36 16 41 16H78L73 28H44L41 42H66L61 54H39L34 74H22Z" fill="url(#fGrad)"/>
+        <path d="M48 74L61 48L72 74H63L60 66H54L50 74H48Z" fill="#ff7ab3"/>
+        <circle cx="80" cy="48" r="6" fill="#ff9ac6"/>
+        <rect x="76.5" y="57" width="7" height="17" rx="3.5" fill="#ff7ab3"/>
       </svg>
     </div>
-
-    <button class="btn-primary-pill shine" onclick="go('home')">
-      <span>ابدأ الآن</span>
-      <span>❮</span>
-    </button>
-  </section>
-
-  <!-- 2. HOME SCREEN -->
-  <section id="screen-home" class="screen">
-    <div class="top-bar">
-      <button class="icon-btn" onclick="toast('لا توجد إشعارات جديدة')">🔔</button>
-      <strong style="font-size:18px; letter-spacing:1px;">FAMO <span style="color:#d946ef;">AI</span></strong>
-      <div class="pro-badge shine">👑 Pro</div>
+    <div class="splash-brand" style="font-size:28px;">
+      <span>FAMO</span>
+      <span class="ai-tag">AI</span>
     </div>
-
-    <div class="hero-home">
-      <div class="speech-bubble">
-        <h2>مرحباً عزو 👋</h2>
-        <p>ماذا تريد اليوم؟</p>
-      </div>
-      <div class="hero-robot-box">
-        <img src="robot.png" alt="Robot" class="robot-img" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
-        <div style="display:none; width:100%; height:100%; align-items:center; justify-content:center; font-size:60px; filter:drop-shadow(0 0 18px #d946ef);">🤖</div>
-      </div>
-    </div>
-
-    <!-- Neon Ask Bar with Gemini Mic -->
-    <div class="search-bar-pill shine">
-      <button class="sparkle-send" onclick="askFromHome()" title="إرسال">✨</button>
-      <input id="home-ask-input" type="text" placeholder="اسأل FAMO AI ..." onkeydown="if(event.key==='Enter') askFromHome()" />
-      <button class="gemini-mic-btn" onclick="openVoice()" title="أوامر صوتية">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-          <path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a1 1 0 1 0-2 0 3 3 0 1 1-6 0 1 1 0 1 0-2 0 5 5 0 0 0 4 4.9V19H9a1 1 0 1 0 0 2h6a1 1 0 1 0 0-2h-2v-3.1A5 5 0 0 0 17 11z"/>
-        </svg>
-      </button>
-    </div>
-
-    <!-- 6 Neon Glass Cards -->
-    <div class="home-grid">
-      <div class="neon-card shine" onclick="go('chat')">
-        <svg width="46" height="46" viewBox="0 0 48 48" fill="none">
-          <rect x="6" y="8" width="26" height="20" rx="8" fill="#a855f7" stroke="#f5d0fe" stroke-width="2"/>
-          <rect x="16" y="18" width="26" height="20" rx="8" fill="#d946ef" stroke="#fff" stroke-width="2"/>
-          <circle cx="24" cy="28" r="2" fill="#fff"/><circle cx="29" cy="28" r="2" fill="#fff"/><circle cx="34" cy="28" r="2" fill="#fff"/>
-        </svg>
-        <div class="nc-footer"><div class="nc-title">المحادثة<br>الذكية</div><div class="nc-arrow">❮</div></div>
-      </div>
-
-      <div class="neon-card" onclick="toast('مولد الصور قريب جداً')">
-        <svg width="46" height="46" viewBox="0 0 48 48" fill="none">
-          <rect x="8" y="10" width="32" height="28" rx="6" fill="#4c1d95" stroke="#c084fc" stroke-width="2"/>
-          <path d="M12 32L20 22L27 29L33 23L38 32H12Z" fill="#d946ef"/>
-          <circle cx="18" cy="18" r="3" fill="#fde047"/>
-        </svg>
-        <div class="nc-footer"><div class="nc-title">إنشاء<br>الصور</div><div class="nc-arrow">❮</div></div>
-      </div>
-
-      <div class="neon-card" onclick="go('tools')">
-        <svg width="46" height="46" viewBox="0 0 48 48" fill="none">
-          <rect x="8" y="16" width="32" height="22" rx="6" fill="#6d28d9" stroke="#e9d5ff" stroke-width="2"/>
-          <path d="M18 16V12C18 10 20 8 24 8C28 8 30 10 30 12V16" stroke="#f0abfc" stroke-width="2.5"/>
-          <rect x="20" y="24" width="8" height="6" rx="2" fill="#38bdf8"/>
-        </svg>
-        <div class="nc-footer"><div class="nc-title">الأدوات<br>المتطورة</div><div class="nc-arrow">❮</div></div>
-      </div>
-
-      <div class="neon-card" onclick="toast('قارئ PDF جاهز قريباً')">
-        <svg width="46" height="46" viewBox="0 0 48 48" fill="none">
-          <rect x="10" y="8" width="28" height="32" rx="5" fill="#4c1d95" stroke="#c084fc" stroke-width="2"/>
-          <rect x="14" y="20" width="20" height="10" rx="3" fill="#ef4444"/>
-          <text x="24" y="28" text-anchor="middle" fill="#fff" font-size="8" font-weight="bold">PDF</text>
-        </svg>
-        <div class="nc-footer"><div class="nc-title">الملفات<br>والوثائق</div><div class="nc-arrow">❮</div></div>
-      </div>
-
-      <div class="neon-card" onclick="toast('قسم التعلم والدورات')">
-        <svg width="46" height="46" viewBox="0 0 48 48" fill="none">
-          <path d="M24 10L42 18L24 26L6 18L24 10Z" fill="#a855f7" stroke="#fff" stroke-width="1.8"/>
-          <path d="M14 23V31C14 34 34 34 34 31V23" stroke="#e9d5ff" stroke-width="2.5"/>
-        </svg>
-        <div class="nc-footer"><div class="nc-title">التعلم<br>والدراسة</div><div class="nc-arrow">❮</div></div>
-      </div>
-
-      <div class="neon-card" onclick="go('profile')">
-        <svg width="46" height="46" viewBox="0 0 48 48" fill="none">
-          <rect x="10" y="24" width="12" height="12" rx="3" fill="#38bdf8"/>
-          <rect x="26" y="24" width="12" height="12" rx="3" fill="#d946ef"/>
-          <rect x="18" y="10" width="12" height="12" rx="3" fill="#a855f7"/>
-        </svg>
-        <div class="nc-footer"><div class="nc-title">المزيد<br>من الميزات</div><div class="nc-arrow">❮</div></div>
-      </div>
-    </div>
-
-    <div class="weekly-goal-card shine" onclick="toast('الهدف الأسبوعي: 1 من 3 مكتمل')">
-      <div style="font-size:32px; filter:drop-shadow(0 0 12px #f5c542);">⭐</div>
-      <div style="flex:1;">
-        <div style="font-size:14px; font-weight:900;">هدفك لهذا الأسبوع</div>
-        <div style="font-size:12px; color:var(--text-muted);">إكمال 3 مهام مهمة (1 / 3)</div>
-        <div class="progress-track"><div class="progress-fill"></div></div>
-      </div>
-      <div class="nc-arrow">❮</div>
-    </div>
-    <div class="swipe-hint">⇄ اسحب الشاشة للتنقل أو استخدم الشريط بالأسفل</div>
-  </section>
-
-  <!-- 3. CHAT SCREEN (with Voice Reading / TTS) -->
-  <section id="screen-chat" class="screen" style="padding-bottom:0;">
-    <div class="chat-header">
-      <div style="display:flex; align-items:center; gap:10px;">
-        <button class="icon-btn" onclick="go('home')">➔</button>
-        <div>
-          <div style="font-weight:900; font-size:16px;">FAMO AI</div>
-          <div style="font-size:11px; color:#86efac;">● متصل الآن</div>
-        </div>
-      </div>
-      <button class="auto-tts-btn" id="auto-tts-btn" onclick="toggleAutoSpeak()">🔇 قراءة تلقائية</button>
-    </div>
-
-    <div class="chat-body" id="chat-body">
-      <div class="msg-user">ساعدني في حل مسألة برمجة بلغة C++</div>
-      <div class="msg-ai-wrap">
-        <div class="msg-ai">
-          <div class="ai-text">أكيد يا عزو! هذا مثال بسيط بلغة سي بلس بلس. اضغط زر استمع لقراءة الرسالة بصوتي.</div>
-          <pre class="code-box" id="cpp-sample"><span class="c-pink">#include</span> <span class="c-green">&lt;iostream&gt;</span>
-<span class="c-purple">using namespace</span> std;
-
-<span class="c-pink">int</span> <span class="c-yellow">main</span>() {
-  cout &lt;&lt; <span class="c-green">"Hello FAMO"</span>;
-  <span class="c-purple">return</span> 0;
-}</pre>
-        </div>
-        <div class="chat-actions">
-          <button class="mini-chip" onclick="speakFromButton(this)">🔊 استمع</button>
-          <button class="mini-chip" onclick="copySample()">📋 نسخ</button>
-          <button class="mini-chip" onclick="toast('شكراً لتقييمك 💜')">👍 أعجبني</button>
-        </div>
-      </div>
-    </div>
-
-    <div class="chat-input-bar">
-      <button class="gemini-mic-btn" onclick="openVoice()" title="التحدث الصوتي">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-          <path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a1 1 0 1 0-2 0 3 3 0 1 1-6 0 1 1 0 1 0-2 0 5 5 0 0 0 4 4.9V19H9a1 1 0 1 0 0 2h6a1 1 0 1 0 0-2h-2v-3.1A5 5 0 0 0 17 11z"/>
-        </svg>
-      </button>
-      <input id="chat-input" type="text" placeholder="اكتب رسالتك..." onkeydown="if(event.key==='Enter') sendMessage()" />
-      <button class="sparkle-send" onclick="sendMessage()">➤</button>
-    </div>
-  </section>
-
-  <!-- 4. TOOLS SCREEN -->
-  <section id="screen-tools" class="screen">
-    <div class="top-bar">
-      <button class="icon-btn" onclick="go('home')">➔</button>
-      <strong style="font-size:18px;">الأدوات المتطورة</strong>
-      <span></span>
-    </div>
-    <div class="tools-grid" style="margin-top:8px;">
-      <div class="neon-card" onclick="go('chat')"><div style="font-size:36px;">🤖</div><div class="nc-title">مساعد ذكي</div></div>
-      <div class="neon-card" onclick="toast('مولد الصور قريب جداً')"><div style="font-size:36px;">🖼️</div><div class="nc-title">مولد الصور</div></div>
-      <div class="neon-card" onclick="openVoice()"><div style="font-size:36px;">🎙️</div><div class="nc-title">تحويل الصوت</div></div>
-      <div class="neon-card" onclick="toast('قارئ PDF جاهز قريباً')"><div style="font-size:36px;">📕</div><div class="nc-title">قارئ الملفات</div></div>
-      <div class="neon-card" onclick="go('chat')"><div style="font-size:36px;">🌐</div><div class="nc-title">الترجمة</div></div>
-      <div class="neon-card" onclick="go('chat')"><div style="font-size:36px;">🧊</div><div class="nc-title">حل المسائل</div></div>
-    </div>
-  </section>
-
-  <!-- 5. PROFILE SCREEN -->
-  <section id="screen-profile" class="screen">
-    <div class="top-bar">
-      <button class="icon-btn" onclick="go('home')">➔</button>
-      <strong style="font-size:18px;">ملفي الشخصي</strong>
-      <span></span>
-    </div>
-    <div style="text-align:center;">
-      <div class="avatar-ring"><div class="avatar-inner">🧑‍💻</div></div>
-      <h2 style="font-size:24px; font-weight:900;">عزو 👑</h2>
-      <p style="font-size:12px; color:#e9d5ff;">مستخدم مميز في FAMO AI</p>
-    </div>
-    <div class="stats-row">
-      <div class="stat-box"><div class="num">87</div><div class="lbl">الأيام</div></div>
-      <div class="stat-box"><div class="num">245</div><div class="lbl">الإنجازات</div></div>
-      <div class="stat-box"><div class="num">12</div><div class="lbl">المستوى</div></div>
-    </div>
-    <div style="padding:0 16px; display:flex; flex-direction:column; gap:10px;">
-      <div class="list-card" onclick="stopSpeaking(); toast('تم إيقاف الصوت')"><span>🔇 إيقاف أي صوت قيد التشغيل</span><span>❮</span></div>
-      <div class="list-card" onclick="clearAppData()"><span>🗄️ مسح سجل المحادثات</span><span>❮</span></div>
-    </div>
-  </section>
-
-  <!-- GEMINI VOICE OVERLAY -->
-  <div class="voice-overlay" id="voice-overlay">
-    <div style="width:100%; display:flex; justify-content:space-between; align-items:center;">
-      <strong style="font-size:16px; color:#e9d5ff;">FAMO Live</strong>
-      <button class="icon-btn" onclick="closeVoice()">✕</button>
-    </div>
-    <div style="display:flex; flex-direction:column; align-items:center;">
-      <div class="gemini-orb-wrap">
-        <div class="gemini-orb"></div>
-        <div class="gemini-orb-core">
-          <svg width="36" height="36" viewBox="0 0 24 24" fill="#fff">
-            <path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a1 1 0 1 0-2 0 3 3 0 1 1-6 0 1 1 0 1 0-2 0 5 5 0 0 0 4 4.9V19H9a1 1 0 1 0 0 2h6a1 1 0 1 0 0-2h-2v-3.1A5 5 0 0 0 17 11z"/>
-          </svg>
-        </div>
-      </div>
-      <div class="wave-bars"><span></span><span></span><span></span><span></span><span></span></div>
-      <p id="voice-status" style="margin-top:18px; font-size:18px; font-weight:800;">تحدث الآن.. أنا أسمعك</p>
-      <p id="voice-transcript" style="margin-top:8px; font-size:14px; color:#f0abfc; min-height:22px;"></p>
-    </div>
-    <button class="btn-primary-pill shine" style="max-width:260px; justify-content:center;" onclick="finishVoiceAndSend()">إرسال الكلام</button>
   </div>
 
-  <!-- BOTTOM NAVIGATION -->
-  <nav class="bottom-nav" id="bottom-nav">
-    <button class="nav-item active" data-target="home" onclick="go('home')"><span>🏠</span>الرئيسية</button>
-    <button class="nav-item" data-target="chat" onclick="go('chat')"><span>💬</span>المحادثة</button>
-    <button class="nav-item" data-target="tools" onclick="go('tools')"><span>🧰</span>الأدوات</button>
-    <button class="nav-item" data-target="profile" onclick="go('profile')"><span>⋮⋮</span>المزيد</button>
-  </nav>
-</div>
+  <!-- شاشة التسجيل لأول مرة -->
+  <div id="onboarding">
+    <div></div>
+    <div class="onboard-card">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <div class="famo-orbit-wrap shine" style="width:54px;height:54px;">
+          <div class="orbit-ring"></div>
+          <svg class="famo-glyph-orbit" width="32" height="32" viewBox="0 0 96 96" fill="none">
+            <path d="M22 74L31 24C32 19 36 16 41 16H78L73 28H44L41 42H66L61 54H39L34 74H22Z" fill="#6c47ff"/>
+            <path d="M50 74L62 50L73 74H64L61 67H56L52 74H50Z" fill="#ff3b88"/>
+          </svg>
+        </div>
+        <div>
+          <div class="wordmark" style="padding:3px 10px;background:rgba(108,71,255,0.1);color:var(--ink);">
+            <span>FAMO</span><span class="ai-inline">AI</span>
+          </div>
+          <div style="font-size:12.5px;color:var(--muted);margin-top:4px;">مساعدك الذكي السريع</div>
+        </div>
+      </div>
+      <input id="onboard-name" class="input-box" type="text" placeholder="اكتب اسمك أو لقبك..." maxlength="30" />
+      <button class="btn-primary shine" onclick="completeOnboarding()">ابدأ الآن</button>
+    </div>
+    <div style="text-align:center;color:rgba(255,255,255,0.88);font-size:12px;">يُحفظ محلياً على جهازك</div>
+  </div>
 
-<script>
-  const tabOrder = ['home', 'chat', 'tools', 'profile'];
-  const navHiddenScreens = new Set(['splash', 'chat']);
-  let currentScreen = 'splash';
-  let recognition = null;
-  let capturedText = '';
-  let autoSpeak = false;
+  <!-- التطبيق -->
+  <div class="app">
+    <header class="topbar">
+      <button class="icon-btn shine" onclick="toast('لا توجد إشعارات جديدة')" aria-label="الإشعارات">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/>
+          <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+        </svg>
+      </button>
 
-  function go(name) {
-    currentScreen = name;
-    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-    const target = document.getElementById('screen-' + name);
-    if (target) target.classList.add('active');
-    document.getElementById('bottom-nav').classList.toggle('show', !navHiddenScreens.has(name));
-    document.querySelectorAll('.nav-item').forEach(btn => {
-      btn.classList.toggle('active', btn.dataset.target === name);
-    });
-  }
+      <div class="wordmark shine">
+        <span>FAMO</span>
+        <span class="ai-inline">AI</span>
+      </div>
 
-  // Swipe Navigation
-  let touchStartX = 0;
-  let touchEndX = 0;
-  const frame = document.getElementById('app-frame');
-  frame.addEventListener('touchstart', e => { touchStartX = e.changedTouches[0].screenX; }, { passive: true });
-  frame.addEventListener('touchend', e => {
-    touchEndX = e.changedTouches[0].screenX;
-    const diff = touchEndX - touchStartX;
-    if (Math.abs(diff) < 60) return;
-    const idx = tabOrder.indexOf(currentScreen);
-    if (idx === -1) return;
-    if (diff < -60 && idx > 0) go(tabOrder[idx - 1]);
-    if (diff > 60 && idx < tabOrder.length - 1) go(tabOrder[idx + 1]);
-  }, { passive: true });
+      <div class="pro-pill shine">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M3 18L5 7L10.5 12L12 5L13.5 12L19 7L21 18H3Z"/>
+        </svg>
+        <span>Pro</span>
+      </div>
+    </header>
 
-  function toast(msg) {
-    const t = document.getElementById('toast');
-    t.textContent = msg;
-    t.classList.add('show');
-    setTimeout(() => t.classList.remove('show'), 2200);
-  }
+    <!-- تطبيقات مصغرة سريعة -->
+    <div class="mini-switcher">
+      <button id="mini-home" class="mini-tab active" onclick="switchTab('home')">الرئيسية</button>
+      <button id="mini-chat" class="mini-tab" onclick="switchTab('chat')">الشات</button>
+      <button id="mini-translate" class="mini-tab" onclick="openMiniMode('translate')">الترجمة</button>
+      <button id="mini-study" class="mini-tab" onclick="openMiniMode('study')">الدراسة</button>
+      <button id="mini-ideas" class="mini-tab" onclick="openMiniMode('ideas')">الأفكار</button>
+    </div>
 
-  // Text-to-Speech (Read AI messages aloud)
-  function stopSpeaking() {
-    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-  }
+    <main class="pages">
+      <!-- الرئيسية -->
+      <section id="page-home" class="page active">
+        <div class="hero">
+          <div>
+            <h1 id="greeting">مرحباً</h1>
+            <p>ماذا ننجز اليوم؟</p>
+          </div>
+          <div class="famo-orbit-wrap shine" style="width:74px;height:74px;background:rgba(255,255,255,0.14);">
+            <div class="orbit-ring"></div>
+            <svg class="famo-glyph-orbit" width="42" height="42" viewBox="0 0 96 96" fill="none">
+              <path d="M22 74L31 24C32 19 36 16 41 16H78L73 28H44L41 42H66L61 54H39L34 74H22Z" fill="#fff"/>
+              <path d="M50 74L62 50L73 74H64L61 67H56L52 74H50Z" fill="#ff7ab3"/>
+            </svg>
+          </div>
+        </div>
 
-  function speakText(text) {
-    if (!('speechSynthesis' in window)) {
-      toast('جهازك لا يدعم قراءة الصوت');
-      return;
+        <div class="ask-bar">
+          <input id="home-input" type="text" placeholder="اسأل FAMO AI أي شيء..." onkeydown="if(event.key==='Enter') askHome()" />
+          <button class="send-btn shine" onclick="askHome()" aria-label="إرسال">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2">
+              <path d="M22 2L11 13M22 2L15 22L11 13L2 9L22 2Z"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="grid-3">
+          <div class="tile shine" onclick="switchTab('tools')">
+            <div class="glow-icon">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#6c47ff" stroke-width="2.2">
+                <rect x="3" y="4" width="18" height="17" rx="3"/><path d="M8 2v4M16 2v4M3 10h18"/>
+              </svg>
+            </div>
+            <span>المهام والأهداف</span>
+          </div>
+
+          <div class="tile shine" onclick="openMiniMode('study')">
+            <div class="glow-icon">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ff3b88" stroke-width="2.2">
+                <path d="M2 9l10-5 10 5-10 5-10-5z"/><path d="M6 12v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5"/>
+              </svg>
+            </div>
+            <span>الدراسة</span>
+          </div>
+
+          <div class="tile shine" onclick="openMiniMode('translate')">
+            <div class="glow-icon">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#6c47ff" stroke-width="2.2">
+                <circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>
+              </svg>
+            </div>
+            <span>الترجمة</span>
+          </div>
+
+          <div class="tile shine" onclick="openMiniMode('ideas')">
+            <div class="glow-icon">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ff3b88" stroke-width="2.2">
+                <path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.7.5 1 1.3 1 2.3h6c0-1 .3-1.8 1-2.3A7 7 0 0 0 12 2z"/>
+              </svg>
+            </div>
+            <span>الأفكار</span>
+          </div>
+
+          <div class="tile shine" onclick="switchTab('tools')">
+            <div class="glow-icon">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#6c47ff" stroke-width="2.2">
+                <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
+              </svg>
+            </div>
+            <span>الأدوات</span>
+          </div>
+
+          <div class="tile shine" onclick="switchTab('more')">
+            <div class="glow-icon">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#6c47ff" stroke-width="2.2">
+                <path d="M12 5a4 4 0 0 0-4 4v6a4 4 0 0 0 8 0V9a4 4 0 0 0-4-4z"/><path d="M8 12h8"/>
+              </svg>
+            </div>
+            <span>الذاكرة والمزيد</span>
+          </div>
+        </div>
+
+        <div class="goal-card shine" onclick="switchTab('tools')" style="cursor:pointer;">
+          <div style="display:flex;align-items:center;justify-content:space-between;">
+            <div>
+              <div style="font-size:15px;font-weight:900;">هدفك لهذا الأسبوع</div>
+              <div style="font-size:12px;color:var(--muted);">إكمال المهام المحددة</div>
+            </div>
+            <div id="goal-count" style="font-size:14px;font-weight:900;color:var(--accent);">0/0</div>
+          </div>
+          <div class="progress-track">
+            <div id="goal-bar" class="progress-fill"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- الشات -->
+      <section id="page-chat" class="page">
+        <div class="chat-toolbar">
+          <button class="chip shine" onclick="newConv()">+ جديد</button>
+          <select id="conv-select" class="chip" style="flex:1;min-width:0;" onchange="switchConv(this.value)"></select>
+          <button class="chip" onclick="renameConv()">تسمية</button>
+          <button class="chip" onclick="deleteConv()">حذف</button>
+        </div>
+
+        <div id="chat-stream" class="chat-stream"></div>
+
+        <div id="attach-preview" class="attach-preview">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <img id="attach-thumb" alt="معاينة" />
+            <span id="attach-name">صورة مرفقة</span>
+          </div>
+          <button class="chip" onclick="clearAttachment()">إزالة</button>
+        </div>
+
+        <div class="ask-bar">
+          <input id="img-input" type="file" accept="image/*" style="display:none;" onchange="handleImageFile(this)" />
+          <button class="chip" onclick="document.getElementById('img-input').click()" aria-label="إرفاق صورة">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/>
+            </svg>
+          </button>
+          <button id="mic-btn" class="chip mic-btn" onclick="toggleVoice()" aria-label="التحدث">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 19v3"/>
+            </svg>
+          </button>
+          <input id="chat-input" type="text" placeholder="اكتب رسالتك..." onkeydown="if(event.key==='Enter') sendMessage()" />
+          <button class="send-btn shine" onclick="sendMessage()" aria-label="إرسال">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2">
+              <path d="M22 2L11 13M22 2L15 22L11 13L2 9L22 2Z"/>
+            </svg>
+          </button>
+        </div>
+      </section>
+
+      <!-- الأدوات والمهام -->
+      <section id="page-tools" class="page">
+        <div class="card">
+          <div style="font-size:15px;font-weight:900;">المهام والأهداف</div>
+          <div style="display:flex;gap:8px;">
+            <input id="task-input" class="input-box" style="padding:10px 12px;font-size:13.5px;" type="text" placeholder="أضف مهمة..." />
+            <button class="btn-primary shine" style="width:auto;padding:0 16px;" onclick="addTask()">إضافة</button>
+          </div>
+          <div id="tasks-box" style="display:flex;flex-direction:column;gap:8px;"></div>
+        </div>
+      </section>
+
+      <!-- المزيد والذاكرة -->
+      <section id="page-more" class="page">
+        <div class="card">
+          <div style="font-size:15px;font-weight:900;">الذاكرة والصوت</div>
+          <div style="display:flex;gap:8px;">
+            <input id="edit-name" class="input-box" style="padding:10px 12px;font-size:13.5px;" type="text" placeholder="تعديل الاسم..." />
+            <button class="btn-primary shine" style="width:auto;padding:0 16px;" onclick="saveName()">حفظ</button>
+          </div>
+          <label style="display:flex;align-items:center;justify-content:space-between;font-size:13.5px;font-weight:700;">
+            <span>نطق الردود تلقائياً</span>
+            <input id="tts-toggle" type="checkbox" checked onchange="toggleTts(this.checked)" />
+          </label>
+          <button class="chip shine" style="padding:10px;" onclick="speakText('مرحباً بك في فامو إيه آي')">تجربة الصوت</button>
+        </div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav">
+      <button id="nav-home" class="nav-btn active" onclick="switchTab('home')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z"/>
+        </svg>
+        <span>الرئيسية</span>
+      </button>
+      <button id="nav-chat" class="nav-btn" onclick="switchTab('chat')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10z"/>
+        </svg>
+        <span>الشات</span>
+      </button>
+      <button id="nav-tools" class="nav-btn" onclick="switchTab('tools')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
+        </svg>
+        <span>الأدوات</span>
+      </button>
+      <button id="nav-more" class="nav-btn" onclick="switchTab('more')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="9"/><path d="M8 12h8M12 8v8"/>
+        </svg>
+        <span>المزيد</span>
+      </button>
+    </nav>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const WORKER_URL = 'https://bold-surf-87cb.faomai2008.workers.dev';
+    const KEYS = {
+      name: 'famo_ai_name_v2',
+      convs: 'famo_ai_convs_v2',
+      active: 'famo_ai_active_v2',
+      tasks: 'famo_ai_tasks_v2',
+      tts: 'famo_ai_tts_v2'
+    };
+
+    function getStorage(k, fb = '') {
+      try { const v = localStorage.getItem(k); return v === null ? fb : v; } catch (_) { return fb; }
     }
-    stopSpeaking();
-    const utter = new SpeechSynthesisUtterance(text);
-    utter.lang = 'ar-SA';
-    utter.rate = 0.98;
-    window.speechSynthesis.speak(utter);
-  }
-
-  function speakFromButton(btn) {
-    const wrap = btn.closest('.msg-ai-wrap');
-    const textEl = wrap.querySelector('.ai-text');
-    const text = textEl ? textEl.innerText : wrap.querySelector('.msg-ai').innerText;
-    if (window.speechSynthesis.speaking) {
-      stopSpeaking();
-      toast('تم إيقاف القراءة');
-    } else {
-      speakText(text);
-      toast('🔊 جاري قراءة الرسالة...');
+    function setStorage(k, v) {
+      try { localStorage.setItem(k, v); } catch (_) {}
     }
-  }
-
-  function toggleAutoSpeak() {
-    autoSpeak = !autoSpeak;
-    const btn = document.getElementById('auto-tts-btn');
-    btn.classList.toggle('on', autoSpeak);
-    btn.textContent = autoSpeak ? '🔊 قراءة تلقائية' : '🔇 قراءة تلقائية';
-    toast(autoSpeak ? 'تم تفعيل القراءة التلقائية' : 'تم إيقاف القراءة التلقائية');
-  }
-
-  function askFromHome() {
-    const input = document.getElementById('home-ask-input');
-    const q = input.value.trim();
-    go('chat');
-    if (q) {
-      input.value = '';
-      document.getElementById('chat-input').value = q;
-      sendMessage();
+    function parseJSON(raw, fb) {
+      try { const p = JSON.parse(raw); return p ?? fb; } catch (_) { return fb; }
     }
-  }
 
-  function sendMessage() {
-    const input = document.getElementById('chat-input');
-    const text = input.value.trim();
-    if (!text) return;
+    let state = {
+      name: getStorage(KEYS.name, ''),
+      convs: parseJSON(getStorage(KEYS.convs, '[]'), []),
+      activeId: getStorage(KEYS.active, ''),
+      tasks: parseJSON(getStorage(KEYS.tasks, '[]'), []),
+      tts: getStorage(KEYS.tts, 'true') !== 'false',
+      pendingImage: null,
+      loadingChat: false
+    };
 
-    const body = document.getElementById('chat-body');
-    const userDiv = document.createElement('div');
-    userDiv.className = 'msg-user';
-    userDiv.textContent = text;
-    body.appendChild(userDiv);
-    input.value = '';
-    body.scrollTop = body.scrollHeight;
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(window.__tt);
+      window.__tt = setTimeout(() => el.classList.remove('show'), 2200);
+    }
 
-    setTimeout(() => {
-      const reply = `أهلاً عزو! وصلتني رسالتك: ${text}. أنا جاهز لمساعدتك بصوت وصورة.`;
-      const wrap = document.createElement('div');
-      wrap.className = 'msg-ai-wrap';
-      wrap.innerHTML = `
-        <div class="msg-ai"><div class="ai-text">${reply}</div></div>
-        <div class="chat-actions">
-          <button class="mini-chip" onclick="speakFromButton(this)">🔊 استمع</button>
-          <button class="mini-chip" onclick="toast('شكراً لتقييمك 💜')">👍 أعجبني</button>
+    function playLogoSound() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        [523.25, 659.25, 783.99].forEach((f, i) => {
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.value = f;
+          g.gain.setValueAtTime(0.001, ctx.currentTime + i * 0.11);
+          g.gain.exponentialRampToValueAtTime(0.08, ctx.currentTime + i * 0.11 + 0.04);
+          g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + i * 0.11 + 0.34);
+          osc.connect(g); g.connect(ctx.destination);
+          osc.start(ctx.currentTime + i * 0.11);
+          osc.stop(ctx.currentTime + i * 0.11 + 0.36);
+        });
+      } catch (_) {}
+    }
+
+    function speakText(text) {
+      if (!('speechSynthesis' in window) || !text) return;
+      try {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = 'ar-SA';
+        window.speechSynthesis.speak(u);
+      } catch (_) {}
+    }
+
+    function persist() {
+      setStorage(KEYS.name, state.name);
+      setStorage(KEYS.convs, JSON.stringify(state.convs));
+      setStorage(KEYS.active, state.activeId);
+      setStorage(KEYS.tasks, JSON.stringify(state.tasks));
+      setStorage(KEYS.tts, String(state.tts));
+    }
+
+    function ensureConv() {
+      if (!Array.isArray(state.convs) || !state.convs.length) {
+        const id = 'c_' + Date.now();
+        state.convs = [{ id, title: 'محادثة جديدة', messages: [{ role: 'ai', text: 'أهلاً بك في FAMO AI، كيف أساعدك؟' }] }];
+        state.activeId = id;
+        persist();
+      }
+      if (!state.convs.some(c => c.id === state.activeId)) state.activeId = state.convs[0].id;
+    }
+
+    function activeConv() {
+      ensureConv();
+      return state.convs.find(c => c.id === state.activeId);
+    }
+
+    function renderProfile() {
+      const n = state.name || 'صديقنا';
+      document.getElementById('greeting').textContent = `مرحباً ${n}`;
+      document.getElementById('edit-name').value = state.name;
+      document.getElementById('tts-toggle').checked = state.tts;
+    }
+
+    function completeOnboarding() {
+      state.name = (document.getElementById('onboard-name').value || '').trim() || 'صديقنا';
+      persist();
+      renderProfile();
+      document.getElementById('onboarding').classList.remove('show');
+      playLogoSound();
+    }
+
+    function saveName() {
+      const v = (document.getElementById('edit-name').value || '').trim();
+      if (!v) return toast('اكتب اسماً أولاً');
+      state.name = v;
+      persist();
+      renderProfile();
+      toast('تم حفظ الاسم');
+    }
+
+    function toggleTts(v) { state.tts = Boolean(v); persist(); }
+
+    function switchTab(tab) {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.mini-tab').forEach(b => b.classList.remove('active'));
+      document.getElementById('page-' + tab).classList.add('active');
+      document.getElementById('nav-' + tab)?.classList.add('active');
+      document.getElementById('mini-' + tab)?.classList.add('active');
+      if (tab === 'chat') renderChat();
+    }
+
+    function openMiniMode(mode) {
+      switchTab('chat');
+      const map = {
+        translate: 'ترجم النص التالي بدقة إلى العربية الفصحى: ',
+        study: 'اشرح لي هذا الدرس ببساطة ونقاط واضحة: ',
+        ideas: 'اقترح لي 3 أفكار مبتكرة ومختصرة عن: '
+      };
+      const inp = document.getElementById('chat-input');
+      inp.value = map[mode] || '';
+      inp.focus();
+    }
+
+    function renderConvSelect() {
+      const sel = document.getElementById('conv-select');
+      sel.innerHTML = '';
+      state.convs.forEach(c => {
+        const o = document.createElement('option');
+        o.value = c.id;
+        o.textContent = c.title;
+        if (c.id === state.activeId) o.selected = true;
+        sel.appendChild(o);
+      });
+    }
+
+    function loaderMarkup() {
+      return `
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div class="famo-orbit-wrap" style="width:30px;height:30px;flex-shrink:0;">
+            <div class="orbit-ring"></div>
+            <svg class="famo-glyph-orbit" width="18" height="18" viewBox="0 0 96 96" fill="none">
+              <path d="M22 74L31 24C32 19 36 16 41 16H78L73 28H44L41 42H66L61 54H39L34 74H22Z" fill="#6c47ff"/>
+              <path d="M50 74L62 50L73 74H64L61 67H56L52 74H50Z" fill="#ff3b88"/>
+            </svg>
+          </div>
+          <span style="font-size:13px;color:var(--muted);font-weight:700;">جاري التحليل...</span>
         </div>`;
-      body.appendChild(wrap);
-      body.scrollTop = body.scrollHeight;
-      localStorage.setItem('famo_chat_html_v3', body.innerHTML);
-      if (autoSpeak) speakText(reply);
-    }, 400);
-  }
-
-  function copySample() {
-    const text = document.getElementById('cpp-sample').innerText;
-    if (navigator.clipboard) navigator.clipboard.writeText(text);
-    toast('تم نسخ الكود!');
-  }
-
-  // Gemini Voice Input (Speech-to-Text)
-  function openVoice() {
-    stopSpeaking();
-    capturedText = '';
-    document.getElementById('voice-transcript').textContent = '';
-    document.getElementById('voice-status').textContent = 'تحدث الآن.. أنا أسمعك';
-    document.getElementById('voice-overlay').classList.add('open');
-
-    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (SpeechRec) {
-      recognition = new SpeechRec();
-      recognition.lang = 'ar-SA';
-      recognition.interimResults = true;
-      recognition.onresult = (e) => {
-        capturedText = Array.from(e.results).map(r => r[0].transcript).join(' ');
-        document.getElementById('voice-transcript').textContent = capturedText;
-      };
-      recognition.onerror = () => {
-        document.getElementById('voice-status').textContent = 'اضغط إرسال للتجربة الصوتية';
-      };
-      try { recognition.start(); } catch(err) {}
     }
-  }
 
-  function closeVoice() {
-    document.getElementById('voice-overlay').classList.remove('open');
-    if (recognition) { try { recognition.stop(); } catch(e) {} }
-  }
+    function renderChat() {
+      renderConvSelect();
+      const conv = activeConv();
+      const box = document.getElementById('chat-stream');
+      box.innerHTML = '';
+      conv.messages.forEach(m => {
+        if (m.role === 'user') {
+          const d = document.createElement('div');
+          d.className = 'msg-user';
+          if (m.imageData) {
+            const img = document.createElement('img');
+            img.className = 'msg-img';
+            img.src = m.imageData;
+            d.appendChild(img);
+          }
+          const t = document.createElement('div');
+          t.textContent = m.text;
+          d.appendChild(t);
+          box.appendChild(d);
+        } else {
+          const wrap = document.createElement('div');
+          wrap.className = 'msg-ai-wrap';
+          const b = document.createElement('div');
+          b.className = 'msg-ai';
+          if (m.loading) b.innerHTML = loaderMarkup();
+          else b.textContent = m.text;
+          wrap.appendChild(b);
+          if (!m.loading && m.text) {
+            const bar = document.createElement('div');
+            const sp = document.createElement('button');
+            sp.className = 'chip';
+            sp.textContent = 'استمع للرد';
+            sp.onclick = () => speakText(m.text);
+            bar.appendChild(sp);
+            wrap.appendChild(bar);
+          }
+          box.appendChild(wrap);
+        }
+      });
+      box.scrollTop = box.scrollHeight;
+    }
 
-  function finishVoiceAndSend() {
-    closeVoice();
-    go('chat');
-    document.getElementById('chat-input').value = capturedText.trim() || 'مرحباً FAMO AI، كيف حالك اليوم؟';
-    sendMessage();
-  }
+    function newConv() {
+      const id = 'c_' + Date.now();
+      state.convs.unshift({ id, title: `محادثة ${state.convs.length + 1}`, messages: [{ role: 'ai', text: 'محادثة جديدة جاهزة.' }] });
+      state.activeId = id;
+      persist();
+      renderChat();
+    }
+    function switchConv(id) { state.activeId = id; persist(); renderChat(); }
+    function renameConv() {
+      const conv = activeConv();
+      const v = prompt('اسم المحادثة:', conv.title);
+      if (v && v.trim()) { conv.title = v.trim(); persist(); renderConvSelect(); }
+    }
+    function deleteConv() {
+      if (state.convs.length <= 1) return toast('لا يمكن حذف آخر محادثة');
+      state.convs = state.convs.filter(c => c.id !== state.activeId);
+      state.activeId = state.convs[0].id;
+      persist();
+      renderChat();
+    }
 
-  function clearAppData() {
-    localStorage.removeItem('famo_chat_html_v3');
-    toast('تم مسح السجل!');
-  }
+    function handleImageFile(input) {
+      const file = input.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const dataUrl = String(reader.result || '');
+        const base64 = dataUrl.split(',')[1] || '';
+        state.pendingImage = { name: file.name, mime: file.type || 'image/jpeg', base64, dataUrl };
+        document.getElementById('attach-thumb').src = dataUrl;
+        document.getElementById('attach-name').textContent = file.name;
+        document.getElementById('attach-preview').classList.add('show');
+      };
+      reader.readAsDataURL(file);
+    }
 
-  const saved = localStorage.getItem('famo_chat_html_v3');
-  if (saved) document.getElementById('chat-body').innerHTML = saved;
-</script>
+    function clearAttachment() {
+      state.pendingImage = null;
+      document.getElementById('img-input').value = '';
+      document.getElementById('attach-preview').classList.remove('show');
+    }
+
+    async function sendMessage(preset) {
+      if (state.loadingChat) return;
+      const inp = document.getElementById('chat-input');
+      const text = (preset ?? inp.value).trim();
+      const img = state.pendingImage;
+      if (!text && !img) return;
+      if (!preset) inp.value = '';
+      clearAttachment();
+
+      const conv = activeConv();
+      conv.messages.push({ role: 'user', text: text || 'حلل هذه الصورة', imageData: img?.dataUrl || '' });
+      const idx = conv.messages.push({ role: 'ai', text: '', loading: true }) - 1;
+      state.loadingChat = true;
+      persist();
+      renderChat();
+
+      const history = conv.messages.slice(0, idx).slice(-6).map(m => ({ role: m.role, text: m.text }));
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 22000);
+
+      try {
+        const res = await fetch(WORKER_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          signal: controller.signal,
+          body: JSON.stringify({
+            message: text || 'حلل هذه الصورة باختصار ووضوح.',
+            history,
+            imageBase64: img?.base64 || '',
+            imageMime: img?.mime || ''
+          })
+        });
+        const data = await res.json();
+        const reply = data.reply || data.error || 'لم يصل رد.';
+        conv.messages[idx] = { role: 'ai', text: reply, loading: false };
+        if (state.tts && res.ok) speakText(reply);
+      } catch (e) {
+        conv.messages[idx] = {
+          role: 'ai',
+          text: e?.name === 'AbortError' ? 'انتهت مهلة التفكير، جرّب مرة أخرى.' : 'تعذر الاتصال بالخادم الوسيط.',
+          loading: false
+        };
+      } finally {
+        clearTimeout(timer);
+        state.loadingChat = false;
+        persist();
+        renderChat();
+      }
+    }
+
+    function askHome() {
+      const inp = document.getElementById('home-input');
+      const v = inp.value.trim();
+      if (!v) return;
+      inp.value = '';
+      switchTab('chat');
+      sendMessage(v);
+    }
+
+    let recInstance = null;
+    function toggleVoice() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) return toast('التعرف الصوتي غير مدعوم هنا');
+      const btn = document.getElementById('mic-btn');
+      if (recInstance) { recInstance.stop(); recInstance = null; btn.classList.remove('recording'); return; }
+      const r = new SR();
+      r.lang = 'ar-SA';
+      recInstance = r;
+      btn.classList.add('recording');
+      r.onresult = (e) => {
+        const t = e.results?.[0]?.[0]?.transcript || '';
+        if (t) { switchTab('chat'); sendMessage(t); }
+      };
+      r.onend = () => { recInstance = null; btn.classList.remove('recording'); };
+      r.onerror = () => { recInstance = null; btn.classList.remove('recording'); toast('تعذر التقاط الصوت'); };
+      r.start();
+    }
+
+    function renderTasks() {
+      const box = document.getElementById('tasks-box');
+      box.innerHTML = '';
+      state.tasks.forEach((t, i) => {
+        const row = document.createElement('div');
+        row.className = 'task-row' + (t.done ? ' done' : '');
+        const sp = document.createElement('span');
+        sp.textContent = t.title;
+        sp.style.flex = '1';
+        sp.style.cursor = 'pointer';
+        sp.onclick = () => { state.tasks[i].done = !state.tasks[i].done; persist(); renderTasks(); };
+        const del = document.createElement('button');
+        del.className = 'chip';
+        del.textContent = 'حذف';
+        del.onclick = () => { state.tasks.splice(i, 1); persist(); renderTasks(); };
+        row.append(sp, del);
+        box.appendChild(row);
+      });
+      const total = state.tasks.length;
+      const done = state.tasks.filter(t => t.done).length;
+      document.getElementById('goal-count').textContent = `${done}/${total}`;
+      document.getElementById('goal-bar').style.width = total ? `${Math.round((done / total) * 100)}%` : '0%';
+    }
+
+    function addTask() {
+      const inp = document.getElementById('task-input');
+      const v = inp.value.trim();
+      if (!v) return;
+      state.tasks.push({ title: v, done: false });
+      inp.value = '';
+      persist();
+      renderTasks();
+    }
+
+    function closeSplash() {
+      document.getElementById('splash')?.classList.add('hide');
+      if (!state.name) document.getElementById('onboarding')?.classList.add('show');
+    }
+
+    try {
+      ensureConv();
+      renderProfile();
+      renderTasks();
+      playLogoSound();
+    } catch (_) {}
+
+    setTimeout(closeSplash, 1700);
+    setTimeout(closeSplash, 3200);
+  </script>
 </body>
 </html>
- 
