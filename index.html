@@ -6,442 +6,837 @@
   <title>FAMO AI</title>
   <style>
     :root {
-      color-scheme: light;
-      --bg-top: #5b21b6;
-      --bg-mid: #7c3aed;
-      --bg-bot: #d8c7f7;
-      --card: #ffffff;
-      --text: #1f2937;
-      --muted: #6b7280;
-      --accent: #6d28d9;
-      --accent-soft: #ede9fe;
+      color-scheme: dark;
+      --bg-1: #090612;
+      --bg-2: #170d2e;
+      --bg-3: #2a1452;
+      --glass: rgba(255, 255, 255, 0.06);
+      --glass-strong: rgba(22, 16, 42, 0.82);
+      --silver: rgba(226, 232, 240, 0.34);
+      --gold: #f5c96b;
+      --violet: #8b5cf6;
+      --violet-bright: #a78bfa;
+      --text: #f8fafc;
+      --muted: #cbd5e1;
+      --accent-trim: var(--gold);
     }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+
+    body[data-trim="silver"] {
+      --accent-trim: #e2e8f0;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+
     body {
       margin: 0;
       min-height: 100vh;
-      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 36%, var(--bg-bot) 100%);
+      background:
+        radial-gradient(circle at 18% 12%, rgba(139, 92, 246, 0.28), transparent 45%),
+        radial-gradient(circle at 85% 8%, rgba(245, 201, 107, 0.14), transparent 38%),
+        linear-gradient(170deg, var(--bg-1) 0%, var(--bg-2) 52%, var(--bg-3) 100%);
+      color: var(--text);
       display: flex;
       justify-content: center;
-      color: var(--text);
     }
-    .app {
+
+    /* شاشة البداية والدخول */
+    .onboarding {
       width: 100%;
       max-width: 460px;
       min-height: 100vh;
-      padding: 18px 14px 92px;
+      padding: 28px 20px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
-    }
-    .header { color: #fff; text-align: center; padding: 6px 0; }
-    .header h1 { margin: 0; font-size: 26px; }
-    .header p { margin: 4px 0 0; opacity: 0.9; font-size: 14px; }
-
-    .search-box {
-      background: #fff;
-      border-radius: 999px;
-      padding: 6px 14px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.12);
-    }
-    .search-box input {
-      border: none;
-      outline: none;
-      flex: 1;
-      font-size: 15px;
-      background: transparent;
-      color: var(--text);
-    }
-    .search-box button {
-      border: none;
-      background: var(--accent);
-      color: #fff;
-      width: 36px;
-      height: 36px;
-      border-radius: 50%;
-      cursor: pointer;
-      font-size: 16px;
+      justify-content: space-between;
+      gap: 20px;
     }
 
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    .card {
-      background: var(--card);
-      border-radius: 18px;
-      padding: 16px;
+    .hero-card {
+      background: linear-gradient(160deg, rgba(255,255,255,0.11), rgba(255,255,255,0.03));
+      border: 1px solid var(--silver);
+      box-shadow:
+        0 20px 45px rgba(0, 0, 0, 0.55),
+        inset 0 1px 0 rgba(255, 255, 255, 0.25);
+      backdrop-filter: blur(16px);
+      border-radius: 28px;
+      padding: 28px 20px;
       text-align: center;
-      box-shadow: 0 8px 20px rgba(30, 10, 60, 0.12);
-      cursor: pointer;
-      border: none;
-      color: var(--text);
     }
-    .card .icon { font-size: 28px; display: block; margin-bottom: 8px; }
-    .card .title { font-weight: 700; font-size: 15px; }
 
-    .summary {
-      background: var(--card);
-      border-radius: 18px;
-      padding: 14px 16px;
+    .brand-row {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .brand-title {
+      font-size: 32px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      background: linear-gradient(90deg, #ffffff, var(--accent-trim));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .fembot-badge {
+      width: 46px;
+      height: 46px;
+      border-radius: 15px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(145deg, rgba(167,139,250,0.28), rgba(15,10,30,0.9));
+      border: 1px solid var(--accent-trim);
+      box-shadow:
+        0 8px 20px rgba(109, 40, 217, 0.45),
+        0 0 16px rgba(245, 201, 107, 0.22);
+      flex-shrink: 0;
+    }
+
+    .auth-box {
+      background: var(--glass-strong);
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 22px;
+      padding: 16px;
+      box-shadow: 0 14px 32px rgba(0,0,0,0.45);
+    }
+
+    /* التطبيق الرئيسي */
+    .app {
+      display: none;
+      width: 100%;
+      max-width: 460px;
+      min-height: 100vh;
+      padding: 16px 14px 98px;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .app.active { display: flex; }
+
+    .topbar {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      box-shadow: 0 8px 20px rgba(30, 10, 60, 0.12);
+      padding: 12px 14px;
+      border-radius: 22px;
+      background: linear-gradient(145deg, rgba(255,255,255,0.1), rgba(255,255,255,0.03));
+      border: 1px solid var(--silver);
+      box-shadow: 0 12px 26px rgba(0,0,0,0.42), inset 0 1px 0 rgba(255,255,255,0.2);
+      backdrop-filter: blur(14px);
     }
-    .muted { color: var(--muted); font-size: 13px; }
+
+    .topbar-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .topbar-brand h2 {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 800;
+    }
+
+    .pill {
+      font-size: 11px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--accent-trim);
+      color: var(--accent-trim);
+      background: rgba(0,0,0,0.28);
+      font-weight: 700;
+    }
 
     .panel { display: none; flex-direction: column; gap: 12px; }
     .panel.active { display: flex; }
 
-    .box {
-      background: var(--card);
-      border-radius: 16px;
+    .glass-card {
+      background: linear-gradient(155deg, rgba(255,255,255,0.09), rgba(255,255,255,0.025));
+      border: 1px solid rgba(255,255,255,0.16);
+      border-radius: 22px;
       padding: 14px;
-      box-shadow: 0 6px 18px rgba(30, 10, 60, 0.1);
+      box-shadow:
+        0 14px 30px rgba(0, 0, 0, 0.45),
+        inset 0 1px 0 rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(14px);
     }
-    .box h3 { margin: 0 0 10px; font-size: 16px; }
 
-    input, textarea, select {
-      width: 100%;
-      padding: 10px 12px;
-      border: 1px solid #d1d5db;
-      border-radius: 12px;
-      font-size: 14px;
-      margin-bottom: 8px;
-      background: #fff;
-      color: var(--text);
+    .search-3d {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 10px 7px 14px;
+      border-radius: 999px;
+      background: rgba(12, 8, 24, 0.85);
+      border: 1px solid var(--silver);
+      box-shadow: 0 10px 24px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.12);
     }
-    .btn {
-      width: 100%;
-      padding: 11px;
+
+    .search-3d input {
+      margin: 0;
       border: none;
-      border-radius: 12px;
-      background: var(--accent);
-      color: #fff;
+      background: transparent;
+      color: var(--text);
+      outline: none;
+      flex: 1;
+      font-size: 14px;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+    /* أزرار ثلاثية الأبعاد */
+    .btn-3d {
+      border: 1px solid var(--accent-trim);
+      border-radius: 16px;
+      padding: 12px 14px;
       font-weight: 700;
       font-size: 14px;
       cursor: pointer;
+      color: #fff;
+      background: linear-gradient(180deg, #8b5cf6 0%, #5b21b6 100%);
+      box-shadow:
+        0 6px 0 #311069,
+        0 14px 24px rgba(0, 0, 0, 0.48),
+        inset 0 1px 0 rgba(255, 255, 255, 0.35);
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
     }
-    .btn.secondary { background: #111827; }
-    .btn.light { background: var(--accent-soft); color: var(--accent); }
 
+    .btn-3d:active {
+      transform: translateY(4px);
+      box-shadow:
+        0 2px 0 #311069,
+        0 6px 12px rgba(0, 0, 0, 0.4),
+        inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    }
+
+    .btn-3d.ghost {
+      background: linear-gradient(180deg, rgba(255,255,255,0.14), rgba(255,255,255,0.04));
+      border-color: var(--silver);
+      color: var(--text);
+      box-shadow:
+        0 5px 0 rgba(10, 6, 20, 0.9),
+        0 12px 20px rgba(0, 0, 0, 0.38),
+        inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    }
+
+    .btn-3d.ghost:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 rgba(10, 6, 20, 0.9);
+    }
+
+    .tile-3d {
+      border: 1px solid rgba(255,255,255,0.18);
+      border-radius: 22px;
+      padding: 16px 12px;
+      text-align: center;
+      cursor: pointer;
+      color: var(--text);
+      background: linear-gradient(165deg, rgba(139,92,246,0.24), rgba(15,10,32,0.86));
+      box-shadow:
+        0 7px 0 rgba(24, 10, 56, 0.95),
+        0 16px 28px rgba(0, 0, 0, 0.48),
+        inset 0 1px 0 rgba(255, 255, 255, 0.24);
+      transition: transform 0.12s ease, border-color 0.2s ease;
+    }
+
+    .tile-3d:hover { border-color: var(--accent-trim); }
+    .tile-3d:active { transform: translateY(4px); box-shadow: 0 3px 0 rgba(24, 10, 56, 0.95); }
+    .tile-3d .icon-wrap {
+      width: 44px;
+      height: 44px;
+      margin: 0 auto 10px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(245, 201, 107, 0.35);
+    }
+    .tile-3d .label { font-weight: 700; font-size: 14px; }
+
+    input, textarea, select {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,0.18);
+      background: rgba(10, 6, 20, 0.72);
+      color: var(--text);
+      font-size: 14px;
+      margin-bottom: 9px;
+      outline: none;
+    }
+    input:focus, textarea:focus, select:focus {
+      border-color: var(--accent-trim);
+      box-shadow: 0 0 0 3px rgba(245, 201, 107, 0.15);
+    }
+
+    /* فقاعات الشات بظلال */
     .chat-log {
       display: flex;
       flex-direction: column;
-      gap: 8px;
-      max-height: 340px;
+      gap: 12px;
+      max-height: 360px;
       overflow-y: auto;
-      margin-bottom: 10px;
+      padding: 4px 2px 10px;
     }
-    .msg { padding: 10px 12px; border-radius: 14px; font-size: 14px; white-space: pre-wrap; }
-    .msg.user { background: var(--accent); color: #fff; align-self: flex-start; max-width: 85%; }
-    .msg.ai { background: #f3f4f6; color: var(--text); align-self: flex-end; max-width: 85%; }
 
-    .list-item {
+    .bubble {
+      max-width: 86%;
+      padding: 11px 14px;
+      border-radius: 18px;
+      font-size: 14px;
+      line-height: 1.55;
+      white-space: pre-wrap;
+    }
+
+    .bubble.user {
+      align-self: flex-start;
+      background: linear-gradient(145deg, #7c3aed, #4c1d95);
+      border: 1px solid rgba(255,255,255,0.22);
+      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.55), 0 0 14px rgba(124, 58, 237, 0.35);
+    }
+
+    .bubble.ai {
+      align-self: flex-end;
+      background: linear-gradient(160deg, rgba(30, 22, 56, 0.96), rgba(15, 11, 30, 0.96));
+      border: 1px solid var(--accent-trim);
+      box-shadow: 0 14px 28px rgba(0, 0, 0, 0.62), inset 0 1px 0 rgba(255,255,255,0.14);
+    }
+
+    .list-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 8px 0;
-      border-bottom: 1px solid #f1f5f9;
+      gap: 8px;
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
       font-size: 14px;
     }
-    .list-item:last-child { border-bottom: none; }
+    .list-row:last-child { border-bottom: none; }
 
-    .nav {
+    .switch-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+    .switch-row:last-child { border-bottom: none; }
+
+    .muted { color: var(--muted); font-size: 13px; }
+
+    /* شريط سفلي عائم */
+    .dock {
       position: fixed;
-      bottom: 0;
+      bottom: 12px;
       left: 50%;
       transform: translateX(-50%);
-      width: 100%;
-      max-width: 460px;
-      background: #fff;
+      width: calc(100% - 24px);
+      max-width: 436px;
       display: grid;
       grid-template-columns: repeat(5, 1fr);
-      padding: 8px 4px;
-      box-shadow: 0 -6px 20px rgba(0,0,0,0.12);
-      z-index: 50;
+      gap: 4px;
+      padding: 8px 6px;
+      border-radius: 24px;
+      background: rgba(14, 9, 28, 0.88);
+      border: 1px solid var(--silver);
+      box-shadow: 0 16px 36px rgba(0,0,0,0.65), inset 0 1px 0 rgba(255,255,255,0.18);
+      backdrop-filter: blur(18px);
+      z-index: 60;
     }
-    .nav button {
+
+    .dock button {
       border: none;
       background: transparent;
+      color: var(--muted);
+      border-radius: 16px;
+      padding: 6px 2px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 2px;
-      font-size: 11px;
-      color: var(--muted);
+      gap: 3px;
+      font-size: 10px;
       cursor: pointer;
-      padding: 4px 0;
     }
-    .nav button.active { color: var(--accent); font-weight: 700; }
+
+    .dock button.active {
+      color: var(--accent-trim);
+      background: rgba(139, 92, 246, 0.22);
+      font-weight: 700;
+    }
 
     /* نافذة الأداة المستقلة */
     .modal-backdrop {
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(0,0,0,0.62);
+      background: rgba(4, 2, 10, 0.78);
+      backdrop-filter: blur(8px);
       z-index: 999;
       padding: 16px;
       overflow: auto;
     }
     .modal-card {
       max-width: 440px;
-      margin: 28px auto;
-      background: #fff;
-      border-radius: 20px;
+      margin: 26px auto;
+      background: linear-gradient(165deg, #1d1238, #0d081a);
+      border: 1px solid var(--accent-trim);
+      border-radius: 24px;
       padding: 16px;
-      box-shadow: 0 20px 45px rgba(0,0,0,0.3);
-    }
-    .modal-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 12px;
-    }
-    .modal-head h3 { margin: 0; font-size: 17px; }
-    .close-btn {
-      border: none;
-      background: #f3f4f6;
-      border-radius: 10px;
-      padding: 6px 10px;
-      cursor: pointer;
-      font-weight: 700;
+      box-shadow: 0 24px 55px rgba(0,0,0,0.75);
     }
     .result-box {
       display: none;
       margin-top: 12px;
-      background: #f5f3ff;
-      border: 1px solid #ddd6fe;
-      border-radius: 14px;
       padding: 12px;
+      border-radius: 16px;
+      background: rgba(0,0,0,0.42);
+      border: 1px solid rgba(245, 201, 107, 0.4);
       white-space: pre-wrap;
       font-size: 14px;
+      box-shadow: 0 10px 22px rgba(0,0,0,0.45);
     }
-    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
   </style>
 </head>
-<body>
-  <div class="app">
+<body data-trim="gold">
+  <!-- شعار الأنثى الآلية القابل لإعادة الاستخدام عبر <use> أو SVG -->
+  <svg width="0" height="0" style="position:absolute;">
+    <defs>
+      <svg id="famo-fembot-icon" viewBox="0 0 64 64">
+        <path d="M16 26 C16 12, 48 12, 48 26 L50 40 C50 49, 41 55, 32 55 C23 55, 14 49, 14 40 Z" fill="rgba(167,139,250,0.22)" stroke="currentColor" stroke-width="2.4"/>
+        <path d="M22 14 Q32 6 42 14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+        <circle cx="32" cy="8" r="3" fill="currentColor"/>
+        <ellipse cx="25" cy="33" rx="4.2" ry="2.6" fill="#fff"/>
+        <ellipse cx="39" cy="33" rx="4.2" ry="2.6" fill="#fff"/>
+        <path d="M26 44 Q32 48 38 44" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+      </svg>
+    </defs>
+  </svg>
+
+  <!-- شاشة البداية والدخول -->
+  <section id="onboardingScreen" class="onboarding">
+    <div class="hero-card">
+      <div class="brand-row">
+        <span class="fembot-badge" style="color:var(--accent-trim);">
+          <svg width="30" height="30"><use href="#famo-fembot-icon"/></svg>
+        </span>
+        <span class="brand-title">FAMO</span>
+      </div>
+      <div class="muted" data-i18n="tagline">رفيقك الذكي بتصميم ثلاثي الأبعاد وفخامة ليلية.</div>
+    </div>
+
+    <div class="auth-box">
+      <label class="muted" style="display:block; margin-bottom:6px;" data-i18n="nameLabel">الاسم أو البريد للدخول السريع</label>
+      <input id="loginNameInput" type="text" placeholder="مثال: فامو" />
+      <div class="row-2">
+        <button class="btn-3d" type="button" onclick="enterApp(false)" data-i18n="startNow">ابدأ الآن</button>
+        <button class="btn-3d ghost" type="button" onclick="enterApp(true)" data-i18n="loginBtn">تسجيل الدخول</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- التطبيق الرئيسي -->
+  <main id="mainApp" class="app">
+    <header class="topbar">
+      <div class="topbar-brand">
+        <span class="fembot-badge" style="color:var(--accent-trim); width:38px; height:38px;">
+          <svg width="24" height="24"><use href="#famo-fembot-icon"/></svg>
+        </span>
+        <div>
+          <h2>FAMO</h2>
+          <div id="userGreeting" class="muted" style="font-size:11px;"></div>
+        </div>
+      </div>
+      <span class="pill">3D DARK</span>
+    </header>
+
     <!-- الرئيسية -->
     <section id="tab-home" class="panel active">
-      <div class="header">
-        <h1>مرحباً بك في FAMO ✨</h1>
-        <p>ماذا ننجز اليوم؟</p>
-      </div>
-
-      <div class="search-box">
+      <div class="search-3d">
         <input id="quickInput" type="text" placeholder="اسأل FAMO أي شيء..." />
-        <button type="button" onclick="quickAsk()">➤</button>
+        <button class="btn-3d" style="padding:8px 14px; border-radius:999px;" type="button" onclick="quickAsk()">➤</button>
       </div>
 
       <div class="grid-2">
-        <button class="card" onclick="switchTab('memory')">
-          <span class="icon">🧠</span>
-          <span class="title">الذاكرة الذكية</span>
+        <button class="tile-3d" type="button" onclick="switchTab('memory')">
+          <div class="icon-wrap">🧠</div>
+          <div class="label" data-i18n="memory">ذاكرتي</div>
         </button>
-        <button class="card" onclick="switchTab('life')">
-          <span class="icon">📅</span>
-          <span class="title">المهام</span>
+        <button class="tile-3d" type="button" onclick="switchTab('life')">
+          <div class="icon-wrap">📅</div>
+          <div class="label" data-i18n="assistant">مساعدي الشخصي</div>
         </button>
-        <button class="card" onclick="switchTab('chat')">
-          <span class="icon">💬</span>
-          <span class="title">الشات</span>
+        <button class="tile-3d" type="button" onclick="switchTab('chat')">
+          <div class="icon-wrap">💬</div>
+          <div class="label" data-i18n="chat">الشات</div>
         </button>
-        <button class="card" onclick="switchTab('tools')">
-          <span class="icon">🛠️</span>
-          <span class="title">الأدوات</span>
+        <button class="tile-3d" type="button" onclick="switchTab('tools')">
+          <div class="icon-wrap">✦</div>
+          <div class="label" data-i18n="tools">الأدوات</div>
         </button>
       </div>
 
-      <div class="summary">
+      <div class="glass-card" style="display:flex; justify-content:space-between; align-items:center;">
         <div>
-          <div style="font-weight:700;">تقدم مهامك</div>
-          <div id="homeTasksSummary" class="muted">0 من 0 مكتملة</div>
+          <div style="font-weight:700;" data-i18n="progressTitle">تقدم أهدافك</div>
+          <div id="homeTasksSummary" class="muted">0 / 0</div>
         </div>
-        <div id="homeMemoriesSummary" style="font-weight:700; color:var(--accent);">0 ذكريات</div>
+        <div id="homeMemoriesSummary" style="font-weight:800; color:var(--accent-trim);">0</div>
       </div>
     </section>
 
     <!-- الشات -->
     <section id="tab-chat" class="panel">
-      <div class="header"><h1>شات FAMO 💬</h1></div>
-      <div class="box">
-        <h3>مفتاح Gemini API (يُحفظ محلياً)</h3>
-        <input id="apiKeyInput" type="password" placeholder="الصق مفتاح API هنا..." />
-        <button class="btn light" type="button" onclick="saveApiKey()">حفظ المفتاح</button>
+      <div class="glass-card">
+        <div class="muted" style="margin-bottom:6px;" data-i18n="apiLabel">مفتاح Gemini API (محلي)</div>
+        <input id="apiKeyInput" type="password" placeholder="AIza..." />
+        <button class="btn-3d ghost" type="button" onclick="saveApiKey()" data-i18n="saveKey">حفظ المفتاح</button>
       </div>
-      <div class="box">
+
+      <div class="glass-card">
         <div id="chatLog" class="chat-log"></div>
         <textarea id="chatInput" rows="2" placeholder="اكتب رسالتك..."></textarea>
-        <button id="chatSendBtn" class="btn" type="button" onclick="sendChat()">إرسال</button>
+        <button id="chatSendBtn" class="btn-3d" style="width:100%;" type="button" onclick="sendChat()" data-i18n="send">إرسال</button>
+      </div>
+    </section>
+
+    <!-- الأدوات -->
+    <section id="tab-tools" class="panel">
+      <div class="grid-2">
+        <button class="tile-3d" type="button" onclick="openToolModal('plan')">
+          <div class="icon-wrap">🗓️</div>
+          <div class="label" data-i18n="toolPlan">خطة أسبوعية</div>
+        </button>
+        <button class="tile-3d" type="button" onclick="openToolModal('summary')">
+          <div class="icon-wrap">📘</div>
+          <div class="label" data-i18n="toolSummary">تلخيص درس</div>
+        </button>
+        <button class="tile-3d" type="button" onclick="openToolModal('ideas')">
+          <div class="icon-wrap">💡</div>
+          <div class="label" data-i18n="toolIdeas">أفكار مشاريع</div>
+        </button>
+        <button class="tile-3d" type="button" onclick="openToolModal('translate')">
+          <div class="icon-wrap">🌐</div>
+          <div class="label" data-i18n="toolTranslate">ترجمة ذكية</div>
+        </button>
       </div>
     </section>
 
     <!-- الذاكرة -->
     <section id="tab-memory" class="panel">
-      <div class="header"><h1>الذاكرة الذكية 🧠</h1></div>
-      <div class="box">
-        <h3>إضافة ذكرى</h3>
-        <input id="memoryInput" type="text" placeholder="اكتب معلومة أو ذكرى..." />
-        <button class="btn" type="button" onclick="addMemory()">حفظ</button>
+      <div class="glass-card">
+        <input id="memoryInput" type="text" placeholder="أضف هدفاً أو معلومة للذاكرة..." />
+        <button class="btn-3d" style="width:100%;" type="button" onclick="addMemory()" data-i18n="save">حفظ</button>
       </div>
-      <div class="box" id="memoryList"></div>
+      <div class="glass-card" id="memoryList"></div>
     </section>
 
-    <!-- الأدوات -->
-    <section id="tab-tools" class="panel">
-      <div class="header"><h1>أدوات FAMO ✨</h1></div>
-      <div class="grid-2">
-        <button class="card" type="button" onclick="openToolModal('plan')">
-          <span class="icon">📅</span>
-          <span class="title">خطة أسبوعية</span>
-        </button>
-        <button class="card" type="button" onclick="openToolModal('summary')">
-          <span class="icon">📚</span>
-          <span class="title">تلخيص درس</span>
-        </button>
-        <button class="card" type="button" onclick="openToolModal('ideas')">
-          <span class="icon">💡</span>
-          <span class="title">أفكار مشاريع</span>
-        </button>
-        <button class="card" type="button" onclick="openToolModal('translate')">
-          <span class="icon">🌐</span>
-          <span class="title">ترجمة ذكية</span>
-        </button>
-      </div>
-    </section>
-
-    <!-- حياتي / المهام -->
+    <!-- مساعدي الشخصي / المهام -->
     <section id="tab-life" class="panel">
-      <div class="header"><h1>حياتي والمهام 📅</h1></div>
-      <div class="box">
-        <h3>إضافة مهمة</h3>
-        <input id="taskInput" type="text" placeholder="مثال: مراجعة الفصل الأول..." />
-        <button class="btn" type="button" onclick="addTask()">إضافة</button>
+      <div class="glass-card">
+        <input id="taskInput" type="text" placeholder="أضف مهمة جديدة..." />
+        <button class="btn-3d" style="width:100%;" type="button" onclick="addTask()" data-i18n="addTask">إضافة مهمة</button>
       </div>
-      <div class="box" id="taskList"></div>
+      <div class="glass-card" id="taskList"></div>
     </section>
-  </div>
+
+    <!-- الإعدادات واللغة -->
+    <section id="tab-settings" class="panel">
+      <div class="glass-card">
+        <div class="switch-row">
+          <span data-i18n="language">اللغة</span>
+          <select id="langSelect" style="width:140px; margin:0;" onchange="changeLanguage(this.value)">
+            <option value="ar">العربية</option>
+            <option value="en">English</option>
+            <option value="fr">Français</option>
+          </select>
+        </div>
+
+        <div class="switch-row">
+          <span data-i18n="trimStyle">اللمسة المعدنية</span>
+          <select id="trimSelect" style="width:140px; margin:0;" onchange="changeTrim(this.value)">
+            <option value="gold">ذهبي لامع</option>
+            <option value="silver">فضي لامع</option>
+          </select>
+        </div>
+
+        <div class="switch-row">
+          <span data-i18n="memoryToggle">حفظ الذاكرة محلياً</span>
+          <input id="memoryToggle" type="checkbox" checked style="width:20px; height:20px; margin:0;" onchange="toggleMemorySave(this.checked)" />
+        </div>
+
+        <div class="row-2" style="margin-top:14px;">
+          <button class="btn-3d ghost" type="button" onclick="clearLocalData()" data-i18n="clearData">مسح البيانات</button>
+          <button class="btn-3d" type="button" onclick="logoutApp()" data-i18n="logout">تسجيل الخروج</button>
+        </div>
+      </div>
+    </section>
+  </main>
 
   <!-- نافذة الأداة المستقلة -->
   <div id="toolModal" class="modal-backdrop">
     <div class="modal-card">
-      <div class="modal-head">
-        <h3 id="toolTitle">أداة</h3>
-        <button class="close-btn" type="button" onclick="closeToolModal()">✕</button>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h3 id="toolTitle" style="margin:0;"></h3>
+        <button class="btn-3d ghost" style="padding:6px 12px; border-radius:10px;" type="button" onclick="closeToolModal()">✕</button>
       </div>
       <div id="toolFields"></div>
-      <button id="toolRunBtn" class="btn" type="button" onclick="runSelectedTool()">تنفيذ</button>
+      <button id="toolRunBtn" class="btn-3d" style="width:100%;" type="button" onclick="runSelectedTool()" data-i18n="run">تنفيذ</button>
       <div id="toolResultBox" class="result-box"></div>
       <div id="toolActions" class="row-2" style="display:none;">
-        <button class="btn light" type="button" onclick="copyToolResult()">نسخ</button>
-        <button class="btn secondary" type="button" onclick="sendToolResultToChat()">إكمال في الشات</button>
+        <button class="btn-3d ghost" type="button" onclick="copyToolResult()" data-i18n="copy">نسخ</button>
+        <button class="btn-3d" type="button" onclick="sendToolResultToChat()" data-i18n="continueChat">إكمال في الشات</button>
       </div>
     </div>
   </div>
 
-  <!-- الشريط السفلي -->
-  <nav class="nav">
-    <button id="nav-home" class="active" type="button" onclick="switchTab('home')">🏠<span>الرئيسية</span></button>
-    <button id="nav-chat" type="button" onclick="switchTab('chat')">💬<span>الشات</span></button>
-    <button id="nav-memory" type="button" onclick="switchTab('memory')">🧠<span>الذاكرة</span></button>
-    <button id="nav-tools" type="button" onclick="switchTab('tools')">🛠️<span>الأدوات</span></button>
-    <button id="nav-life" type="button" onclick="switchTab('life')">📅<span>حياتي</span></button>
+  <!-- الشريط السفلي العائم -->
+  <nav id="bottomDock" class="dock" style="display:none;">
+    <button id="nav-home" class="active" type="button" onclick="switchTab('home')">🏠<span data-i18n="home">الرئيسية</span></button>
+    <button id="nav-chat" type="button" onclick="switchTab('chat')">💬<span data-i18n="chat">الشات</span></button>
+    <button id="nav-tools" type="button" onclick="switchTab('tools')">✦<span data-i18n="tools">الأدوات</span></button>
+    <button id="nav-life" type="button" onclick="switchTab('life')">📅<span data-i18n="assistant">حياتي</span></button>
+    <button id="nav-settings" type="button" onclick="switchTab('settings')">⚙️<span data-i18n="settings">الإعدادات</span></button>
   </nav>
 
   <script>
     const MODEL = 'gemini-3.5-flash-lite';
-    const STORAGE = {
-      key: 'famo_api_key',
+    const KEYS = {
+      user: 'famo_user',
+      api: 'famo_api_key',
+      lang: 'famo_lang',
+      trim: 'famo_trim',
+      saveMem: 'famo_save_mem',
       messages: 'famo_messages',
       memories: 'famo_memories',
       tasks: 'famo_tasks'
     };
 
+    const I18N = {
+      ar: {
+        dir: 'rtl',
+        tagline: 'رفيقك الذكي بتصميم ثلاثي الأبعاد وفخامة ليلية.',
+        nameLabel: 'الاسم أو البريد للدخول السريع',
+        startNow: 'ابدأ الآن',
+        loginBtn: 'تسجيل الدخول',
+        home: 'الرئيسية',
+        chat: 'الشات',
+        tools: 'الأدوات',
+        memory: 'ذاكرتي',
+        assistant: 'مساعدي الشخصي',
+        settings: 'الإعدادات',
+        progressTitle: 'تقدم أهدافك',
+        apiLabel: 'مفتاح Gemini API (محلي)',
+        saveKey: 'حفظ المفتاح',
+        send: 'إرسال',
+        save: 'حفظ',
+        addTask: 'إضافة مهمة',
+        toolPlan: 'خطة أسبوعية',
+        toolSummary: 'تلخيص درس',
+        toolIdeas: 'أفكار مشاريع',
+        toolTranslate: 'ترجمة ذكية',
+        language: 'اللغة',
+        trimStyle: 'اللمسة المعدنية',
+        memoryToggle: 'حفظ الذاكرة محلياً',
+        clearData: 'مسح البيانات',
+        logout: 'تسجيل الخروج',
+        run: 'تنفيذ',
+        copy: 'نسخ',
+        continueChat: 'إكمال في الشات'
+      },
+      en: {
+        dir: 'ltr',
+        tagline: 'Your personal AI companion with 3D dark luxury.',
+        nameLabel: 'Name or email for quick sign-in',
+        startNow: 'Start Now',
+        loginBtn: 'Sign In',
+        home: 'Home',
+        chat: 'Chat',
+        tools: 'Tools',
+        memory: 'Memory',
+        assistant: 'My Assistant',
+        settings: 'Settings',
+        progressTitle: 'Goals Progress',
+        apiLabel: 'Gemini API Key (Local)',
+        saveKey: 'Save Key',
+        send: 'Send',
+        save: 'Save',
+        addTask: 'Add Task',
+        toolPlan: 'Weekly Plan',
+        toolSummary: 'Lesson Summary',
+        toolIdeas: 'Project Ideas',
+        toolTranslate: 'Smart Translate',
+        language: 'Language',
+        trimStyle: 'Metallic Trim',
+        memoryToggle: 'Save Memory Locally',
+        clearData: 'Clear Data',
+        logout: 'Log Out',
+        run: 'Run',
+        copy: 'Copy',
+        continueChat: 'Continue in Chat'
+      },
+      fr: {
+        dir: 'ltr',
+        tagline: 'Votre compagnon IA sombre en 3D.',
+        nameLabel: 'Nom ou e-mail pour connexion rapide',
+        startNow: 'Commencer',
+        loginBtn: 'Connexion',
+        home: 'Accueil',
+        chat: 'Chat',
+        tools: 'Outils',
+        memory: 'Mémoire',
+        assistant: 'Assistant',
+        settings: 'Paramètres',
+        progressTitle: 'Progression',
+        apiLabel: 'Clé Gemini API (Locale)',
+        saveKey: 'Enregistrer',
+        send: 'Envoyer',
+        save: 'Enregistrer',
+        addTask: 'Ajouter tâche',
+        toolPlan: 'Plan hebdo',
+        toolSummary: 'Résumé cours',
+        toolIdeas: 'Idées projets',
+        toolTranslate: 'Traduction',
+        language: 'Langue',
+        trimStyle: 'Finition',
+        memoryToggle: 'Mémoire locale',
+        clearData: 'Effacer',
+        logout: 'Déconnexion',
+        run: 'Exécuter',
+        copy: 'Copier',
+        continueChat: 'Continuer au chat'
+      }
+    };
+
     let state = {
-      messages: JSON.parse(localStorage.getItem(STORAGE.messages) || '[]'),
-      memories: JSON.parse(localStorage.getItem(STORAGE.memories) || '["مراجعة مشروع FAMO AI","تطوير واجهة الألعاب لاحقاً"]'),
-      tasks: JSON.parse(localStorage.getItem(STORAGE.tasks) || '[{"text":"اختبار أدوات FAMO المستقلة","done":false}]')
+      messages: JSON.parse(localStorage.getItem(KEYS.messages) || '[]'),
+      memories: JSON.parse(localStorage.getItem(KEYS.memories) || '["إتقان مشروع FAMO"]'),
+      tasks: JSON.parse(localStorage.getItem(KEYS.tasks) || '[{"text":"اختبار الواجهة الجديدة","done":false}]'),
+      saveMem: localStorage.getItem(KEYS.saveMem) !== 'false'
     };
 
     let currentTool = null;
 
     const TOOLS_CONFIG = {
       plan: {
-        title: '📅 خطة أسبوعية',
+        title: '🗓️ خطة أسبوعية',
         fields: `
-          <input id="t_goal" placeholder="هدفك الأسبوعي (مثال: برمجة + مذاكرة)" />
-          <input id="t_days" type="number" min="1" max="14" value="7" placeholder="عدد الأيام" />
+          <input id="t_goal" placeholder="الهدف الأسبوعي..." />
+          <input id="t_days" type="number" min="1" max="14" value="7" />
         `,
         buildPrompt: () => {
-          const goal = document.getElementById('t_goal').value.trim();
-          const days = document.getElementById('t_days').value || 7;
-          if (!goal) return '';
-          return `اعمل لي خطة منظمة لمدة ${days} أيام للهدف التالي:\n${goal}`;
+          const g = document.getElementById('t_goal').value.trim();
+          const d = document.getElementById('t_days').value || 7;
+          return g ? `Create a structured ${d}-day plan for: ${g}` : '';
         }
       },
       summary: {
-        title: '📚 تلخيص درس',
-        fields: `<textarea id="t_text" rows="5" placeholder="الصق نص الدرس هنا..."></textarea>`,
+        title: '📘 تلخيص درس',
+        fields: `<textarea id="t_text" rows="5" placeholder="الصق نص الدرس..."></textarea>`,
         buildPrompt: () => {
-          const text = document.getElementById('t_text').value.trim();
-          if (!text) return '';
-          return `لخّص الدرس التالي في نقاط واضحة مع 3 أسئلة مراجعة قصيرة:\n${text}`;
+          const t = document.getElementById('t_text').value.trim();
+          return t ? `Summarize this lesson with bullet points and 3 quick review questions:\n${t}` : '';
         }
       },
       ideas: {
         title: '💡 أفكار مشاريع',
         fields: `
-          <input id="t_niche" placeholder="المجال (مثال: ويب، ألعاب، ذكاء اصطناعي)" />
-          <input id="t_budget" placeholder="الميزانية / الأدوات (مثال: مجاني / هاتف فقط)" />
+          <input id="t_niche" placeholder="المجال..." />
+          <input id="t_budget" placeholder="الميزانية / الأدوات..." />
         `,
         buildPrompt: () => {
-          const niche = document.getElementById('t_niche').value.trim();
-          const budget = document.getElementById('t_budget').value.trim();
-          if (!niche && !budget) return '';
-          return `اقترح 4 أفكار مشاريع عملية في مجال (${niche || 'عام'}) بإمكانيات (${budget || 'محدودة'}) مع خطوة بداية لكل فكرة.`;
+          const n = document.getElementById('t_niche').value.trim();
+          const b = document.getElementById('t_budget').value.trim();
+          return (n || b) ? `Give 4 practical project ideas for (${n || 'general'}) with (${b || 'mobile only'}).` : '';
         }
       },
       translate: {
         title: '🌐 ترجمة ذكية',
         fields: `
           <select id="t_lang">
-            <option value="الإنجليزية">الإنجليزية</option>
-            <option value="العربية الفصحى">العربية الفصحى</option>
-            <option value="الفرنسية">الفرنسية</option>
+            <option value="Arabic">العربية</option>
+            <option value="English">English</option>
+            <option value="French">Français</option>
           </select>
-          <textarea id="t_src" rows="4" placeholder="اكتب النص المراد ترجمته..."></textarea>
+          <textarea id="t_src" rows="4" placeholder="النص..."></textarea>
         `,
         buildPrompt: () => {
-          const lang = document.getElementById('t_lang').value;
-          const src = document.getElementById('t_src').value.trim();
-          if (!src) return '';
-          return `ترجم النص التالي إلى ${lang} بشكل طبيعي ودقيق:\n${src}`;
+          const l = document.getElementById('t_lang').value;
+          const s = document.getElementById('t_src').value.trim();
+          return s ? `Translate naturally to ${l}:\n${s}` : '';
         }
       }
     };
 
+    function applyLocale(lang) {
+      const pack = I18N[lang] || I18N.ar;
+      document.documentElement.lang = lang;
+      document.documentElement.dir = pack.dir;
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const k = el.getAttribute('data-i18n');
+        if (pack[k]) el.textContent = pack[k];
+      });
+    }
+
+    function changeLanguage(lang) {
+      localStorage.setItem(KEYS.lang, lang);
+      applyLocale(lang);
+    }
+
+    function changeTrim(trim) {
+      document.body.setAttribute('data-trim', trim);
+      localStorage.setItem(KEYS.trim, trim);
+    }
+
+    function toggleMemorySave(checked) {
+      state.saveMem = checked;
+      localStorage.setItem(KEYS.saveMem, String(checked));
+    }
+
+    function enterApp(isLogin) {
+      const name = document.getElementById('loginNameInput').value.trim() || (isLogin ? 'Member' : 'Guest');
+      localStorage.setItem(KEYS.user, name);
+      showMainApp();
+    }
+
+    function logoutApp() {
+      localStorage.removeItem(KEYS.user);
+      document.getElementById('mainApp').classList.remove('active');
+      document.getElementById('bottomDock').style.display = 'none';
+      document.getElementById('onboardingScreen').style.display = 'flex';
+    }
+
+    function showMainApp() {
+      const user = localStorage.getItem(KEYS.user) || 'Guest';
+      document.getElementById('userGreeting').textContent = user;
+      document.getElementById('onboardingScreen').style.display = 'none';
+      document.getElementById('mainApp').classList.add('active');
+      document.getElementById('bottomDock').style.display = 'grid';
+      renderAll();
+    }
+
     function switchTab(tab) {
       document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
-      document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.dock button').forEach(b => b.classList.remove('active'));
       document.getElementById('tab-' + tab).classList.add('active');
-      document.getElementById('nav-' + tab).classList.add('active');
+      document.getElementById('nav-' + tab)?.classList.add('active');
       renderAll();
     }
 
     function saveApiKey() {
-      const val = document.getElementById('apiKeyInput').value.trim();
-      localStorage.setItem(STORAGE.key, val);
-      alert('تم حفظ المفتاح محلياً.');
+      localStorage.setItem(KEYS.api, document.getElementById('apiKeyInput').value.trim());
     }
 
     async function callGemini(prompt) {
-      const apiKey = localStorage.getItem(STORAGE.key) || '';
-      if (!apiKey) throw new Error('أدخل مفتاح Gemini API أولاً من تبويب الشات.');
+      const key = localStorage.getItem(KEYS.api) || '';
+      if (!key) throw new Error('Add Gemini API key in Chat.');
       const res = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent?key=${encodeURIComponent(apiKey)}`,
+        `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent?key=${encodeURIComponent(key)}`,
         {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -449,8 +844,8 @@
         }
       );
       const data = await res.json();
-      if (!res.ok) throw new Error(data?.error?.message || 'فشل الطلب');
-      return data?.candidates?.[0]?.content?.parts?.[0]?.text || 'لم يظهر رد.';
+      if (!res.ok) throw new Error(data?.error?.message || 'Request failed');
+      return data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
     }
 
     async function sendChat(customText) {
@@ -458,23 +853,19 @@
       const text = (customText ?? input.value).trim();
       if (!text) return;
       if (!customText) input.value = '';
-
       state.messages.push({ role: 'user', text });
-      localStorage.setItem(STORAGE.messages, JSON.stringify(state.messages));
       renderChat();
 
       const btn = document.getElementById('chatSendBtn');
       btn.disabled = true;
-      btn.textContent = 'جاري الرد...';
       try {
         const reply = await callGemini(text);
         state.messages.push({ role: 'ai', text: reply });
       } catch (e) {
-        state.messages.push({ role: 'ai', text: 'خطأ: ' + e.message });
+        state.messages.push({ role: 'ai', text: e.message });
       } finally {
         btn.disabled = false;
-        btn.textContent = 'إرسال';
-        localStorage.setItem(STORAGE.messages, JSON.stringify(state.messages));
+        localStorage.setItem(KEYS.messages, JSON.stringify(state.messages));
         renderChat();
       }
     }
@@ -506,14 +897,9 @@
       const prompt = currentTool.buildPrompt();
       const box = document.getElementById('toolResultBox');
       const actions = document.getElementById('toolActions');
-      if (!prompt) {
-        box.style.display = 'block';
-        box.textContent = 'اكتب البيانات المطلوبة أولاً.';
-        return;
-      }
+      if (!prompt) return;
       const btn = document.getElementById('toolRunBtn');
       btn.disabled = true;
-      btn.textContent = 'جاري التنفيذ...';
       try {
         const reply = await callGemini(prompt);
         box.style.display = 'block';
@@ -521,17 +907,14 @@
         actions.style.display = 'grid';
       } catch (e) {
         box.style.display = 'block';
-        box.textContent = 'خطأ: ' + e.message;
-        actions.style.display = 'none';
+        box.textContent = e.message;
       } finally {
         btn.disabled = false;
-        btn.textContent = 'تنفيذ';
       }
     }
 
     function copyToolResult() {
-      const txt = document.getElementById('toolResultBox').textContent;
-      navigator.clipboard?.writeText(txt);
+      navigator.clipboard?.writeText(document.getElementById('toolResultBox').textContent);
     }
 
     function sendToolResultToChat() {
@@ -539,67 +922,81 @@
       closeToolModal();
       switchTab('chat');
       document.getElementById('chatInput').value = txt;
-      document.getElementById('chatInput').focus();
     }
 
     function addMemory() {
       const inp = document.getElementById('memoryInput');
-      const val = inp.value.trim();
-      if (!val) return;
-      state.memories.unshift(val);
-      localStorage.setItem(STORAGE.memories, JSON.stringify(state.memories));
+      const v = inp.value.trim();
+      if (!v) return;
+      state.memories.unshift(v);
+      if (state.saveMem) localStorage.setItem(KEYS.memories, JSON.stringify(state.memories));
       inp.value = '';
       renderAll();
     }
 
     function addTask() {
       const inp = document.getElementById('taskInput');
-      const val = inp.value.trim();
-      if (!val) return;
-      state.tasks.unshift({ text: val, done: false });
-      localStorage.setItem(STORAGE.tasks, JSON.stringify(state.tasks));
+      const v = inp.value.trim();
+      if (!v) return;
+      state.tasks.unshift({ text: v, done: false });
+      localStorage.setItem(KEYS.tasks, JSON.stringify(state.tasks));
       inp.value = '';
       renderAll();
     }
 
     function toggleTask(i) {
       state.tasks[i].done = !state.tasks[i].done;
-      localStorage.setItem(STORAGE.tasks, JSON.stringify(state.tasks));
+      localStorage.setItem(KEYS.tasks, JSON.stringify(state.tasks));
       renderAll();
+    }
+
+    function clearLocalData() {
+      state.messages = [];
+      state.memories = [];
+      state.tasks = [];
+      [KEYS.messages, KEYS.memories, KEYS.tasks].forEach(k => localStorage.removeItem(k));
+      renderAll();
+    }
+
+    function esc(s) {
+      return String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
     }
 
     function renderChat() {
       const log = document.getElementById('chatLog');
       log.innerHTML = state.messages.map(m =>
-        `<div class="msg ${m.role === 'user' ? 'user' : 'ai'}">${escapeHtml(m.text)}</div>`
-      ).join('') || '<div class="muted">ابدأ محادثة مع FAMO.</div>';
+        `<div class="bubble ${m.role === 'user' ? 'user' : 'ai'}">${esc(m.text)}</div>`
+      ).join('');
       log.scrollTop = log.scrollHeight;
     }
 
     function renderAll() {
       renderChat();
       document.getElementById('memoryList').innerHTML = state.memories.map(m =>
-        `<div class="list-item"><span>${escapeHtml(m)}</span></div>`
-      ).join('') || '<div class="muted">لا توجد ذكريات بعد.</div>';
-
+        `<div class="list-row"><span>${esc(m)}</span></div>`
+      ).join('');
       document.getElementById('taskList').innerHTML = state.tasks.map((t, i) =>
-        `<div class="list-item">
+        `<div class="list-row">
           <label style="display:flex; gap:8px; align-items:center; margin:0;">
-            <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleTask(${i})" style="width:auto; margin:0;" />
-            <span style="${t.done ? 'text-decoration:line-through; opacity:.6;' : ''}">${escapeHtml(t.text)}</span>
+            <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleTask(${i})" style="width:18px; height:18px; margin:0;" />
+            <span style="${t.done ? 'text-decoration:line-through; opacity:.55;' : ''}">${esc(t.text)}</span>
           </label>
         </div>`
-      ).join('') || '<div class="muted">لا توجد مهام بعد.</div>';
-
-      const doneCount = state.tasks.filter(t => t.done).length;
-      document.getElementById('homeTasksSummary').textContent = `${doneCount} من ${state.tasks.length} مكتملة`;
-      document.getElementById('homeMemoriesSummary').textContent = `${state.memories.length} ذكريات`;
+      ).join('');
+      const done = state.tasks.filter(t => t.done).length;
+      document.getElementById('homeTasksSummary').textContent = `${done} / ${state.tasks.length}`;
+      document.getElementById('homeMemoriesSummary').textContent = `${state.memories.length}`;
     }
 
-    function escapeHtml(s) {
-      return String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
-    }
-
-    document.getElementById('apiKeyInput').value = localStorage.getItem(STORAGE.key) || '';
-    renderAll();
-  </script
+    const savedLang = localStorage.getItem(KEYS.lang) || 'ar';
+    const savedTrim = localStorage.getItem(KEYS.trim) || 'gold';
+    document.getElementById('langSelect').value = savedLang;
+    document.getElementById('trimSelect').value = savedTrim;
+    document.getElementById('memoryToggle').checked = state.saveMem;
+    document.getElementById('apiKeyInput').value = localStorage.getItem(KEYS.api) || '';
+    changeTrim(savedTrim);
+    applyLocale(savedLang);
+    if (localStorage.getItem(KEYS.user)) showMainApp();
+  </script>
+</body>
+</html>
