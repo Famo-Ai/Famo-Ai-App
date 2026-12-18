@@ -4,12 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>FAMO AI</title>
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
   <style>
     :root {
       --bg-1: #5a38e8;
       --bg-2: #7e5cf6;
       --bg-3: #efe9ff;
-      --surface: rgba(255, 255, 255, 0.88);
+      --surface: rgba(255, 255, 255, 0.9);
       --surface-soft: #f6f2ff;
       --ink: #211547;
       --muted: #68599d;
@@ -17,7 +18,7 @@
       --accent-2: #a07dff;
       --glow: #ff2e7e;
       --border: rgba(108, 71, 255, 0.18);
-      --shadow: 0 16px 36px rgba(59, 32, 158, 0.16);
+      --shadow: 0 14px 32px rgba(59, 32, 158, 0.14);
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -27,40 +28,25 @@
       padding: 0;
       height: 100%;
       font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-      background: linear-gradient(180deg, var(--bg-1) 0%, var(--bg-2) 34%, var(--bg-3) 70%, var(--bg-3) 100%);
+      background: linear-gradient(180deg, var(--bg-1) 0%, var(--bg-2) 34%, var(--bg-3) 72%, var(--bg-3) 100%);
       color: var(--ink);
       overflow: hidden;
     }
 
-    .shine {
-      position: relative;
-      overflow: hidden;
-    }
+    .shine { position: relative; overflow: hidden; }
     .shine::after {
       content: "";
       position: absolute;
-      top: -45%;
-      left: -135%;
-      width: 65%;
-      height: 190%;
-      background: linear-gradient(
-        115deg,
-        transparent 0%,
-        rgba(255, 255, 255, 0.12) 35%,
-        rgba(255, 255, 255, 0.62) 50%,
-        rgba(255, 255, 255, 0.12) 65%,
-        transparent 100%
-      );
+      top: -45%; left: -135%;
+      width: 65%; height: 190%;
+      background: linear-gradient(115deg, transparent 0%, rgba(255,255,255,0.12) 35%, rgba(255,255,255,0.58) 50%, rgba(255,255,255,0.12) 65%, transparent 100%);
       transform: skewX(-18deg);
-      animation: sweep 3.6s ease-in-out infinite;
+      animation: sweep 3.8s ease-in-out infinite;
       pointer-events: none;
     }
-    @keyframes sweep {
-      0%, 60% { left: -135%; }
-      100% { left: 175%; }
-    }
+    @keyframes sweep { 0%, 60% { left: -135%; } 100% { left: 175%; } }
 
-    /* شعار F + Ai المتحرك داخل حلقة مضيئة (SVG + CSS) */
+    /* لوجو F + Ai المتحرك */
     .famo-orbit-wrap {
       position: relative;
       display: grid;
@@ -97,367 +83,216 @@
       50% { transform: scale(1.05) rotate(2deg); }
     }
 
-    /* شاشة الدخول المظلمة */
+    /* شاشة البداية المظلمة */
     #splash {
-      position: fixed;
-      inset: 0;
-      z-index: 300;
+      position: fixed; inset: 0; z-index: 300;
       background: radial-gradient(circle at center, #1b0d2e 0%, #07050c 72%);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 18px;
-      transition: opacity 0.5s ease, visibility 0.5s ease;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
+      transition: opacity 0.45s ease, visibility 0.45s ease;
     }
     #splash.hide { opacity: 0; visibility: hidden; }
     .splash-brand {
-      display: inline-flex;
-      align-items: baseline;
-      gap: 6px;
-      color: #fff;
-      font-weight: 900;
-      letter-spacing: 1px;
+      display: inline-flex; align-items: baseline; gap: 6px;
+      color: #fff; font-weight: 900; font-size: 28px; letter-spacing: 1px;
     }
-    .splash-brand .ai-tag {
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-size: 13px;
+    .ai-tag {
+      padding: 2px 8px; border-radius: 999px; font-size: 13px;
       background: linear-gradient(135deg, #ff3b88, #7b5cff);
       box-shadow: 0 0 16px rgba(255, 59, 136, 0.6);
-      margin-right: -6px;
+      margin-right: -4px;
     }
 
-    /* التسجيل لأول مرة */
-    #onboarding {
-      position: fixed;
-      inset: 0;
-      z-index: 220;
-      display: none;
-      flex-direction: column;
-      justify-content: space-between;
-      padding: 48px 22px 30px;
-      background: linear-gradient(180deg, #5634e4 0%, #7d5cf6 54%, #efe9ff 100%);
+    /* شاشة تسجيل الدخول (جوجل + إيميل وكود تحقق) */
+    #auth-screen {
+      position: fixed; inset: 0; z-index: 220;
+      display: none; flex-direction: column; justify-content: center; padding: 22px;
+      background: linear-gradient(180deg, #5634e4 0%, #7d5cf6 56%, #efe9ff 100%);
     }
-    #onboarding.show { display: flex; }
-    .onboard-card {
+    #auth-screen.show { display: flex; }
+    .auth-card {
       background: var(--surface);
       backdrop-filter: blur(18px);
       border: 1px solid var(--border);
-      border-radius: 28px;
-      padding: 26px 20px;
+      border-radius: 26px;
+      padding: 24px 20px;
       box-shadow: var(--shadow);
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
+      display: flex; flex-direction: column; gap: 12px;
+      max-width: 440px; width: 100%; margin: 0 auto;
     }
     .input-box {
-      width: 100%;
-      padding: 13px 15px;
-      border-radius: 16px;
-      border: 1.5px solid var(--border);
-      background: #faf8ff;
-      color: var(--ink);
-      font-size: 15px;
-      outline: none;
+      width: 100%; padding: 13px 14px;
+      border-radius: 14px; border: 1.5px solid var(--border);
+      background: #faf8ff; color: var(--ink); font-size: 14.5px; outline: none;
     }
     .btn-primary {
-      width: 100%;
-      padding: 14px 18px;
-      border: none;
-      border-radius: 18px;
+      width: 100%; padding: 13px 16px; border: none; border-radius: 15px;
       background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      color: #fff;
-      font-size: 15px;
-      font-weight: 800;
-      cursor: pointer;
-      box-shadow: 0 12px 24px rgba(108, 71, 255, 0.34);
+      color: #fff; font-size: 14.5px; font-weight: 800; cursor: pointer;
+      box-shadow: 0 10px 22px rgba(108, 71, 255, 0.3);
+    }
+    .btn-google {
+      width: 100%; padding: 12px 16px; border-radius: 15px;
+      border: 1.5px solid var(--border); background: #fff; color: #211547;
+      font-size: 14.5px; font-weight: 800; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+    }
+    .divider {
+      display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 12px; font-weight: 700;
+    }
+    .divider::before, .divider::after {
+      content: ""; flex: 1; height: 1px; background: var(--border);
     }
 
-    /* هيكل التطبيق مع نزول القوائم لتحت شوية */
+    /* هيكل التطبيق الاعتيادي */
     .app {
-      height: 100%;
-      max-width: 520px;
-      margin: 0 auto;
-      display: flex;
-      flex-direction: column;
-      padding-top: env(safe-area-inset-top, 14px);
+      height: 100%; max-width: 520px; margin: 0 auto;
+      display: flex; flex-direction: column;
+      padding-top: env(safe-area-inset-top, 10px);
     }
     .topbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 22px 18px 12px;
-      color: #fff;
-    }
-    .icon-btn {
-      width: 42px;
-      height: 42px;
-      border-radius: 14px;
-      border: 1px solid rgba(255, 255, 255, 0.28);
-      background: rgba(255, 255, 255, 0.16);
-      color: #fff;
-      display: grid;
-      place-items: center;
-      cursor: pointer;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 16px 18px 12px; color: #fff;
     }
     .wordmark {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 7px 14px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.18);
-      border: 1px solid rgba(255, 255, 255, 0.3);
-      font-weight: 900;
-      font-size: 18px;
+      display: inline-flex; align-items: center; gap: 6px;
+      font-weight: 900; font-size: 19px; color: #fff;
     }
     .wordmark .ai-inline {
-      font-size: 12px;
-      padding: 2px 7px;
-      border-radius: 999px;
+      font-size: 11.5px; padding: 2px 7px; border-radius: 999px;
       background: linear-gradient(135deg, #ff3b88, #8a63ff);
-      margin-right: -4px;
+      margin-right: -3px;
     }
-    .pro-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 7px 12px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.22);
-      border: 1px solid rgba(255, 255, 255, 0.32);
-      color: #fff;
-      font-size: 12px;
-      font-weight: 800;
+    .icon-btn {
+      width: 40px; height: 40px; border-radius: 13px;
+      border: 1px solid rgba(255,255,255,0.28);
+      background: rgba(255,255,255,0.16); color: #fff;
+      display: grid; place-items: center; cursor: pointer;
     }
 
-    /* شريط التطبيقات المصغرة (Mini-Apps) */
-    .mini-switcher {
-      display: flex;
-      gap: 8px;
-      padding: 0 16px 10px;
-      overflow-x: auto;
-      scrollbar-width: none;
-    }
-    .mini-switcher::-webkit-scrollbar { display: none; }
-    .mini-tab {
-      flex-shrink: 0;
-      border: 1px solid rgba(255, 255, 255, 0.28);
-      background: rgba(255, 255, 255, 0.14);
-      color: #fff;
-      border-radius: 999px;
-      padding: 6px 12px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .mini-tab.active {
-      background: #fff;
-      color: var(--accent);
-    }
-
-    /* التنقل السلس بين الصفحات */
-    .pages {
-      flex: 1;
-      position: relative;
-      overflow: hidden;
-    }
+    .pages { flex: 1; position: relative; overflow: hidden; }
     .page {
-      position: absolute;
-      inset: 0;
-      overflow-y: auto;
-      padding: 6px 16px 22px;
-      scrollbar-width: none;
-      opacity: 0;
-      transform: translateY(16px) scale(0.985);
-      pointer-events: none;
-      transition: opacity 0.28s ease, transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
+      position: absolute; inset: 0; overflow-y: auto; padding: 10px 16px 20px;
+      scrollbar-width: none; opacity: 0; transform: translateY(10px);
+      pointer-events: none; transition: opacity 0.24s ease, transform 0.24s ease;
+      display: flex; flex-direction: column; gap: 14px;
     }
     .page::-webkit-scrollbar { display: none; }
-    .page.active {
-      opacity: 1;
-      transform: translateY(0) scale(1);
-      pointer-events: auto;
+    .page.active { opacity: 1; transform: translateY(0); pointer-events: auto; }
+
+    /* الشات الأسود المضيء */
+    #page-chat {
+      background: radial-gradient(circle at top center, #1b1033 0%, #09080f 55%, #050509 100%);
+      color: #f3f0ff;
+    }
+    #page-chat .chat-toolbar {
+      background: rgba(255, 255, 255, 0.06);
+      border-color: rgba(160, 125, 255, 0.28);
+      box-shadow: 0 0 18px rgba(108, 71, 255, 0.16);
+    }
+    #page-chat .chip {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(160, 125, 255, 0.28);
+      color: #f3f0ff;
+    }
+    #page-chat .ask-bar {
+      background: rgba(18, 16, 30, 0.92);
+      border-color: rgba(160, 125, 255, 0.35);
+      box-shadow: 0 0 22px rgba(108, 71, 255, 0.22);
+    }
+    #page-chat .ask-bar input { color: #fff; }
+    #page-chat .ask-bar input::placeholder { color: rgba(220, 212, 255, 0.55); }
+    #page-chat .attach-preview {
+      background: rgba(22, 18, 36, 0.95);
+      border-color: rgba(160, 125, 255, 0.35);
+      color: #f3f0ff;
     }
 
-    .hero {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      color: #fff;
-      padding: 2px 4px;
-    }
-    .hero h1 { margin: 0; font-size: 23px; font-weight: 900; }
-    .hero p { margin: 5px 0 0; font-size: 13.5px; color: rgba(255, 255, 255, 0.9); }
+    .hero { color: #fff; padding: 4px 2px; }
+    .hero h1 { margin: 0; font-size: 22px; font-weight: 900; }
+    .hero p { margin: 5px 0 0; font-size: 13.5px; color: rgba(255,255,255,0.9); }
 
     .ask-bar {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      background: #fff;
-      border-radius: 22px;
-      padding: 7px 9px 7px 14px;
-      box-shadow: var(--shadow);
-      border: 1px solid var(--border);
+      display: flex; align-items: center; gap: 8px;
+      background: #fff; border-radius: 20px; padding: 7px 9px 7px 14px;
+      box-shadow: var(--shadow); border: 1px solid var(--border);
     }
     .ask-bar input {
-      flex: 1;
-      border: none;
-      background: transparent;
-      font-size: 14.5px;
-      color: var(--ink);
-      outline: none;
+      flex: 1; border: none; background: transparent;
+      font-size: 14.5px; color: var(--ink); outline: none;
     }
     .send-btn {
-      width: 42px;
-      height: 42px;
-      border-radius: 50%;
-      border: none;
+      width: 40px; height: 40px; border-radius: 50%; border: none;
       background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      color: #fff;
-      display: grid;
-      place-items: center;
-      cursor: pointer;
+      color: #fff; display: grid; place-items: center; cursor: pointer;
     }
 
-    .grid-3 {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 11px;
-    }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 11px; }
     .tile {
-      background: var(--surface);
-      backdrop-filter: blur(12px);
-      border: 1px solid var(--border);
-      border-radius: 22px;
-      padding: 15px 9px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 9px;
-      cursor: pointer;
-      box-shadow: 0 10px 22px rgba(68, 38, 173, 0.1);
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 20px; padding: 14px 8px;
+      display: flex; flex-direction: column; align-items: center; gap: 8px;
+      cursor: pointer; box-shadow: 0 8px 18px rgba(68, 38, 173, 0.1);
     }
-    .tile span { font-size: 12.5px; font-weight: 800; text-align: center; line-height: 1.3; }
+    .tile span { font-size: 12.5px; font-weight: 800; text-align: center; }
 
     .glow-icon {
-      width: 42px;
-      height: 42px;
-      border-radius: 14px;
-      display: grid;
-      place-items: center;
-      background: linear-gradient(145deg, rgba(108, 71, 255, 0.16), rgba(255, 59, 136, 0.14));
-      box-shadow: 0 0 18px rgba(108, 71, 255, 0.25);
+      width: 40px; height: 40px; border-radius: 13px; display: grid; place-items: center;
+      background: linear-gradient(145deg, rgba(108,71,255,0.16), rgba(255,59,136,0.14));
+      box-shadow: 0 0 16px rgba(108,71,255,0.22);
     }
 
-    .goal-card, .card {
-      background: var(--surface);
-      backdrop-filter: blur(14px);
-      border: 1px solid var(--border);
-      border-radius: 24px;
-      padding: 15px;
-      box-shadow: var(--shadow);
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 22px; padding: 15px; box-shadow: var(--shadow);
+      display: flex; flex-direction: column; gap: 10px;
     }
-    .progress-track {
-      height: 10px;
-      border-radius: 999px;
-      background: rgba(108, 71, 255, 0.15);
-      overflow: hidden;
-    }
-    .progress-fill {
-      height: 100%;
-      width: 0%;
-      border-radius: 999px;
-      background: linear-gradient(90deg, var(--accent), #ff4d94);
-      transition: width 0.35s ease;
-    }
+    .progress-track { height: 10px; border-radius: 999px; background: rgba(108,71,255,0.15); overflow: hidden; }
+    .progress-fill { height: 100%; width: 0%; border-radius: 999px; background: linear-gradient(90deg, var(--accent), #ff4d94); transition: width 0.3s ease; }
 
-    /* الشات */
     .chat-toolbar {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 8px 10px;
+      display: flex; align-items: center; gap: 6px;
+      border: 1px solid var(--border); border-radius: 16px; padding: 8px 10px;
     }
     .chip {
-      border: 1px solid var(--border);
-      background: #fff;
-      color: var(--ink);
-      border-radius: 12px;
-      padding: 6px 10px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
+      border: 1px solid var(--border); background: #fff; color: var(--ink);
+      border-radius: 11px; padding: 6px 10px; font-size: 12px; font-weight: 700; cursor: pointer;
     }
-    .chat-stream {
-      flex: 1;
-      min-height: 220px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
+    .chat-stream { flex: 1; min-height: 240px; display: flex; flex-direction: column; gap: 11px; }
     .msg-user {
-      align-self: flex-start;
-      max-width: 82%;
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      color: #fff;
-      padding: 11px 14px;
-      border-radius: 18px 18px 6px 18px;
-      font-size: 14px;
-      line-height: 1.55;
-      white-space: pre-wrap;
+      align-self: flex-start; max-width: 82%;
+      background: linear-gradient(135deg, #6c47ff, #9b6dff);
+      color: #fff; padding: 11px 14px; border-radius: 18px 18px 6px 18px;
+      font-size: 14px; line-height: 1.55; white-space: pre-wrap;
+      box-shadow: 0 0 16px rgba(108, 71, 255, 0.35);
     }
-    .msg-ai-wrap {
-      align-self: flex-end;
-      max-width: 88%;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
+    .msg-ai-wrap { align-self: flex-end; max-width: 88%; display: flex; flex-direction: column; gap: 6px; }
     .msg-ai {
-      background: #fff;
-      border: 1px solid var(--border);
-      padding: 12px 14px;
-      border-radius: 18px 18px 18px 6px;
-      font-size: 14px;
-      line-height: 1.65;
-      white-space: pre-wrap;
-      box-shadow: 0 8px 20px rgba(68, 38, 173, 0.09);
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(160, 125, 255, 0.28);
+      color: #f5f2ff;
+      padding: 12px 14px; border-radius: 18px 18px 18px 6px;
+      font-size: 14px; line-height: 1.65; white-space: pre-wrap;
+      box-shadow: 0 0 20px rgba(108, 71, 255, 0.14);
     }
-    .msg-img {
-      max-width: 210px;
-      border-radius: 14px;
-      margin-bottom: 6px;
-      display: block;
+    .listen-btn {
+      align-self: flex-start;
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(160, 125, 255, 0.32);
+      color: #e6dcff; border-radius: 999px;
+      padding: 5px 11px; font-size: 12px; font-weight: 700; cursor: pointer;
     }
+    .msg-img { max-width: 210px; border-radius: 12px; margin-bottom: 6px; display: block; }
     .attach-preview {
-      display: none;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      background: #fff;
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 8px 12px;
-      font-size: 12.5px;
+      display: none; align-items: center; justify-content: space-between; gap: 10px;
+      border: 1px solid var(--border); border-radius: 14px; padding: 8px 12px; font-size: 12.5px;
     }
     .attach-preview.show { display: flex; }
-    .attach-preview img { width: 42px; height: 42px; object-fit: cover; border-radius: 10px; }
+    .attach-preview img { width: 40px; height: 40px; object-fit: cover; border-radius: 9px; }
 
     .mic-btn.recording {
-      background: linear-gradient(135deg, #ff3b88, #c41d67);
-      color: #fff;
+      background: linear-gradient(135deg, #ff3b88, #c41d67) !important;
+      color: #fff !important;
       animation: micPulse 1s ease-in-out infinite;
     }
     @keyframes micPulse {
@@ -466,73 +301,46 @@
     }
 
     .task-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      background: var(--surface-soft);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 10px 12px;
-      font-size: 13.5px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      background: var(--surface-soft); border: 1px solid var(--border);
+      border-radius: 13px; padding: 10px 12px; font-size: 13.5px;
     }
     .task-row.done span { text-decoration: line-through; color: var(--muted); }
 
     .bottom-nav {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
       padding: 8px 12px calc(12px + env(safe-area-inset-bottom, 0px));
-      background: rgba(255, 255, 255, 0.95);
-      backdrop-filter: blur(14px);
+      background: rgba(255, 255, 255, 0.96);
       border-top: 1px solid var(--border);
     }
     .nav-btn {
-      border: none;
-      background: transparent;
-      color: var(--muted);
-      border-radius: 16px;
-      padding: 8px 4px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 4px;
-      font-size: 11.5px;
-      font-weight: 800;
-      cursor: pointer;
+      border: none; background: transparent; color: var(--muted);
+      border-radius: 14px; padding: 8px 4px;
+      display: flex; flex-direction: column; align-items: center; gap: 4px;
+      font-size: 11.5px; font-weight: 800; cursor: pointer;
     }
     .nav-btn.active {
-      background: linear-gradient(135deg, rgba(108, 71, 255, 0.16), rgba(255, 59, 136, 0.14));
+      background: linear-gradient(135deg, rgba(108,71,255,0.16), rgba(255,59,136,0.14));
       color: var(--accent);
     }
 
     .toast {
-      position: fixed;
-      bottom: 88px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: #211547;
-      color: #fff;
-      padding: 9px 16px;
-      border-radius: 999px;
-      font-size: 12.5px;
-      font-weight: 700;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.25s ease;
-      z-index: 400;
+      position: fixed; bottom: 84px; left: 50%; transform: translateX(-50%);
+      background: #211547; color: #fff; padding: 9px 16px; border-radius: 999px;
+      font-size: 12.5px; font-weight: 700; opacity: 0; pointer-events: none;
+      transition: opacity 0.25s ease; z-index: 400;
     }
     .toast.show { opacity: 1; }
   </style>
 </head>
 <body>
 
-  <!-- شاشة الدخول المظلمة + لوجو F و Ai المتحرك -->
+  <!-- شاشة البداية المظلمة + لوجو F و Ai المتحرك -->
   <div id="splash">
-    <div class="famo-orbit-wrap shine" style="width:128px;height:128px;">
+    <div class="famo-orbit-wrap shine" style="width:124px;height:124px;">
       <div class="orbit-ring"></div>
       <div class="orbit-ring reverse"></div>
-      <svg class="famo-glyph-orbit" width="76" height="76" viewBox="0 0 96 96" fill="none">
+      <svg class="famo-glyph-orbit" width="74" height="74" viewBox="0 0 96 96" fill="none">
         <defs>
           <linearGradient id="fGrad" x1="12" y1="14" x2="78" y2="82" gradientUnits="userSpaceOnUse">
             <stop offset="0%" stop-color="#ff3b88"/>
@@ -546,84 +354,58 @@
         <rect x="76.5" y="57" width="7" height="17" rx="3.5" fill="#ff7ab3"/>
       </svg>
     </div>
-    <div class="splash-brand" style="font-size:28px;">
-      <span>FAMO</span>
-      <span class="ai-tag">AI</span>
-    </div>
+    <div class="splash-brand"><span>FAMO</span><span class="ai-tag">AI</span></div>
   </div>
 
-  <!-- شاشة التسجيل لأول مرة -->
-  <div id="onboarding">
-    <div></div>
-    <div class="onboard-card">
-      <div style="display:flex;align-items:center;gap:12px;">
-        <div class="famo-orbit-wrap shine" style="width:54px;height:54px;">
-          <div class="orbit-ring"></div>
-          <svg class="famo-glyph-orbit" width="32" height="32" viewBox="0 0 96 96" fill="none">
-            <path d="M22 74L31 24C32 19 36 16 41 16H78L73 28H44L41 42H66L61 54H39L34 74H22Z" fill="#6c47ff"/>
-            <path d="M50 74L62 50L73 74H64L61 67H56L52 74H50Z" fill="#ff3b88"/>
-          </svg>
+  <!-- شاشة تسجيل الدخول (المتابعة بجوجل أو الإيميل + كود تحقق) -->
+  <div id="auth-screen">
+    <div class="auth-card">
+      <div style="text-align:center;">
+        <div class="wordmark" style="color:var(--ink);justify-content:center;">
+          <span>FAMO</span><span class="ai-inline">AI</span>
         </div>
-        <div>
-          <div class="wordmark" style="padding:3px 10px;background:rgba(108,71,255,0.1);color:var(--ink);">
-            <span>FAMO</span><span class="ai-inline">AI</span>
-          </div>
-          <div style="font-size:12.5px;color:var(--muted);margin-top:4px;">مساعدك الذكي السريع</div>
-        </div>
+        <div style="font-size:13px;color:var(--muted);margin-top:4px;">سجّل الدخول للمتابعة</div>
       </div>
-      <input id="onboard-name" class="input-box" type="text" placeholder="اكتب اسمك أو لقبك..." maxlength="30" />
-      <button class="btn-primary shine" onclick="completeOnboarding()">ابدأ الآن</button>
-    </div>
-    <div style="text-align:center;color:rgba(255,255,255,0.88);font-size:12px;">يُحفظ محلياً على جهازك</div>
-  </div>
 
-  <!-- التطبيق -->
-  <div class="app">
-    <header class="topbar">
-      <button class="icon-btn shine" onclick="toast('لا توجد إشعارات جديدة')" aria-label="الإشعارات">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/>
-          <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+      <button class="btn-google shine" onclick="continueWithGoogle()">
+        <svg width="18" height="18" viewBox="0 0 24 24">
+          <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+          <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+          <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"/>
+          <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
         </svg>
+        <span>المتابعة بحساب جوجل</span>
       </button>
 
-      <div class="wordmark shine">
-        <span>FAMO</span>
-        <span class="ai-inline">AI</span>
-      </div>
+      <div class="divider">أو عبر البريد الإلكتروني</div>
 
-      <div class="pro-pill shine">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
-          <path d="M3 18L5 7L10.5 12L12 5L13.5 12L19 7L21 18H3Z"/>
-        </svg>
-        <span>Pro</span>
-      </div>
-    </header>
+      <input id="auth-email" class="input-box" type="email" placeholder="example@gmail.com" />
+      <button id="send-otp-btn" class="btn-primary shine" onclick="sendOtp()">إرسال كود التحقق</button>
 
-    <!-- تطبيقات مصغرة سريعة -->
-    <div class="mini-switcher">
-      <button id="mini-home" class="mini-tab active" onclick="switchTab('home')">الرئيسية</button>
-      <button id="mini-chat" class="mini-tab" onclick="switchTab('chat')">الشات</button>
-      <button id="mini-translate" class="mini-tab" onclick="openMiniMode('translate')">الترجمة</button>
-      <button id="mini-study" class="mini-tab" onclick="openMiniMode('study')">الدراسة</button>
-      <button id="mini-ideas" class="mini-tab" onclick="openMiniMode('ideas')">الأفكار</button>
+      <div id="otp-step" style="display:none;flex-direction:column;gap:10px;">
+        <input id="auth-otp" class="input-box" type="text" inputmode="numeric" maxlength="6" placeholder="أدخل كود التحقق المرسل لإيميلك" />
+        <button class="btn-primary shine" onclick="verifyOtp()">تحقق ودخول</button>
+      </div>
     </div>
+  </div>
+
+  <!-- التطبيق الرئيسي -->
+  <div class="app">
+    <header class="topbar">
+      <div class="wordmark"><span>FAMO</span><span class="ai-inline">AI</span></div>
+      <button class="icon-btn" onclick="switchTab('more')" aria-label="الإعدادات">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+        </svg>
+      </button>
+    </header>
 
     <main class="pages">
       <!-- الرئيسية -->
       <section id="page-home" class="page active">
         <div class="hero">
-          <div>
-            <h1 id="greeting">مرحباً</h1>
-            <p>ماذا ننجز اليوم؟</p>
-          </div>
-          <div class="famo-orbit-wrap shine" style="width:74px;height:74px;background:rgba(255,255,255,0.14);">
-            <div class="orbit-ring"></div>
-            <svg class="famo-glyph-orbit" width="42" height="42" viewBox="0 0 96 96" fill="none">
-              <path d="M22 74L31 24C32 19 36 16 41 16H78L73 28H44L41 42H66L61 54H39L34 74H22Z" fill="#fff"/>
-              <path d="M50 74L62 50L73 74H64L61 67H56L52 74H50Z" fill="#ff7ab3"/>
-            </svg>
-          </div>
+          <h1 id="greeting">مرحباً</h1>
+          <p>ماذا ننجز اليوم؟</p>
         </div>
 
         <div class="ask-bar">
@@ -636,79 +418,47 @@
         </div>
 
         <div class="grid-3">
-          <div class="tile shine" onclick="switchTab('tools')">
+          <div class="tile shine" onclick="openPrompt('ترجم النص التالي بدقة إلى العربية: ')">
             <div class="glow-icon">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#6c47ff" stroke-width="2.2">
-                <rect x="3" y="4" width="18" height="17" rx="3"/><path d="M8 2v4M16 2v4M3 10h18"/>
-              </svg>
-            </div>
-            <span>المهام والأهداف</span>
-          </div>
-
-          <div class="tile shine" onclick="openMiniMode('study')">
-            <div class="glow-icon">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ff3b88" stroke-width="2.2">
-                <path d="M2 9l10-5 10 5-10 5-10-5z"/><path d="M6 12v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5"/>
-              </svg>
-            </div>
-            <span>الدراسة</span>
-          </div>
-
-          <div class="tile shine" onclick="openMiniMode('translate')">
-            <div class="glow-icon">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#6c47ff" stroke-width="2.2">
+              <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#6c47ff" stroke-width="2.2">
                 <circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>
               </svg>
             </div>
             <span>الترجمة</span>
           </div>
 
-          <div class="tile shine" onclick="openMiniMode('ideas')">
+          <div class="tile shine" onclick="openPrompt('اشرح لي هذا الدرس ببساطة: ')">
             <div class="glow-icon">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ff3b88" stroke-width="2.2">
+              <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#ff3b88" stroke-width="2.2">
+                <path d="M2 9l10-5 10 5-10 5-10-5z"/><path d="M6 12v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5"/>
+              </svg>
+            </div>
+            <span>الدراسة</span>
+          </div>
+
+          <div class="tile shine" onclick="openPrompt('اقترح لي 3 أفكار مبتكرة عن: ')">
+            <div class="glow-icon">
+              <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#6c47ff" stroke-width="2.2">
                 <path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.7.5 1 1.3 1 2.3h6c0-1 .3-1.8 1-2.3A7 7 0 0 0 12 2z"/>
               </svg>
             </div>
             <span>الأفكار</span>
           </div>
-
-          <div class="tile shine" onclick="switchTab('tools')">
-            <div class="glow-icon">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#6c47ff" stroke-width="2.2">
-                <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
-              </svg>
-            </div>
-            <span>الأدوات</span>
-          </div>
-
-          <div class="tile shine" onclick="switchTab('more')">
-            <div class="glow-icon">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#6c47ff" stroke-width="2.2">
-                <path d="M12 5a4 4 0 0 0-4 4v6a4 4 0 0 0 8 0V9a4 4 0 0 0-4-4z"/><path d="M8 12h8"/>
-              </svg>
-            </div>
-            <span>الذاكرة والمزيد</span>
-          </div>
         </div>
 
-        <div class="goal-card shine" onclick="switchTab('tools')" style="cursor:pointer;">
+        <div class="card" onclick="switchTab('tools')" style="cursor:pointer;">
           <div style="display:flex;align-items:center;justify-content:space-between;">
-            <div>
-              <div style="font-size:15px;font-weight:900;">هدفك لهذا الأسبوع</div>
-              <div style="font-size:12px;color:var(--muted);">إكمال المهام المحددة</div>
-            </div>
-            <div id="goal-count" style="font-size:14px;font-weight:900;color:var(--accent);">0/0</div>
+            <strong style="font-size:15px;">هدفك لهذا الأسبوع</strong>
+            <span id="goal-count" style="font-weight:900;color:var(--accent);">0/0</span>
           </div>
-          <div class="progress-track">
-            <div id="goal-bar" class="progress-fill"></div>
-          </div>
+          <div class="progress-track"><div id="goal-bar" class="progress-fill"></div></div>
         </div>
       </section>
 
-      <!-- الشات -->
+      <!-- الشات الأسود المضيء -->
       <section id="page-chat" class="page">
         <div class="chat-toolbar">
-          <button class="chip shine" onclick="newConv()">+ جديد</button>
+          <button class="chip" onclick="newConv()">+ جديد</button>
           <select id="conv-select" class="chip" style="flex:1;min-width:0;" onchange="switchConv(this.value)"></select>
           <button class="chip" onclick="renameConv()">تسمية</button>
           <button class="chip" onclick="deleteConv()">حذف</button>
@@ -745,31 +495,28 @@
         </div>
       </section>
 
-      <!-- الأدوات والمهام -->
+      <!-- المهام -->
       <section id="page-tools" class="page">
         <div class="card">
-          <div style="font-size:15px;font-weight:900;">المهام والأهداف</div>
+          <strong style="font-size:15px;">المهام والأهداف</strong>
           <div style="display:flex;gap:8px;">
-            <input id="task-input" class="input-box" style="padding:10px 12px;font-size:13.5px;" type="text" placeholder="أضف مهمة..." />
+            <input id="task-input" class="input-box" style="padding:10px 12px;" type="text" placeholder="أضف مهمة..." />
             <button class="btn-primary shine" style="width:auto;padding:0 16px;" onclick="addTask()">إضافة</button>
           </div>
           <div id="tasks-box" style="display:flex;flex-direction:column;gap:8px;"></div>
         </div>
       </section>
 
-      <!-- المزيد والذاكرة -->
+      <!-- المزيد -->
       <section id="page-more" class="page">
         <div class="card">
-          <div style="font-size:15px;font-weight:900;">الذاكرة والصوت</div>
+          <strong style="font-size:15px;">الحساب والذاكرة</strong>
+          <div id="account-email" style="font-size:13px;color:var(--muted);"></div>
           <div style="display:flex;gap:8px;">
-            <input id="edit-name" class="input-box" style="padding:10px 12px;font-size:13.5px;" type="text" placeholder="تعديل الاسم..." />
+            <input id="edit-name" class="input-box" style="padding:10px 12px;" type="text" placeholder="تعديل الاسم..." />
             <button class="btn-primary shine" style="width:auto;padding:0 16px;" onclick="saveName()">حفظ</button>
           </div>
-          <label style="display:flex;align-items:center;justify-content:space-between;font-size:13.5px;font-weight:700;">
-            <span>نطق الردود تلقائياً</span>
-            <input id="tts-toggle" type="checkbox" checked onchange="toggleTts(this.checked)" />
-          </label>
-          <button class="chip shine" style="padding:10px;" onclick="speakText('مرحباً بك في فامو إيه آي')">تجربة الصوت</button>
+          <button class="chip" style="padding:10px;" onclick="logout()">تسجيل الخروج</button>
         </div>
       </section>
     </main>
@@ -789,13 +536,13 @@
       </button>
       <button id="nav-tools" class="nav-btn" onclick="switchTab('tools')">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
+          <path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
         </svg>
-        <span>الأدوات</span>
+        <span>المهام</span>
       </button>
       <button id="nav-more" class="nav-btn" onclick="switchTab('more')">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <circle cx="12" cy="12" r="9"/><path d="M8 12h8M12 8v8"/>
+          <circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>
         </svg>
         <span>المزيد</span>
       </button>
@@ -806,32 +553,34 @@
 
   <script>
     const WORKER_URL = 'https://bold-surf-87cb.faomai2008.workers.dev';
+    const EMAILJS_SERVICE = 'service_clzbj0p';
+    const EMAILJS_TEMPLATE = 'template_hyi259o';
+    const EMAILJS_PUBLIC = 'Mh0cX2_TWc4aWylUEdUl2';
+
     const KEYS = {
-      name: 'famo_ai_name_v2',
-      convs: 'famo_ai_convs_v2',
-      active: 'famo_ai_active_v2',
-      tasks: 'famo_ai_tasks_v2',
-      tts: 'famo_ai_tts_v2'
+      name: 'famo_ai_name_v3',
+      email: 'famo_ai_email_v3',
+      convs: 'famo_ai_convs_v3',
+      active: 'famo_ai_active_v3',
+      tasks: 'famo_ai_tasks_v3'
     };
 
-    function getStorage(k, fb = '') {
-      try { const v = localStorage.getItem(k); return v === null ? fb : v; } catch (_) { return fb; }
-    }
-    function setStorage(k, v) {
-      try { localStorage.setItem(k, v); } catch (_) {}
-    }
-    function parseJSON(raw, fb) {
-      try { const p = JSON.parse(raw); return p ?? fb; } catch (_) { return fb; }
-    }
+    try { if (window.emailjs) emailjs.init({ publicKey: EMAILJS_PUBLIC }); } catch (_) {}
+
+    function getS(k, fb = '') { try { const v = localStorage.getItem(k); return v === null ? fb : v; } catch (_) { return fb; } }
+    function setS(k, v) { try { localStorage.setItem(k, v); } catch (_) {} }
+    function parseJ(raw, fb) { try { const p = JSON.parse(raw); return p ?? fb; } catch (_) { return fb; } }
 
     let state = {
-      name: getStorage(KEYS.name, ''),
-      convs: parseJSON(getStorage(KEYS.convs, '[]'), []),
-      activeId: getStorage(KEYS.active, ''),
-      tasks: parseJSON(getStorage(KEYS.tasks, '[]'), []),
-      tts: getStorage(KEYS.tts, 'true') !== 'false',
+      name: getS(KEYS.name, ''),
+      email: getS(KEYS.email, ''),
+      convs: parseJ(getS(KEYS.convs, '[]'), []),
+      activeId: getS(KEYS.active, ''),
+      tasks: parseJ(getS(KEYS.tasks, '[]'), []),
       pendingImage: null,
-      loadingChat: false
+      loadingChat: false,
+      otpCode: '',
+      otpEmail: ''
     };
 
     function toast(msg) {
@@ -862,22 +611,75 @@
       } catch (_) {}
     }
 
-    function speakText(text) {
-      if (!('speechSynthesis' in window) || !text) return;
-      try {
-        window.speechSynthesis.cancel();
-        const u = new SpeechSynthesisUtterance(text);
-        u.lang = 'ar-SA';
-        window.speechSynthesis.speak(u);
-      } catch (_) {}
+    function persist() {
+      setS(KEYS.name, state.name);
+      setS(KEYS.email, state.email);
+      setS(KEYS.convs, JSON.stringify(state.convs));
+      setS(KEYS.active, state.activeId);
+      setS(KEYS.tasks, JSON.stringify(state.tasks));
     }
 
-    function persist() {
-      setStorage(KEYS.name, state.name);
-      setStorage(KEYS.convs, JSON.stringify(state.convs));
-      setStorage(KEYS.active, state.activeId);
-      setStorage(KEYS.tasks, JSON.stringify(state.tasks));
-      setStorage(KEYS.tts, String(state.tts));
+    function renderProfile() {
+      document.getElementById('greeting').textContent = `مرحباً ${state.name || 'صديقنا'}`;
+      document.getElementById('edit-name').value = state.name;
+      document.getElementById('account-email').textContent = state.email ? `البريد: ${state.email}` : 'دخول محلي';
+    }
+
+    function continueWithGoogle() {
+      toast('اربط Google Client ID لتفعيل OAuth الرسمي');
+    }
+
+    async function sendOtp() {
+      const email = (document.getElementById('auth-email').value || '').trim();
+      if (!email || !email.includes('@')) return toast('أدخل بريداً إلكترونياً صحيحاً');
+      if (!window.emailjs) return toast('تعذر تحميل EmailJS');
+
+      const code = String(Math.floor(100000 + Math.random() * 900000));
+      const expires = new Date(Date.now() + 15 * 60000).toLocaleTimeString('ar-SD', { hour: '2-digit', minute: '2-digit' });
+      const btn = document.getElementById('send-otp-btn');
+      btn.disabled = true;
+      btn.textContent = 'جاري الإرسال...';
+
+      try {
+        await emailjs.send(EMAILJS_SERVICE, EMAILJS_TEMPLATE, {
+          email,
+          passcode: code,
+          time: expires
+        });
+        state.otpCode = code;
+        state.otpEmail = email;
+        document.getElementById('otp-step').style.display = 'flex';
+        toast('تم إرسال كود التحقق لبريدك');
+      } catch (_) {
+        toast('تعذر إرسال الكود، تحقق من EmailJS');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'إرسال كود التحقق';
+      }
+    }
+
+    function verifyOtp() {
+      const entered = (document.getElementById('auth-otp').value || '').trim();
+      if (!state.otpCode || entered !== state.otpCode) return toast('الكود غير صحيح');
+      state.email = state.otpEmail;
+      state.name = state.otpEmail.split('@')[0];
+      persist();
+      renderProfile();
+      document.getElementById('auth-screen').classList.remove('show');
+      playLogoSound();
+      toast('تم تسجيل الدخول بنجاح');
+    }
+
+    function logout() {
+      state.name = ''; state.email = '';
+      persist();
+      document.getElementById('auth-screen').classList.add('show');
+    }
+
+    function saveName() {
+      const v = (document.getElementById('edit-name').value || '').trim();
+      if (!v) return toast('اكتب اسماً أولاً');
+      state.name = v; persist(); renderProfile(); toast('تم حفظ الاسم');
     }
 
     function ensureConv() {
@@ -890,57 +692,52 @@
       if (!state.convs.some(c => c.id === state.activeId)) state.activeId = state.convs[0].id;
     }
 
-    function activeConv() {
-      ensureConv();
-      return state.convs.find(c => c.id === state.activeId);
-    }
-
-    function renderProfile() {
-      const n = state.name || 'صديقنا';
-      document.getElementById('greeting').textContent = `مرحباً ${n}`;
-      document.getElementById('edit-name').value = state.name;
-      document.getElementById('tts-toggle').checked = state.tts;
-    }
-
-    function completeOnboarding() {
-      state.name = (document.getElementById('onboard-name').value || '').trim() || 'صديقنا';
-      persist();
-      renderProfile();
-      document.getElementById('onboarding').classList.remove('show');
-      playLogoSound();
-    }
-
-    function saveName() {
-      const v = (document.getElementById('edit-name').value || '').trim();
-      if (!v) return toast('اكتب اسماً أولاً');
-      state.name = v;
-      persist();
-      renderProfile();
-      toast('تم حفظ الاسم');
-    }
-
-    function toggleTts(v) { state.tts = Boolean(v); persist(); }
+    function activeConv() { ensureConv(); return state.convs.find(c => c.id === state.activeId); }
 
     function switchTab(tab) {
       document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
       document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-      document.querySelectorAll('.mini-tab').forEach(b => b.classList.remove('active'));
       document.getElementById('page-' + tab).classList.add('active');
       document.getElementById('nav-' + tab)?.classList.add('active');
-      document.getElementById('mini-' + tab)?.classList.add('active');
       if (tab === 'chat') renderChat();
     }
 
-    function openMiniMode(mode) {
+    function openPrompt(text) {
       switchTab('chat');
-      const map = {
-        translate: 'ترجم النص التالي بدقة إلى العربية الفصحى: ',
-        study: 'اشرح لي هذا الدرس ببساطة ونقاط واضحة: ',
-        ideas: 'اقترح لي 3 أفكار مبتكرة ومختصرة عن: '
-      };
       const inp = document.getElementById('chat-input');
-      inp.value = map[mode] || '';
+      inp.value = text;
       inp.focus();
+    }
+
+    function speakText(text) {
+      if (!('speechSynthesis' in window) || !text) return;
+      try {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = 'ar-SA';
+        window.speechSynthesis.speak(u);
+      } catch (_) {}
+    }
+
+    function speakerSvg() {
+      return `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+        <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+        <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+      </svg>`;
+    }
+
+    function loaderMarkup() {
+      return `<div style="display:flex;align-items:center;gap:10px;">
+        <div class="famo-orbit-wrap" style="width:28px;height:28px;flex-shrink:0;">
+          <div class="orbit-ring"></div>
+          <svg class="famo-glyph-orbit" width="16" height="16" viewBox="0 0 96 96" fill="none">
+            <path d="M22 74L31 24C32 19 36 16 41 16H78L73 28H44L41 42H66L61 54H39L34 74H22Z" fill="#ff3b88"/>
+            <path d="M50 74L62 50L73 74H64L61 67H56L52 74H50Z" fill="#a07dff"/>
+          </svg>
+        </div>
+        <span style="font-size:13px;color:#c9bdf5;">جاري التحليل...</span>
+      </div>`;
     }
 
     function renderConvSelect() {
@@ -948,25 +745,10 @@
       sel.innerHTML = '';
       state.convs.forEach(c => {
         const o = document.createElement('option');
-        o.value = c.id;
-        o.textContent = c.title;
+        o.value = c.id; o.textContent = c.title;
         if (c.id === state.activeId) o.selected = true;
         sel.appendChild(o);
       });
-    }
-
-    function loaderMarkup() {
-      return `
-        <div style="display:flex;align-items:center;gap:10px;">
-          <div class="famo-orbit-wrap" style="width:30px;height:30px;flex-shrink:0;">
-            <div class="orbit-ring"></div>
-            <svg class="famo-glyph-orbit" width="18" height="18" viewBox="0 0 96 96" fill="none">
-              <path d="M22 74L31 24C32 19 36 16 41 16H78L73 28H44L41 42H66L61 54H39L34 74H22Z" fill="#6c47ff"/>
-              <path d="M50 74L62 50L73 74H64L61 67H56L52 74H50Z" fill="#ff3b88"/>
-            </svg>
-          </div>
-          <span style="font-size:13px;color:var(--muted);font-weight:700;">جاري التحليل...</span>
-        </div>`;
     }
 
     function renderChat() {
@@ -980,8 +762,7 @@
           d.className = 'msg-user';
           if (m.imageData) {
             const img = document.createElement('img');
-            img.className = 'msg-img';
-            img.src = m.imageData;
+            img.className = 'msg-img'; img.src = m.imageData;
             d.appendChild(img);
           }
           const t = document.createElement('div');
@@ -996,14 +777,13 @@
           if (m.loading) b.innerHTML = loaderMarkup();
           else b.textContent = m.text;
           wrap.appendChild(b);
+
           if (!m.loading && m.text) {
-            const bar = document.createElement('div');
-            const sp = document.createElement('button');
-            sp.className = 'chip';
-            sp.textContent = 'استمع للرد';
-            sp.onclick = () => speakText(m.text);
-            bar.appendChild(sp);
-            wrap.appendChild(bar);
+            const btn = document.createElement('button');
+            btn.className = 'listen-btn';
+            btn.innerHTML = `${speakerSvg()}<span>استماع</span>`;
+            btn.onclick = () => speakText(m.text);
+            wrap.appendChild(btn);
           }
           box.appendChild(wrap);
         }
@@ -1014,9 +794,7 @@
     function newConv() {
       const id = 'c_' + Date.now();
       state.convs.unshift({ id, title: `محادثة ${state.convs.length + 1}`, messages: [{ role: 'ai', text: 'محادثة جديدة جاهزة.' }] });
-      state.activeId = id;
-      persist();
-      renderChat();
+      state.activeId = id; persist(); renderChat();
     }
     function switchConv(id) { state.activeId = id; persist(); renderChat(); }
     function renameConv() {
@@ -1027,9 +805,7 @@
     function deleteConv() {
       if (state.convs.length <= 1) return toast('لا يمكن حذف آخر محادثة');
       state.convs = state.convs.filter(c => c.id !== state.activeId);
-      state.activeId = state.convs[0].id;
-      persist();
-      renderChat();
+      state.activeId = state.convs[0].id; persist(); renderChat();
     }
 
     function handleImageFile(input) {
@@ -1038,15 +814,13 @@
       const reader = new FileReader();
       reader.onload = () => {
         const dataUrl = String(reader.result || '');
-        const base64 = dataUrl.split(',')[1] || '';
-        state.pendingImage = { name: file.name, mime: file.type || 'image/jpeg', base64, dataUrl };
+        state.pendingImage = { name: file.name, mime: file.type || 'image/jpeg', base64: dataUrl.split(',')[1] || '', dataUrl };
         document.getElementById('attach-thumb').src = dataUrl;
         document.getElementById('attach-name').textContent = file.name;
         document.getElementById('attach-preview').classList.add('show');
       };
       reader.readAsDataURL(file);
     }
-
     function clearAttachment() {
       state.pendingImage = null;
       document.getElementById('img-input').value = '';
@@ -1065,19 +839,13 @@
       const conv = activeConv();
       conv.messages.push({ role: 'user', text: text || 'حلل هذه الصورة', imageData: img?.dataUrl || '' });
       const idx = conv.messages.push({ role: 'ai', text: '', loading: true }) - 1;
-      state.loadingChat = true;
-      persist();
-      renderChat();
+      state.loadingChat = true; persist(); renderChat();
 
       const history = conv.messages.slice(0, idx).slice(-6).map(m => ({ role: m.role, text: m.text }));
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 22000);
-
       try {
         const res = await fetch(WORKER_URL, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          signal: controller.signal,
           body: JSON.stringify({
             message: text || 'حلل هذه الصورة باختصار ووضوح.',
             history,
@@ -1086,20 +854,11 @@
           })
         });
         const data = await res.json();
-        const reply = data.reply || data.error || 'لم يصل رد.';
-        conv.messages[idx] = { role: 'ai', text: reply, loading: false };
-        if (state.tts && res.ok) speakText(reply);
-      } catch (e) {
-        conv.messages[idx] = {
-          role: 'ai',
-          text: e?.name === 'AbortError' ? 'انتهت مهلة التفكير، جرّب مرة أخرى.' : 'تعذر الاتصال بالخادم الوسيط.',
-          loading: false
-        };
+        conv.messages[idx] = { role: 'ai', text: data.reply || data.error || 'لم يصل رد.', loading: false };
+      } catch (_) {
+        conv.messages[idx] = { role: 'ai', text: 'تعذر الاتصال بالخادم الوسيط.', loading: false };
       } finally {
-        clearTimeout(timer);
-        state.loadingChat = false;
-        persist();
-        renderChat();
+        state.loadingChat = false; persist(); renderChat();
       }
     }
 
@@ -1119,13 +878,8 @@
       const btn = document.getElementById('mic-btn');
       if (recInstance) { recInstance.stop(); recInstance = null; btn.classList.remove('recording'); return; }
       const r = new SR();
-      r.lang = 'ar-SA';
-      recInstance = r;
-      btn.classList.add('recording');
-      r.onresult = (e) => {
-        const t = e.results?.[0]?.[0]?.transcript || '';
-        if (t) { switchTab('chat'); sendMessage(t); }
-      };
+      r.lang = 'ar-SA'; recInstance = r; btn.classList.add('recording');
+      r.onresult = (e) => { const t = e.results?.[0]?.[0]?.transcript || ''; if (t) { switchTab('chat'); sendMessage(t); } };
       r.onend = () => { recInstance = null; btn.classList.remove('recording'); };
       r.onerror = () => { recInstance = null; btn.classList.remove('recording'); toast('تعذر التقاط الصوت'); };
       r.start();
@@ -1138,47 +892,33 @@
         const row = document.createElement('div');
         row.className = 'task-row' + (t.done ? ' done' : '');
         const sp = document.createElement('span');
-        sp.textContent = t.title;
-        sp.style.flex = '1';
-        sp.style.cursor = 'pointer';
+        sp.textContent = t.title; sp.style.flex = '1'; sp.style.cursor = 'pointer';
         sp.onclick = () => { state.tasks[i].done = !state.tasks[i].done; persist(); renderTasks(); };
         const del = document.createElement('button');
-        del.className = 'chip';
-        del.textContent = 'حذف';
+        del.className = 'chip'; del.textContent = 'حذف';
         del.onclick = () => { state.tasks.splice(i, 1); persist(); renderTasks(); };
-        row.append(sp, del);
-        box.appendChild(row);
+        row.append(sp, del); box.appendChild(row);
       });
       const total = state.tasks.length;
       const done = state.tasks.filter(t => t.done).length;
       document.getElementById('goal-count').textContent = `${done}/${total}`;
       document.getElementById('goal-bar').style.width = total ? `${Math.round((done / total) * 100)}%` : '0%';
     }
-
     function addTask() {
       const inp = document.getElementById('task-input');
       const v = inp.value.trim();
       if (!v) return;
       state.tasks.push({ title: v, done: false });
-      inp.value = '';
-      persist();
-      renderTasks();
+      inp.value = ''; persist(); renderTasks();
     }
 
     function closeSplash() {
       document.getElementById('splash')?.classList.add('hide');
-      if (!state.name) document.getElementById('onboarding')?.classList.add('show');
+      if (!state.name) document.getElementById('auth-screen')?.classList.add('show');
     }
 
-    try {
-      ensureConv();
-      renderProfile();
-      renderTasks();
-      playLogoSound();
-    } catch (_) {}
-
+    try { ensureConv(); renderProfile(); renderTasks(); playLogoSound(); } catch (_) {}
     setTimeout(closeSplash, 1700);
-    setTimeout(closeSplash, 3200);
   </script>
 </body>
 </html>
