@@ -5,433 +5,601 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>FAMO AI</title>
   <style>
-    :root { color-scheme: light; }
+    :root {
+      color-scheme: light;
+      --bg-top: #5b21b6;
+      --bg-mid: #7c3aed;
+      --bg-bot: #d8c7f7;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --accent: #6d28d9;
+      --accent-soft: #ede9fe;
+    }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body {
       margin: 0;
       min-height: 100vh;
-      background: linear-gradient(180deg, #3b0d72 0%, #6a28a8 38%, #ede7f6 100%) !important;
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 36%, var(--bg-bot) 100%);
       display: flex;
       justify-content: center;
-      color: #240c3d !important;
+      color: var(--text);
     }
     .app {
       width: 100%;
-      max-width: 430px;
+      max-width: 460px;
       min-height: 100vh;
       padding: 18px 14px 92px;
       display: flex;
       flex-direction: column;
+      gap: 12px;
     }
-    .screen { display: none; flex-direction: column; gap: 12px; }
-    .screen.active { display: flex; }
+    .header { color: #fff; text-align: center; padding: 6px 0; }
+    .header h1 { margin: 0; font-size: 26px; }
+    .header p { margin: 4px 0 0; opacity: 0.9; font-size: 14px; }
 
-    .title { color: #fff; font-size: 23px; font-weight: 800; margin: 0; }
-    .sub { color: #e9d5ff; font-size: 13px; margin: 4px 0 0; }
-
-    .search {
-      background: #ffffff !important;
-      border-radius: 24px;
-      padding: 12px 16px;
+    .search-box {
+      background: #fff;
+      border-radius: 999px;
+      padding: 6px 14px;
       display: flex;
-      justify-content: space-between;
-      color: #5b21b6 !important;
-      font-weight: 600;
-      cursor: pointer;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.12);
     }
-    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .card {
-      background: #ffffff !important;
-      border-radius: 18px;
-      padding: 16px 12px;
-      text-align: center;
-      font-weight: 700;
-      color: #4c1d95 !important;
-      cursor: pointer;
-      white-space: nowrap;
+    .search-box input {
+      border: none;
+      outline: none;
+      flex: 1;
+      font-size: 15px;
+      background: transparent;
+      color: var(--text);
     }
-    .card span { display: block; font-size: 22px; margin-bottom: 6px; }
+    .search-box button {
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 16px;
+    }
 
-    .box {
-      background: #ffffff !important;
-      border-radius: 16px;
-      padding: 12px 14px;
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .card {
+      background: var(--card);
+      border-radius: 18px;
+      padding: 16px;
+      text-align: center;
+      box-shadow: 0 8px 20px rgba(30, 10, 60, 0.12);
+      cursor: pointer;
+      border: none;
+      color: var(--text);
+    }
+    .card .icon { font-size: 28px; display: block; margin-bottom: 8px; }
+    .card .title { font-weight: 700; font-size: 15px; }
+
+    .summary {
+      background: var(--card);
+      border-radius: 18px;
+      padding: 14px 16px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
-      color: #240c3d !important;
-      box-shadow: 0 2px 10px rgba(36,12,61,0.08);
+      box-shadow: 0 8px 20px rgba(30, 10, 60, 0.12);
     }
-    .box strong { display: block; color: #4c1d95; font-size: 14px; }
-    .box small { color: #555; font-size: 12px; }
-    .done { text-decoration: line-through; opacity: 0.55; }
+    .muted { color: var(--muted); font-size: 13px; }
 
-    .row { display: flex; gap: 8px; }
-    .input {
-      flex: 1;
-      border: none;
-      border-radius: 18px;
-      padding: 11px 14px;
+    .panel { display: none; flex-direction: column; gap: 12px; }
+    .panel.active { display: flex; }
+
+    .box {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 14px;
+      box-shadow: 0 6px 18px rgba(30, 10, 60, 0.1);
+    }
+    .box h3 { margin: 0 0 10px; font-size: 16px; }
+
+    input, textarea, select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #d1d5db;
+      border-radius: 12px;
       font-size: 14px;
-      background: #ffffff !important;
-      color: #240c3d !important;
-      outline: none;
+      margin-bottom: 8px;
+      background: #fff;
+      color: var(--text);
     }
     .btn {
-      border: none;
-      border-radius: 20px;
-      padding: 12px 16px;
-      background: #5b21b6;
-      color: #fff;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .btn-sm {
+      width: 100%;
+      padding: 11px;
       border: none;
       border-radius: 12px;
-      padding: 8px 12px;
-      background: #f3e8ff;
-      color: #5b21b6;
+      background: var(--accent);
+      color: #fff;
       font-weight: 700;
+      font-size: 14px;
       cursor: pointer;
-      white-space: nowrap;
     }
-    .status-note {
-      font-size: 12px;
-      color: #f3e8ff;
-      margin: -4px 2px 2px;
-    }
+    .btn.secondary { background: #111827; }
+    .btn.light { background: var(--accent-soft); color: var(--accent); }
 
-    .chat-list { display: flex; flex-direction: column; gap: 8px; max-height: 52vh; overflow-y: auto; }
-    .msg { padding: 11px 14px; border-radius: 16px; max-width: 85%; font-size: 14px; line-height: 1.5; white-space: pre-wrap; }
-    .msg.user { background: #5b21b6; color: #fff; align-self: flex-start; }
-    .msg.ai { background: #ffffff !important; color: #240c3d !important; align-self: flex-end; }
+    .chat-log {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 340px;
+      overflow-y: auto;
+      margin-bottom: 10px;
+    }
+    .msg { padding: 10px 12px; border-radius: 14px; font-size: 14px; white-space: pre-wrap; }
+    .msg.user { background: var(--accent); color: #fff; align-self: flex-start; max-width: 85%; }
+    .msg.ai { background: #f3f4f6; color: var(--text); align-self: flex-end; max-width: 85%; }
+
+    .list-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 0;
+      border-bottom: 1px solid #f1f5f9;
+      font-size: 14px;
+    }
+    .list-item:last-child { border-bottom: none; }
 
     .nav {
       position: fixed;
       bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
       width: 100%;
-      max-width: 430px;
-      background: #f5e9ff !important;
-      display: flex;
-      justify-content: space-around;
-      padding: 10px 4px;
-      border-radius: 22px 22px 0 0;
-      box-shadow: 0 -4px 16px rgba(0,0,0,0.12);
+      max-width: 460px;
+      background: #fff;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      padding: 8px 4px;
+      box-shadow: 0 -6px 20px rgba(0,0,0,0.12);
+      z-index: 50;
     }
     .nav button {
-      background: none;
       border: none;
-      color: #6b21a8;
+      background: transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
       font-size: 11px;
-      font-weight: 700;
-      opacity: 0.6;
+      color: var(--muted);
       cursor: pointer;
+      padding: 4px 0;
     }
-    .nav button.active { opacity: 1; color: #3b0764; }
-    .nav button span { display: block; font-size: 19px; margin-bottom: 2px; }
+    .nav button.active { color: var(--accent); font-weight: 700; }
+
+    /* نافذة الأداة المستقلة */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.62);
+      z-index: 999;
+      padding: 16px;
+      overflow: auto;
+    }
+    .modal-card {
+      max-width: 440px;
+      margin: 28px auto;
+      background: #fff;
+      border-radius: 20px;
+      padding: 16px;
+      box-shadow: 0 20px 45px rgba(0,0,0,0.3);
+    }
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .modal-head h3 { margin: 0; font-size: 17px; }
+    .close-btn {
+      border: none;
+      background: #f3f4f6;
+      border-radius: 10px;
+      padding: 6px 10px;
+      cursor: pointer;
+      font-weight: 700;
+    }
+    .result-box {
+      display: none;
+      margin-top: 12px;
+      background: #f5f3ff;
+      border: 1px solid #ddd6fe;
+      border-radius: 14px;
+      padding: 12px;
+      white-space: pre-wrap;
+      font-size: 14px;
+    }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
   </style>
 </head>
 <body>
   <div class="app">
     <!-- الرئيسية -->
-    <section id="home" class="screen active">
-      <div>
-        <h1 class="title">مرحباً بك في FAMO ✨</h1>
-        <p class="sub">ماذا ننجز اليوم؟</p>
+    <section id="tab-home" class="panel active">
+      <div class="header">
+        <h1>مرحباً بك في FAMO ✨</h1>
+        <p>ماذا ننجز اليوم؟</p>
       </div>
-      <div class="search" onclick="goTab(1)">
-        <span>اسأل FAMO أي شيء...</span>
-        <span>➤</span>
+
+      <div class="search-box">
+        <input id="quickInput" type="text" placeholder="اسأل FAMO أي شيء..." />
+        <button type="button" onclick="quickAsk()">➤</button>
       </div>
-      <div class="grid">
-        <div class="card" onclick="goTab(4)"><span>📅</span>المهام</div>
-        <div class="card" onclick="goTab(2)"><span>🧠</span>الذاكرة الذكية</div>
-        <div class="card" onclick="goTab(3)"><span>🛠️</span>الأدوات</div>
-        <div class="card" onclick="goTab(1)"><span>💬</span>الشات</div>
+
+      <div class="grid-2">
+        <button class="card" onclick="switchTab('memory')">
+          <span class="icon">🧠</span>
+          <span class="title">الذاكرة الذكية</span>
+        </button>
+        <button class="card" onclick="switchTab('life')">
+          <span class="icon">📅</span>
+          <span class="title">المهام</span>
+        </button>
+        <button class="card" onclick="switchTab('chat')">
+          <span class="icon">💬</span>
+          <span class="title">الشات</span>
+        </button>
+        <button class="card" onclick="switchTab('tools')">
+          <span class="icon">🛠️</span>
+          <span class="title">الأدوات</span>
+        </button>
       </div>
-      <div class="box">
+
+      <div class="summary">
         <div>
-          <strong>تقدم مهامك</strong>
-          <small id="progress-text">0 من 0 مكتملة</small>
+          <div style="font-weight:700;">تقدم مهامك</div>
+          <div id="homeTasksSummary" class="muted">0 من 0 مكتملة</div>
         </div>
-        <span id="memories-count">0 ذكريات</span>
+        <div id="homeMemoriesSummary" style="font-weight:700; color:var(--accent);">0 ذكريات</div>
       </div>
     </section>
 
     <!-- الشات -->
-    <section id="chat" class="screen">
-      <h2 class="title">المحادثة الذكية</h2>
-      <div class="row">
-        <input id="api-key-input" class="input" type="password" placeholder="الصق مفتاح API هنا للتجربة المحلية" />
-        <button class="btn-sm" onclick="saveApiKey()">حفظ</button>
-        <button class="btn-sm" onclick="clearApiKey()">مسح</button>
+    <section id="tab-chat" class="panel">
+      <div class="header"><h1>شات FAMO 💬</h1></div>
+      <div class="box">
+        <h3>مفتاح Gemini API (يُحفظ محلياً)</h3>
+        <input id="apiKeyInput" type="password" placeholder="الصق مفتاح API هنا..." />
+        <button class="btn light" type="button" onclick="saveApiKey()">حفظ المفتاح</button>
       </div>
-      <div id="key-status" class="status-note">المفتاح غير محفوظ بعد.</div>
-      <div id="chat-list" class="chat-list"></div>
-      <div class="row">
-        <input id="chat-input" class="input" placeholder="اكتب رسالتك..." onkeydown="if(event.key==='Enter')sendChat()" />
-        <button class="btn" onclick="sendChat()">إرسال</button>
+      <div class="box">
+        <div id="chatLog" class="chat-log"></div>
+        <textarea id="chatInput" rows="2" placeholder="اكتب رسالتك..."></textarea>
+        <button id="chatSendBtn" class="btn" type="button" onclick="sendChat()">إرسال</button>
       </div>
     </section>
 
-    <!-- الذاكرة الذكية -->
-    <section id="memory" class="screen">
-      <h2 class="title">الذاكرة الذكية 🧠</h2>
-      <p class="sub">محفوظة تلقائياً على جهازك</p>
-      <div class="row">
-        <input id="mem-label" class="input" placeholder="العنوان (مثال: هدفي)" />
-        <input id="mem-value" class="input" placeholder="التفاصيل" />
+    <!-- الذاكرة -->
+    <section id="tab-memory" class="panel">
+      <div class="header"><h1>الذاكرة الذكية 🧠</h1></div>
+      <div class="box">
+        <h3>إضافة ذكرى</h3>
+        <input id="memoryInput" type="text" placeholder="اكتب معلومة أو ذكرى..." />
+        <button class="btn" type="button" onclick="addMemory()">حفظ</button>
       </div>
-      <button class="btn" onclick="addMemory()">+ حفظ في الذاكرة</button>
-      <div id="memory-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+      <div class="box" id="memoryList"></div>
     </section>
 
     <!-- الأدوات -->
-    <section id="tools" class="screen">
-      <h2 class="title">أدوات FAMO ✨</h2>
-      <div class="grid">
-        <div class="card" onclick="useTool('تلخيص درس')"><span>📚</span>تلخيص درس</div>
-        <div class="card" onclick="useTool('خطة أسبوعية')"><span>🗓️</span>خطة أسبوعية</div>
-        <div class="card" onclick="useTool('ترجمة ذكية')"><span>🌐</span>ترجمة ذكية</div>
-        <div class="card" onclick="useTool('أفكار مشاريع')"><span>💡</span>أفكار مشاريع</div>
+    <section id="tab-tools" class="panel">
+      <div class="header"><h1>أدوات FAMO ✨</h1></div>
+      <div class="grid-2">
+        <button class="card" type="button" onclick="openToolModal('plan')">
+          <span class="icon">📅</span>
+          <span class="title">خطة أسبوعية</span>
+        </button>
+        <button class="card" type="button" onclick="openToolModal('summary')">
+          <span class="icon">📚</span>
+          <span class="title">تلخيص درس</span>
+        </button>
+        <button class="card" type="button" onclick="openToolModal('ideas')">
+          <span class="icon">💡</span>
+          <span class="title">أفكار مشاريع</span>
+        </button>
+        <button class="card" type="button" onclick="openToolModal('translate')">
+          <span class="icon">🌐</span>
+          <span class="title">ترجمة ذكية</span>
+        </button>
       </div>
     </section>
 
-    <!-- حياتي -->
-    <section id="tasks" class="screen">
-      <h2 class="title">تنظيم الحياة 📅</h2>
-      <div class="row">
-        <input id="task-input" class="input" placeholder="مهمة جديدة..." onkeydown="if(event.key==='Enter')addTask()" />
-        <button class="btn" onclick="addTask()">إضافة</button>
+    <!-- حياتي / المهام -->
+    <section id="tab-life" class="panel">
+      <div class="header"><h1>حياتي والمهام 📅</h1></div>
+      <div class="box">
+        <h3>إضافة مهمة</h3>
+        <input id="taskInput" type="text" placeholder="مثال: مراجعة الفصل الأول..." />
+        <button class="btn" type="button" onclick="addTask()">إضافة</button>
       </div>
-      <div id="task-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+      <div class="box" id="taskList"></div>
     </section>
   </div>
 
+  <!-- نافذة الأداة المستقلة -->
+  <div id="toolModal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="toolTitle">أداة</h3>
+        <button class="close-btn" type="button" onclick="closeToolModal()">✕</button>
+      </div>
+      <div id="toolFields"></div>
+      <button id="toolRunBtn" class="btn" type="button" onclick="runSelectedTool()">تنفيذ</button>
+      <div id="toolResultBox" class="result-box"></div>
+      <div id="toolActions" class="row-2" style="display:none;">
+        <button class="btn light" type="button" onclick="copyToolResult()">نسخ</button>
+        <button class="btn secondary" type="button" onclick="sendToolResultToChat()">إكمال في الشات</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- الشريط السفلي -->
   <nav class="nav">
-    <button class="active" onclick="goTab(0)"><span>🏠</span>الرئيسية</button>
-    <button onclick="goTab(1)"><span>💬</span>الشات</button>
-    <button onclick="goTab(2)"><span>🧠</span>الذاكرة</button>
-    <button onclick="goTab(3)"><span>🛠️</span>الأدوات</button>
-    <button onclick="goTab(4)"><span>📅</span>حياتي</button>
+    <button id="nav-home" class="active" type="button" onclick="switchTab('home')">🏠<span>الرئيسية</span></button>
+    <button id="nav-chat" type="button" onclick="switchTab('chat')">💬<span>الشات</span></button>
+    <button id="nav-memory" type="button" onclick="switchTab('memory')">🧠<span>الذاكرة</span></button>
+    <button id="nav-tools" type="button" onclick="switchTab('tools')">🛠️<span>الأدوات</span></button>
+    <button id="nav-life" type="button" onclick="switchTab('life')">📅<span>حياتي</span></button>
   </nav>
 
   <script>
-    const STORAGE_KEY = 'famo_ai_v1';
-    const API_KEY_STORAGE = 'famo_ai_temp_key';
-
-    const defaultState = {
-      memories: [
-        { label: 'الاسم', value: 'مستخدم FAMO' },
-        { label: 'الأسلوب', value: 'واضح ومباشر خطوة بخطوة' }
-      ],
-      tasks: [
-        { title: 'تجربة حفظ الذاكرة الذكية', done: false }
-      ],
-      messages: [
-        { role: 'ai', text: 'أهلاً بك! الصق مفتاح API واضغط حفظ، ثم أضف معلوماتك في «الذاكرة الذكية».' }
-      ]
+    const MODEL = 'gemini-3.5-flash-lite';
+    const STORAGE = {
+      key: 'famo_api_key',
+      messages: 'famo_messages',
+      memories: 'famo_memories',
+      tasks: 'famo_tasks'
     };
 
-    let state = loadState();
+    let state = {
+      messages: JSON.parse(localStorage.getItem(STORAGE.messages) || '[]'),
+      memories: JSON.parse(localStorage.getItem(STORAGE.memories) || '["مراجعة مشروع FAMO AI","تطوير واجهة الألعاب لاحقاً"]'),
+      tasks: JSON.parse(localStorage.getItem(STORAGE.tasks) || '[{"text":"اختبار أدوات FAMO المستقلة","done":false}]')
+    };
 
-    function cloneDefault() {
-      return JSON.parse(JSON.stringify(defaultState));
-    }
+    let currentTool = null;
 
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        return raw ? JSON.parse(raw) : cloneDefault();
-      } catch {
-        return cloneDefault();
+    const TOOLS_CONFIG = {
+      plan: {
+        title: '📅 خطة أسبوعية',
+        fields: `
+          <input id="t_goal" placeholder="هدفك الأسبوعي (مثال: برمجة + مذاكرة)" />
+          <input id="t_days" type="number" min="1" max="14" value="7" placeholder="عدد الأيام" />
+        `,
+        buildPrompt: () => {
+          const goal = document.getElementById('t_goal').value.trim();
+          const days = document.getElementById('t_days').value || 7;
+          if (!goal) return '';
+          return `اعمل لي خطة منظمة لمدة ${days} أيام للهدف التالي:\n${goal}`;
+        }
+      },
+      summary: {
+        title: '📚 تلخيص درس',
+        fields: `<textarea id="t_text" rows="5" placeholder="الصق نص الدرس هنا..."></textarea>`,
+        buildPrompt: () => {
+          const text = document.getElementById('t_text').value.trim();
+          if (!text) return '';
+          return `لخّص الدرس التالي في نقاط واضحة مع 3 أسئلة مراجعة قصيرة:\n${text}`;
+        }
+      },
+      ideas: {
+        title: '💡 أفكار مشاريع',
+        fields: `
+          <input id="t_niche" placeholder="المجال (مثال: ويب، ألعاب، ذكاء اصطناعي)" />
+          <input id="t_budget" placeholder="الميزانية / الأدوات (مثال: مجاني / هاتف فقط)" />
+        `,
+        buildPrompt: () => {
+          const niche = document.getElementById('t_niche').value.trim();
+          const budget = document.getElementById('t_budget').value.trim();
+          if (!niche && !budget) return '';
+          return `اقترح 4 أفكار مشاريع عملية في مجال (${niche || 'عام'}) بإمكانيات (${budget || 'محدودة'}) مع خطوة بداية لكل فكرة.`;
+        }
+      },
+      translate: {
+        title: '🌐 ترجمة ذكية',
+        fields: `
+          <select id="t_lang">
+            <option value="الإنجليزية">الإنجليزية</option>
+            <option value="العربية الفصحى">العربية الفصحى</option>
+            <option value="الفرنسية">الفرنسية</option>
+          </select>
+          <textarea id="t_src" rows="4" placeholder="اكتب النص المراد ترجمته..."></textarea>
+        `,
+        buildPrompt: () => {
+          const lang = document.getElementById('t_lang').value;
+          const src = document.getElementById('t_src').value.trim();
+          if (!src) return '';
+          return `ترجم النص التالي إلى ${lang} بشكل طبيعي ودقيق:\n${src}`;
+        }
       }
-    }
+    };
 
-    function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    function switchTab(tab) {
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
+      document.getElementById('tab-' + tab).classList.add('active');
+      document.getElementById('nav-' + tab).classList.add('active');
       renderAll();
     }
 
-    function goTab(idx) {
-      document.querySelectorAll('.screen').forEach((s, i) => s.classList.toggle('active', i === idx));
-      document.querySelectorAll('.nav button').forEach((b, i) => b.classList.toggle('active', i === idx));
-    }
-
-    function updateKeyStatus(text) {
-      const el = document.getElementById('key-status');
-      if (el) el.textContent = text;
-    }
-
-    function loadApiKey() {
-      const saved = localStorage.getItem(API_KEY_STORAGE) || '';
-      const input = document.getElementById('api-key-input');
-      if (input) input.value = saved;
-      updateKeyStatus(saved ? 'المفتاح محفوظ محلياً وجاهز للتجربة.' : 'المفتاح غير محفوظ بعد.');
-      return saved;
-    }
-
     function saveApiKey() {
-      const input = document.getElementById('api-key-input');
-      const key = (input?.value || '').trim();
-      if (!key) {
-        clearApiKey();
-        return;
-      }
-      localStorage.setItem(API_KEY_STORAGE, key);
-      updateKeyStatus('تم حفظ المفتاح للتجربة المحلية.');
+      const val = document.getElementById('apiKeyInput').value.trim();
+      localStorage.setItem(STORAGE.key, val);
+      alert('تم حفظ المفتاح محلياً.');
     }
 
-    function clearApiKey() {
-      localStorage.removeItem(API_KEY_STORAGE);
-      const input = document.getElementById('api-key-input');
-      if (input) input.value = '';
-      updateKeyStatus('تم مسح المفتاح.');
-    }
-
-    function buildMemoryContext() {
-      if (!state.memories.length) return 'لا توجد ذكريات محفوظة بعد.';
-      return state.memories.map(m => `- ${m.label}: ${m.value}`).join(' | ');
-    }
-
-    function buildSystemPrompt() {
-      return [
-        'أنت FAMO AI، رفيق شخصي ذكي وعملي.',
-        'راعي ملف المستخدم والذاكرة الذكية التالية في ردودك دون تكرار ممل:',
-        buildMemoryContext(),
-        'اجعل إجاباتك منظمة وقابلة للتنفيذ باللغة العربية.'
-      ].join('\n');
-    }
-
-    async function sendChat() {
-      const inp = document.getElementById('chat-input');
-      const text = inp.value.trim();
-      if (!text) return;
-
-      const apiKey = (document.getElementById('api-key-input')?.value || loadApiKey()).trim();
-
-      state.messages.push({ role: 'user', text });
-      inp.value = '';
-      saveState();
-
-      if (!apiKey) {
-        state.messages.push({
-          role: 'ai',
-          text: 'أضف مفتاح API في الخانة بالأعلى واضغط «حفظ» أولاً.'
-        });
-        saveState();
-        return;
-      }
-
-      state.messages.push({ role: 'ai', text: 'جاري التفكير بناءً على ذاكرتك...' });
-      const thinkingIndex = state.messages.length - 1;
-      saveState();
-
-      try {
-        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(apiKey)}`;
-        const recentHistory = state.messages
-          .slice(0, thinkingIndex)
-          .slice(-8)
-          .map(m => ({
-            role: m.role === 'user' ? 'user' : 'model',
-            parts: [{ text: m.text }]
-          }));
-
-        const res = await fetch(url, {
+    async function callGemini(prompt) {
+      const apiKey = localStorage.getItem(STORAGE.key) || '';
+      if (!apiKey) throw new Error('أدخل مفتاح Gemini API أولاً من تبويب الشات.');
+      const res = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent?key=${encodeURIComponent(apiKey)}`,
+        {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            systemInstruction: { parts: [{ text: buildSystemPrompt() }] },
-            contents: recentHistory
-          })
-        });
-
-        const data = await res.json();
-        if (!res.ok) {
-          throw new Error(data?.error?.message || `HTTP ${res.status}`);
+          body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
         }
-
-        const reply =
-          data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim() ||
-          'لم أتمكن من استخراج رد واضح الآن.';
-
-        state.messages[thinkingIndex] = { role: 'ai', text: reply };
-      } catch (err) {
-        state.messages[thinkingIndex] = {
-          role: 'ai',
-          text: `تعذر الاتصال بالذكاء الاصطناعي: ${err.message}`
-        };
-      }
-
-      saveState();
+      );
+      const data = await res.json();
+      if (!res.ok) throw new Error(data?.error?.message || 'فشل الطلب');
+      return data?.candidates?.[0]?.content?.parts?.[0]?.text || 'لم يظهر رد.';
     }
 
-    function useTool(toolName) {
-      goTab(1);
-      state.messages.push({
-        role: 'ai',
-        text: `فعّلت أداة "${toolName}". اكتب الموضوع وسأجهزه لك بناءً على ذاكرتك.`
-      });
-      saveState();
+    async function sendChat(customText) {
+      const input = document.getElementById('chatInput');
+      const text = (customText ?? input.value).trim();
+      if (!text) return;
+      if (!customText) input.value = '';
+
+      state.messages.push({ role: 'user', text });
+      localStorage.setItem(STORAGE.messages, JSON.stringify(state.messages));
+      renderChat();
+
+      const btn = document.getElementById('chatSendBtn');
+      btn.disabled = true;
+      btn.textContent = 'جاري الرد...';
+      try {
+        const reply = await callGemini(text);
+        state.messages.push({ role: 'ai', text: reply });
+      } catch (e) {
+        state.messages.push({ role: 'ai', text: 'خطأ: ' + e.message });
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'إرسال';
+        localStorage.setItem(STORAGE.messages, JSON.stringify(state.messages));
+        renderChat();
+      }
+    }
+
+    function quickAsk() {
+      const q = document.getElementById('quickInput').value.trim();
+      if (!q) return;
+      document.getElementById('quickInput').value = '';
+      switchTab('chat');
+      sendChat(q);
+    }
+
+    function openToolModal(key) {
+      currentTool = TOOLS_CONFIG[key];
+      if (!currentTool) return;
+      document.getElementById('toolTitle').textContent = currentTool.title;
+      document.getElementById('toolFields').innerHTML = currentTool.fields;
+      document.getElementById('toolResultBox').style.display = 'none';
+      document.getElementById('toolActions').style.display = 'none';
+      document.getElementById('toolModal').style.display = 'block';
+    }
+
+    function closeToolModal() {
+      document.getElementById('toolModal').style.display = 'none';
+    }
+
+    async function runSelectedTool() {
+      if (!currentTool) return;
+      const prompt = currentTool.buildPrompt();
+      const box = document.getElementById('toolResultBox');
+      const actions = document.getElementById('toolActions');
+      if (!prompt) {
+        box.style.display = 'block';
+        box.textContent = 'اكتب البيانات المطلوبة أولاً.';
+        return;
+      }
+      const btn = document.getElementById('toolRunBtn');
+      btn.disabled = true;
+      btn.textContent = 'جاري التنفيذ...';
+      try {
+        const reply = await callGemini(prompt);
+        box.style.display = 'block';
+        box.textContent = reply;
+        actions.style.display = 'grid';
+      } catch (e) {
+        box.style.display = 'block';
+        box.textContent = 'خطأ: ' + e.message;
+        actions.style.display = 'none';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'تنفيذ';
+      }
+    }
+
+    function copyToolResult() {
+      const txt = document.getElementById('toolResultBox').textContent;
+      navigator.clipboard?.writeText(txt);
+    }
+
+    function sendToolResultToChat() {
+      const txt = document.getElementById('toolResultBox').textContent;
+      closeToolModal();
+      switchTab('chat');
+      document.getElementById('chatInput').value = txt;
+      document.getElementById('chatInput').focus();
     }
 
     function addMemory() {
-      const l = document.getElementById('mem-label');
-      const v = document.getElementById('mem-value');
-      if (!l.value.trim() || !v.value.trim()) return;
-      state.memories.push({ label: l.value.trim(), value: v.value.trim() });
-      l.value = '';
-      v.value = '';
-      saveState();
-    }
-
-    function deleteMemory(i) {
-      state.memories.splice(i, 1);
-      saveState();
+      const inp = document.getElementById('memoryInput');
+      const val = inp.value.trim();
+      if (!val) return;
+      state.memories.unshift(val);
+      localStorage.setItem(STORAGE.memories, JSON.stringify(state.memories));
+      inp.value = '';
+      renderAll();
     }
 
     function addTask() {
-      const inp = document.getElementById('task-input');
-      if (!inp.value.trim()) return;
-      state.tasks.push({ title: inp.value.trim(), done: false });
+      const inp = document.getElementById('taskInput');
+      const val = inp.value.trim();
+      if (!val) return;
+      state.tasks.unshift({ text: val, done: false });
+      localStorage.setItem(STORAGE.tasks, JSON.stringify(state.tasks));
       inp.value = '';
-      saveState();
+      renderAll();
     }
 
     function toggleTask(i) {
       state.tasks[i].done = !state.tasks[i].done;
-      saveState();
+      localStorage.setItem(STORAGE.tasks, JSON.stringify(state.tasks));
+      renderAll();
+    }
+
+    function renderChat() {
+      const log = document.getElementById('chatLog');
+      log.innerHTML = state.messages.map(m =>
+        `<div class="msg ${m.role === 'user' ? 'user' : 'ai'}">${escapeHtml(m.text)}</div>`
+      ).join('') || '<div class="muted">ابدأ محادثة مع FAMO.</div>';
+      log.scrollTop = log.scrollHeight;
     }
 
     function renderAll() {
+      renderChat();
+      document.getElementById('memoryList').innerHTML = state.memories.map(m =>
+        `<div class="list-item"><span>${escapeHtml(m)}</span></div>`
+      ).join('') || '<div class="muted">لا توجد ذكريات بعد.</div>';
+
+      document.getElementById('taskList').innerHTML = state.tasks.map((t, i) =>
+        `<div class="list-item">
+          <label style="display:flex; gap:8px; align-items:center; margin:0;">
+            <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleTask(${i})" style="width:auto; margin:0;" />
+            <span style="${t.done ? 'text-decoration:line-through; opacity:.6;' : ''}">${escapeHtml(t.text)}</span>
+          </label>
+        </div>`
+      ).join('') || '<div class="muted">لا توجد مهام بعد.</div>';
+
       const doneCount = state.tasks.filter(t => t.done).length;
-      document.getElementById('progress-text').textContent = `${doneCount} من ${state.tasks.length} مكتملة`;
-      document.getElementById('memories-count').textContent = `${state.memories.length} ذكريات`;
-
-      const chatEl = document.getElementById('chat-list');
-      chatEl.innerHTML = state.messages.map(m =>
-        `<div class="msg ${m.role}">${m.text}</div>`
-      ).join('');
-      chatEl.scrollTop = chatEl.scrollHeight;
-
-      document.getElementById('memory-list').innerHTML = state.memories.map((m, i) => `
-        <div class="box">
-          <div><strong>${m.label}</strong><small>${m.value}</small></div>
-          <button class="btn-sm" onclick="deleteMemory(${i})">حذف</button>
-        </div>
-      `).join('');
-
-      document.getElementById('task-list').innerHTML = state.tasks.map((t, i) => `
-        <div class="box" onclick="toggleTask(${i})" style="cursor:pointer;">
-          <strong class="${t.done ? 'done' : ''}">${t.done ? '✅' : '⚪'} ${t.title}</strong>
-        </div>
-      `).join('');
+      document.getElementById('homeTasksSummary').textContent = `${doneCount} من ${state.tasks.length} مكتملة`;
+      document.getElementById('homeMemoriesSummary').textContent = `${state.memories.length} ذكريات`;
     }
 
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+    }
+
+    document.getElementById('apiKeyInput').value = localStorage.getItem(STORAGE.key) || '';
     renderAll();
-    loadApiKey();
-  </script>
-</body>
-</html>
+  </script
