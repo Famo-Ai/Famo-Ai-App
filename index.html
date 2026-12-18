@@ -4,7 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>FAMO AI</title>
-  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
   <style>
     :root {
       --bg-dark: #07050f;
@@ -110,33 +109,9 @@
       box-shadow: 0 0 16px rgba(255, 59, 136, 0.65);
     }
 
-    /* شاشة الدخول بالإيميل فقط */
-    #auth-screen {
-      position: fixed; inset: 0; z-index: 300;
-      display: none; flex-direction: column; justify-content: space-between; padding: 26px 20px 28px;
-      background: radial-gradient(circle at top, #281457 0%, #0b0718 65%, #05040a 100%);
-    }
-    #auth-screen.show { display: flex; }
-    .auth-card {
-      margin: auto 0;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 26px;
-      padding: 24px 20px;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.65);
-      display: flex; flex-direction: column; gap: 13px;
-      max-width: 440px; width: 100%; align-self: center;
-    }
-    .input-box {
-      width: 100%; padding: 13px 14px;
-      border-radius: 15px; border: 1.5px solid var(--border);
-      background: rgba(11, 7, 24, 0.9); color: #fff; font-size: 14.5px; outline: none;
-    }
-    .input-box::placeholder { color: rgba(215, 204, 255, 0.5); }
-
-    /* زر تكلم صوتياً مع Famo */
+    /* زر تكلم صوتياً مع Famo داخل التطبيق */
     .voice-cta {
-      width: 100%; max-width: 440px; align-self: center;
+      width: 100%;
       display: flex; align-items: center; justify-content: center; gap: 12px;
       padding: 14px 18px; border-radius: 22px;
       border: 1px solid rgba(255, 92, 162, 0.55);
@@ -274,6 +249,12 @@
       border-radius: 22px; padding: 15px; box-shadow: 0 14px 30px rgba(0, 0, 0, 0.45);
       display: flex; flex-direction: column; gap: 10px;
     }
+    .input-box {
+      width: 100%; padding: 12px 14px;
+      border-radius: 15px; border: 1.5px solid var(--border);
+      background: rgba(11, 7, 24, 0.9); color: #fff; font-size: 14.5px; outline: none;
+    }
+    .input-box::placeholder { color: rgba(215, 204, 255, 0.5); }
     .progress-track { height: 10px; border-radius: 999px; background: rgba(164,125,255,0.18); overflow: hidden; }
     .progress-fill { height: 100%; width: 0%; border-radius: 999px; background: linear-gradient(90deg, var(--accent), var(--pink)); transition: width 0.3s ease; }
 
@@ -361,33 +342,6 @@
       </svg>
     </div>
     <div class="splash-brand"><span>FAMO</span><span class="ai-tag">AI</span></div>
-  </div>
-
-  <!-- شاشة الدخول بالإيميل فقط + زر تكلم صوتياً مع Famo -->
-  <div id="auth-screen">
-    <div class="auth-card shine">
-      <div style="text-align:center;">
-        <div class="wordmark" style="justify-content:center;"><span>FAMO</span><span class="ai-inline">AI</span></div>
-        <div style="font-size:13px;color:var(--muted);margin-top:4px;">سجّل الدخول بالبريد الإلكتروني</div>
-      </div>
-
-      <input id="auth-email" class="input-box" type="email" placeholder="example@gmail.com" />
-      <button id="send-otp-btn" class="btn-3d shine" style="padding:13px 16px;" onclick="sendOtp()">إرسال كود التحقق</button>
-
-      <div id="otp-step" style="display:none;flex-direction:column;gap:10px;">
-        <input id="auth-otp" class="input-box" type="text" inputmode="numeric" maxlength="6" placeholder="أدخل كود التحقق المرسل لإيميلك" />
-        <button class="btn-3d shine" style="padding:13px 16px;" onclick="verifyOtp()">تحقق ودخول</button>
-      </div>
-    </div>
-
-    <button class="voice-cta shine" onclick="openLiveVoice()">
-      <span class="mic-orb">
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.3">
-          <rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 19v3"/>
-        </svg>
-      </span>
-      <span>تكلم صوتياً مع Famo</span>
-    </button>
   </div>
 
   <!-- التطبيق الرئيسي -->
@@ -514,13 +468,11 @@
       <!-- المزيد -->
       <section id="page-more" class="page">
         <div class="card">
-          <strong style="font-size:15px;">الحساب والذاكرة</strong>
-          <div id="account-email" style="font-size:13px;color:var(--muted);"></div>
+          <strong style="font-size:15px;">الاسم والذاكرة</strong>
           <div style="display:flex;gap:8px;">
             <input id="edit-name" class="input-box" style="padding:10px 12px;" type="text" placeholder="تعديل الاسم..." />
             <button class="btn-3d shine" style="padding:0 16px;" onclick="saveName()">حفظ</button>
           </div>
-          <button class="chip" style="padding:11px;" onclick="logout()">تسجيل الخروج</button>
         </div>
       </section>
     </main>
@@ -579,19 +531,13 @@
 
   <script>
     const WORKER_URL = 'https://bold-surf-87cb.faomai2008.workers.dev';
-    const EMAILJS_SERVICE = 'service_clzbj0p';
-    const EMAILJS_TEMPLATE = 'template_hyi259o';
-    const EMAILJS_PUBLIC = 'Mh0cX2_TWc4aWylUEdUl2';
 
     const KEYS = {
-      name: 'famo_ai_name_v4',
-      email: 'famo_ai_email_v4',
-      convs: 'famo_ai_convs_v4',
-      active: 'famo_ai_active_v4',
-      tasks: 'famo_ai_tasks_v4'
+      name: 'famo_ai_name_v5',
+      convs: 'famo_ai_convs_v5',
+      active: 'famo_ai_active_v5',
+      tasks: 'famo_ai_tasks_v5'
     };
-
-    try { if (window.emailjs) emailjs.init({ publicKey: EMAILJS_PUBLIC }); } catch (_) {}
 
     function getS(k, fb = '') { try { const v = localStorage.getItem(k); return v === null ? fb : v; } catch (_) { return fb; } }
     function setS(k, v) { try { localStorage.setItem(k, v); } catch (_) {} }
@@ -599,14 +545,11 @@
 
     let state = {
       name: getS(KEYS.name, ''),
-      email: getS(KEYS.email, ''),
       convs: parseJ(getS(KEYS.convs, '[]'), []),
       activeId: getS(KEYS.active, ''),
       tasks: parseJ(getS(KEYS.tasks, '[]'), []),
       pendingImage: null,
       loadingChat: false,
-      otpCode: '',
-      otpEmail: '',
       liveText: ''
     };
 
@@ -640,7 +583,6 @@
 
     function persist() {
       setS(KEYS.name, state.name);
-      setS(KEYS.email, state.email);
       setS(KEYS.convs, JSON.stringify(state.convs));
       setS(KEYS.active, state.activeId);
       setS(KEYS.tasks, JSON.stringify(state.tasks));
@@ -649,54 +591,6 @@
     function renderProfile() {
       document.getElementById('greeting').textContent = `مرحباً ${state.name || 'صديقنا'}`;
       document.getElementById('edit-name').value = state.name;
-      document.getElementById('account-email').textContent = state.email ? `البريد: ${state.email}` : 'دخول محلي';
-    }
-
-    async function sendOtp() {
-      const email = (document.getElementById('auth-email').value || '').trim();
-      if (!email || !email.includes('@')) return toast('أدخل بريداً إلكترونياً صحيحاً');
-      if (!window.emailjs) return toast('تعذر تحميل EmailJS');
-
-      const code = String(Math.floor(100000 + Math.random() * 900000));
-      const expires = new Date(Date.now() + 15 * 60000).toLocaleTimeString('ar-SD', { hour: '2-digit', minute: '2-digit' });
-      const btn = document.getElementById('send-otp-btn');
-      btn.disabled = true;
-      btn.textContent = 'جاري الإرسال...';
-
-      try {
-        await emailjs.send(EMAILJS_SERVICE, EMAILJS_TEMPLATE, {
-          email,
-          passcode: code,
-          time: expires
-        });
-        state.otpCode = code;
-        state.otpEmail = email;
-        document.getElementById('otp-step').style.display = 'flex';
-        toast('تم إرسال كود التحقق لبريدك');
-      } catch (_) {
-        toast('تعذر إرسال الكود، تحقق من EmailJS');
-      } finally {
-        btn.disabled = false;
-        btn.textContent = 'إرسال كود التحقق';
-      }
-    }
-
-    function verifyOtp() {
-      const entered = (document.getElementById('auth-otp').value || '').trim();
-      if (!state.otpCode || entered !== state.otpCode) return toast('الكود غير صحيح');
-      state.email = state.otpEmail;
-      state.name = state.otpEmail.split('@')[0];
-      persist();
-      renderProfile();
-      document.getElementById('auth-screen').classList.remove('show');
-      playLogoSound();
-      toast('تم تسجيل الدخول بنجاح');
-    }
-
-    function logout() {
-      state.name = ''; state.email = '';
-      persist();
-      document.getElementById('auth-screen').classList.add('show');
     }
 
     function saveName() {
@@ -967,7 +861,6 @@
 
     function closeSplash() {
       document.getElementById('splash')?.classList.add('hide');
-      if (!state.name) document.getElementById('auth-screen')?.classList.add('show');
     }
 
     try { ensureConv(); renderProfile(); renderTasks(); playLogoSound(); } catch (_) {}
@@ -975,4 +868,3 @@
   </script>
 </body>
 </html>
- 
