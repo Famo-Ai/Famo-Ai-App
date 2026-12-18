@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FAMO AI</title>
+  <style>
+    :root { color-scheme: light; }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: linear-gradient(180deg, #3b0d72 0%, #6a28a8 38%, #ede7f6 100%) !important;
+      display: flex;
+      justify-content: center;
+      color: #240c3d !important;
+    }
+    .app {
+      width: 100%;
+      max-width: 430px;
+      min-height: 100vh;
+      padding: 18px 14px 92px;
+      display: flex;
+      flex-direction: column;
+    }
+    .screen { display: none; flex-direction: column; gap: 12px; }
+    .screen.active { display: flex; }
+
+    .title { color: #fff; font-size: 23px; font-weight: 800; margin: 0; }
+    .sub { color: #e9d5ff; font-size: 13px; margin: 4px 0 0; }
+
+    .search {
+      background: #ffffff !important;
+      border-radius: 24px;
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      color: #5b21b6 !important;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .card {
+      background: #ffffff !important;
+      border-radius: 18px;
+      padding: 16px 12px;
+      text-align: center;
+      font-weight: 700;
+      color: #4c1d95 !important;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .card span { display: block; font-size: 22px; margin-bottom: 6px; }
+
+    .box {
+      background: #ffffff !important;
+      border-radius: 16px;
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      color: #240c3d !important;
+      box-shadow: 0 2px 10px rgba(36,12,61,0.08);
+    }
+    .box strong { display: block; color: #4c1d95; font-size: 14px; }
+    .box small { color: #555; font-size: 12px; }
+    .done { text-decoration: line-through; opacity: 0.55; }
+
+    .row { display: flex; gap: 8px; }
+    .input {
+      flex: 1;
+      border: none;
+      border-radius: 18px;
+      padding: 11px 14px;
+      font-size: 14px;
+      background: #ffffff !important;
+      color: #240c3d !important;
+      outline: none;
+    }
+    .btn {
+      border: none;
+      border-radius: 20px;
+      padding: 12px 16px;
+      background: #5b21b6;
+      color: #fff;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-sm {
+      border: none;
+      border-radius: 12px;
+      padding: 8px 12px;
+      background: #f3e8ff;
+      color: #5b21b6;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .status-note {
+      font-size: 12px;
+      color: #f3e8ff;
+      margin: -4px 2px 2px;
+    }
+
+    .chat-list { display: flex; flex-direction: column; gap: 8px; max-height: 52vh; overflow-y: auto; }
+    .msg { padding: 11px 14px; border-radius: 16px; max-width: 85%; font-size: 14px; line-height: 1.5; white-space: pre-wrap; }
+    .msg.user { background: #5b21b6; color: #fff; align-self: flex-start; }
+    .msg.ai { background: #ffffff !important; color: #240c3d !important; align-self: flex-end; }
+
+    .nav {
+      position: fixed;
+      bottom: 0;
+      width: 100%;
+      max-width: 430px;
+      background: #f5e9ff !important;
+      display: flex;
+      justify-content: space-around;
+      padding: 10px 4px;
+      border-radius: 22px 22px 0 0;
+      box-shadow: 0 -4px 16px rgba(0,0,0,0.12);
+    }
+    .nav button {
+      background: none;
+      border: none;
+      color: #6b21a8;
+      font-size: 11px;
+      font-weight: 700;
+      opacity: 0.6;
+      cursor: pointer;
+    }
+    .nav button.active { opacity: 1; color: #3b0764; }
+    .nav button span { display: block; font-size: 19px; margin-bottom: 2px; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- الرئيسية -->
+    <section id="home" class="screen active">
+      <div>
+        <h1 class="title">مرحباً بك في FAMO ✨</h1>
+        <p class="sub">ماذا ننجز اليوم؟</p>
+      </div>
+      <div class="search" onclick="goTab(1)">
+        <span>اسأل FAMO أي شيء...</span>
+        <span>➤</span>
+      </div>
+      <div class="grid">
+        <div class="card" onclick="goTab(4)"><span>📅</span>المهام</div>
+        <div class="card" onclick="goTab(2)"><span>🧠</span>الذاكرة الذكية</div>
+        <div class="card" onclick="goTab(3)"><span>🛠️</span>الأدوات</div>
+        <div class="card" onclick="goTab(1)"><span>💬</span>الشات</div>
+      </div>
+      <div class="box">
+        <div>
+          <strong>تقدم مهامك</strong>
+          <small id="progress-text">0 من 0 مكتملة</small>
+        </div>
+        <span id="memories-count">0 ذكريات</span>
+      </div>
+    </section>
+
+    <!-- الشات -->
+    <section id="chat" class="screen">
+      <h2 class="title">المحادثة الذكية</h2>
+      <div class="row">
+        <input id="api-key-input" class="input" type="password" placeholder="الصق مفتاح API هنا للتجربة المحلية" />
+        <button class="btn-sm" onclick="saveApiKey()">حفظ</button>
+        <button class="btn-sm" onclick="clearApiKey()">مسح</button>
+      </div>
+      <div id="key-status" class="status-note">المفتاح غير محفوظ بعد.</div>
+      <div id="chat-list" class="chat-list"></div>
+      <div class="row">
+        <input id="chat-input" class="input" placeholder="اكتب رسالتك..." onkeydown="if(event.key==='Enter')sendChat()" />
+        <button class="btn" onclick="sendChat()">إرسال</button>
+      </div>
+    </section>
+
+    <!-- الذاكرة الذكية -->
+    <section id="memory" class="screen">
+      <h2 class="title">الذاكرة الذكية 🧠</h2>
+      <p class="sub">محفوظة تلقائياً على جهازك</p>
+      <div class="row">
+        <input id="mem-label" class="input" placeholder="العنوان (مثال: هدفي)" />
+        <input id="mem-value" class="input" placeholder="التفاصيل" />
+      </div>
+      <button class="btn" onclick="addMemory()">+ حفظ في الذاكرة</button>
+      <div id="memory-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+    </section>
+
+    <!-- الأدوات -->
+    <section id="tools" class="screen">
+      <h2 class="title">أدوات FAMO ✨</h2>
+      <div class="grid">
+        <div class="card" onclick="useTool('تلخيص درس')"><span>📚</span>تلخيص درس</div>
+        <div class="card" onclick="useTool('خطة أسبوعية')"><span>🗓️</span>خطة أسبوعية</div>
+        <div class="card" onclick="useTool('ترجمة ذكية')"><span>🌐</span>ترجمة ذكية</div>
+        <div class="card" onclick="useTool('أفكار مشاريع')"><span>💡</span>أفكار مشاريع</div>
+      </div>
+    </section>
+
+    <!-- حياتي -->
+    <section id="tasks" class="screen">
+      <h2 class="title">تنظيم الحياة 📅</h2>
+      <div class="row">
+        <input id="task-input" class="input" placeholder="مهمة جديدة..." onkeydown="if(event.key==='Enter')addTask()" />
+        <button class="btn" onclick="addTask()">إضافة</button>
+      </div>
+      <div id="task-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+    </section>
+  </div>
+
+  <nav class="nav">
+    <button class="active" onclick="goTab(0)"><span>🏠</span>الرئيسية</button>
+    <button onclick="goTab(1)"><span>💬</span>الشات</button>
+    <button onclick="goTab(2)"><span>🧠</span>الذاكرة</button>
+    <button onclick="goTab(3)"><span>🛠️</span>الأدوات</button>
+    <button onclick="goTab(4)"><span>📅</span>حياتي</button>
+  </nav>
+
+  <script>
+    const STORAGE_KEY = 'famo_ai_v1';
+    const API_KEY_STORAGE = 'famo_ai_temp_key';
+
+    const defaultState = {
+      memories: [
+        { label: 'الاسم', value: 'مستخدم FAMO' },
+        { label: 'الأسلوب', value: 'واضح ومباشر خطوة بخطوة' }
+      ],
+      tasks: [
+        { title: 'تجربة حفظ الذاكرة الذكية', done: false }
+      ],
+      messages: [
+        { role: 'ai', text: 'أهلاً بك! الصق مفتاح API واضغط حفظ، ثم أضف معلوماتك في «الذاكرة الذكية».' }
+      ]
+    };
+
+    let state = loadState();
+
+    function cloneDefault() {
+      return JSON.parse(JSON.stringify(defaultState));
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : cloneDefault();
+      } catch {
+        return cloneDefault();
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      renderAll();
+    }
+
+    function goTab(idx) {
+      document.querySelectorAll('.screen').forEach((s, i) => s.classList.toggle('active', i === idx));
+      document.querySelectorAll('.nav button').forEach((b, i) => b.classList.toggle('active', i === idx));
+    }
+
+    function updateKeyStatus(text) {
+      const el = document.getElementById('key-status');
+      if (el) el.textContent = text;
+    }
+
+    function loadApiKey() {
+      const saved = localStorage.getItem(API_KEY_STORAGE) || '';
+      const input = document.getElementById('api-key-input');
+      if (input) input.value = saved;
+      updateKeyStatus(saved ? 'المفتاح محفوظ محلياً وجاهز للتجربة.' : 'المفتاح غير محفوظ بعد.');
+      return saved;
+    }
+
+    function saveApiKey() {
+      const input = document.getElementById('api-key-input');
+      const key = (input?.value || '').trim();
+      if (!key) {
+        clearApiKey();
+        return;
+      }
+      localStorage.setItem(API_KEY_STORAGE, key);
+      updateKeyStatus('تم حفظ المفتاح للتجربة المحلية.');
+    }
+
+    function clearApiKey() {
+      localStorage.removeItem(API_KEY_STORAGE);
+      const input = document.getElementById('api-key-input');
+      if (input) input.value = '';
+      updateKeyStatus('تم مسح المفتاح.');
+    }
+
+    function buildMemoryContext() {
+      if (!state.memories.length) return 'لا توجد ذكريات محفوظة بعد.';
+      return state.memories.map(m => `- ${m.label}: ${m.value}`).join(' | ');
+    }
+
+    function buildSystemPrompt() {
+      return [
+        'أنت FAMO AI، رفيق شخصي ذكي وعملي.',
+        'راعي ملف المستخدم والذاكرة الذكية التالية في ردودك دون تكرار ممل:',
+        buildMemoryContext(),
+        'اجعل إجاباتك منظمة وقابلة للتنفيذ باللغة العربية.'
+      ].join('\n');
+    }
+
+    async function sendChat() {
+      const inp = document.getElementById('chat-input');
+      const text = inp.value.trim();
+      if (!text) return;
+
+      const apiKey = (document.getElementById('api-key-input')?.value || loadApiKey()).trim();
+
+      state.messages.push({ role: 'user', text });
+      inp.value = '';
+      saveState();
+
+      if (!apiKey) {
+        state.messages.push({
+          role: 'ai',
+          text: 'أضف مفتاح API في الخانة بالأعلى واضغط «حفظ» أولاً.'
+        });
+        saveState();
+        return;
+      }
+
+      state.messages.push({ role: 'ai', text: 'جاري التفكير بناءً على ذاكرتك...' });
+      const thinkingIndex = state.messages.length - 1;
+      saveState();
+
+      try {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(apiKey)}`;
+        const recentHistory = state.messages
+          .slice(0, thinkingIndex)
+          .slice(-8)
+          .map(m => ({
+            role: m.role === 'user' ? 'user' : 'model',
+            parts: [{ text: m.text }]
+          }));
+
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: buildSystemPrompt() }] },
+            contents: recentHistory
+          })
+        });
+
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data?.error?.message || `HTTP ${res.status}`);
+        }
+
+        const reply =
+          data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim() ||
+          'لم أتمكن من استخراج رد واضح الآن.';
+
+        state.messages[thinkingIndex] = { role: 'ai', text: reply };
+      } catch (err) {
+        state.messages[thinkingIndex] = {
+          role: 'ai',
+          text: `تعذر الاتصال بالذكاء الاصطناعي: ${err.message}`
+        };
+      }
+
+      saveState();
+    }
+
+    function useTool(toolName) {
+      goTab(1);
+      state.messages.push({
+        role: 'ai',
+        text: `فعّلت أداة "${toolName}". اكتب الموضوع وسأجهزه لك بناءً على ذاكرتك.`
+      });
+      saveState();
+    }
+
+    function addMemory() {
+      const l = document.getElementById('mem-label');
+      const v = document.getElementById('mem-value');
+      if (!l.value.trim() || !v.value.trim()) return;
+      state.memories.push({ label: l.value.trim(), value: v.value.trim() });
+      l.value = '';
+      v.value = '';
+      saveState();
+    }
+
+    function deleteMemory(i) {
+      state.memories.splice(i, 1);
+      saveState();
+    }
+
+    function addTask() {
+      const inp = document.getElementById('task-input');
+      if (!inp.value.trim()) return;
+      state.tasks.push({ title: inp.value.trim(), done: false });
+      inp.value = '';
+      saveState();
+    }
+
+    function toggleTask(i) {
+      state.tasks[i].done = !state.tasks[i].done;
+      saveState();
+    }
+
+    function renderAll() {
+      const doneCount = state.tasks.filter(t => t.done).length;
+      document.getElementById('progress-text').textContent = `${doneCount} من ${state.tasks.length} مكتملة`;
+      document.getElementById('memories-count').textContent = `${state.memories.length} ذكريات`;
+
+      const chatEl = document.getElementById('chat-list');
+      chatEl.innerHTML = state.messages.map(m =>
+        `<div class="msg ${m.role}">${m.text}</div>`
+      ).join('');
+      chatEl.scrollTop = chatEl.scrollHeight;
+
+      document.getElementById('memory-list').innerHTML = state.memories.map((m, i) => `
+        <div class="box">
+          <div><strong>${m.label}</strong><small>${m.value}</small></div>
+          <button class="btn-sm" onclick="deleteMemory(${i})">حذف</button>
+        </div>
+      `).join('');
+
+      document.getElementById('task-list').innerHTML = state.tasks.map((t, i) => `
+        <div class="box" onclick="toggleTask(${i})" style="cursor:pointer;">
+          <strong class="${t.done ? 'done' : ''}">${t.done ? '✅' : '⚪'} ${t.title}</strong>
+        </div>
+      `).join('');
+    }
+
+    renderAll();
+    loadApiKey();
+  </script>
+</body>
+</html>
