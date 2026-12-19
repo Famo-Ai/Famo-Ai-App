@@ -10,7 +10,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <style>
 :root{--bg:#090612;--panel:#151024;--panel2:#1d1531;--text:#f8f4ff;--muted:#aaa0bf;--purple:#9b5cff;--pink:#e45dff;--cyan:#6de8ff;--line:rgba(204,174,255,.16);--glow:0 0 38px rgba(151,75,255,.28)}
-*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font-family:'Cairo',sans-serif}body{overflow-x:hidden;background:radial-gradient(ellipse at 50% -12%,#4b267d 0,transparent 50%),radial-gradient(ellipse at 0% 45%,rgba(167,72,255,.24),transparent 46%),radial-gradient(ellipse at 100% 58%,rgba(228,93,255,.22),transparent 46%),radial-gradient(ellipse at 50% 105%,rgba(109,232,255,.12),transparent 45%),#090612}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font-family:'Cairo',sans-serif;font-weight:500}body{overflow-x:hidden;background:radial-gradient(ellipse at 50% -12%,#4b267d 0,transparent 50%),radial-gradient(ellipse at 0% 45%,rgba(167,72,255,.24),transparent 46%),radial-gradient(ellipse at 100% 58%,rgba(228,93,255,.22),transparent 46%),radial-gradient(ellipse at 50% 105%,rgba(109,232,255,.12),transparent 45%),#090612}
 button,input,textarea{font:inherit}button{cursor:pointer;color:inherit;border:0}.app{max-width:520px;min-height:100dvh;margin:auto;padding:env(safe-area-inset-top) 16px calc(92px + env(safe-area-inset-bottom));position:relative;overflow:hidden}
 body.in-chat .app{padding-bottom:calc(18px + env(safe-area-inset-bottom))}
 body.in-chat .bottom-nav{display:none}
@@ -25,14 +25,14 @@ header,.screen,.bottom-nav,.drawer,.voice-modal{position:relative;z-index:2}.top
 .promo{margin-top:14px;padding:15px 17px;border-radius:21px;border:1px solid #d7a75a4a;background:linear-gradient(110deg,#3d2854,#21162d 60%,#432b3d);display:flex;align-items:center;gap:12px;box-shadow:0 0 24px rgba(215,167,90,.14);width:100%;text-align:right}.promo .crown{font-size:28px}.promo b{font-size:13px}.promo small{display:block;color:#c5b3ca;font-size:10px}
 .bottom-nav{position:fixed;bottom:calc(12px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(488px,calc(100% - 24px));padding:9px 8px;border-radius:23px;background:#171023f2;border:1px solid #c29aff38;box-shadow:0 12px 40px #0009,0 0 30px #9d4dff2b;display:flex;justify-content:space-around;backdrop-filter:blur(20px)}.nav-item{background:none;color:#817794;display:flex;flex-direction:column;align-items:center;gap:1px;font-size:9px;min-width:52px}.nav-item i{font-style:normal;font-size:19px}.nav-item.active{color:#d5b5ff}.nav-item.active i{filter:drop-shadow(0 0 7px #b16aff)}
 .page-title{font-size:21px;margin:0}.page-sub{color:var(--muted);font-size:12px;margin:2px 0 0}
-.chat-top-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.chat-top-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;flex-wrap:wrap}
 .chat-actions{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
 .voice-mode-btn{padding:8px 12px;border-radius:14px;background:linear-gradient(145deg,#25183b,#140e22);border:1px solid #c29aff3b;font-size:11px;font-weight:700;display:inline-flex;align-items:center;gap:6px;box-shadow:0 4px 18px #8c42ff33}
-.chat-header-robot{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px 0 8px;text-align:center}
-.chat-header-robot p{margin:4px 0 0;font-size:13px;color:#dfd0ff;font-weight:700}
-.chat-box{height:calc(100dvh - 156px);min-height:360px;display:flex;flex-direction:column;position:relative}
+.chat-header-robot{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px 0 6px;text-align:center}
+.chat-header-robot p{margin:3px 0 0;font-size:13px;color:#dfd0ff;font-weight:600}
+.chat-box{height:calc(100dvh - 196px);min-height:300px;display:flex;flex-direction:column;position:relative}
 .messages{flex:1;overflow-y:auto;padding:8px 2px 14px;display:flex;flex-direction:column;gap:13px}
-.msg{max-width:88%;padding:12px 14px;border-radius:18px;font-size:13px;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere}
+.msg{max-width:88%;padding:12px 14px;border-radius:18px;font-size:13.5px;font-weight:400;line-height:1.85;letter-spacing:0;white-space:pre-wrap;overflow-wrap:anywhere}
 .msg.ai{align-self:flex-start;background:linear-gradient(145deg,#211632,#171023);border:1px solid var(--line);border-top-right-radius:5px}
 .msg.user{align-self:flex-end;background:linear-gradient(135deg,#8542d8,#5722a6);border-top-left-radius:5px;box-shadow:0 5px 16px #853de933}
 .msg audio{display:block;width:220px;max-width:100%;margin-top:8px;height:34px}
@@ -46,16 +46,23 @@ header,.screen,.bottom-nav,.drawer,.voice-modal{position:relative;z-index:2}.top
 .attach-preview img{width:40px;height:40px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
 .attach-preview-remove{margin-right:auto;width:28px;height:28px;border-radius:999px;background:rgba(255,255,255,.1);display:grid;place-items:center;font-size:13px}
 
-.attach-menu{position:absolute;bottom:calc(100% + 10px);right:0;min-width:210px;padding:8px;border-radius:20px;background:linear-gradient(155deg,#23163b,#120d21);border:1px solid rgba(208,175,255,.26);box-shadow:0 16px 40px rgba(0,0,0,.62),0 0 28px rgba(155,92,255,.22);display:none;flex-direction:column;gap:4px;z-index:30;animation:appear .16s ease}
+.attach-menu{position:fixed;left:50%;bottom:calc(78px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(488px,calc(100% - 24px));max-height:66dvh;overflow-y:auto;padding:14px;border-radius:26px;background:linear-gradient(165deg,#23153c,#110c20 75%);border:1px solid rgba(212,182,255,.28);box-shadow:0 20px 55px rgba(0,0,0,.78),0 0 36px rgba(155,92,255,.24);display:none;flex-direction:column;gap:12px;z-index:45;animation:appear .18s ease}
 .attach-menu.open{display:flex}
-.attach-item{display:flex;align-items:center;gap:10px;width:100%;text-align:right;padding:10px 12px;border-radius:14px;background:transparent;font-size:13px;font-weight:700;color:#f4ecff;transition:.16s}
-.attach-item:hover,.attach-item:active{background:rgba(179,106,255,.16)}
-.attach-item i{width:30px;height:30px;border-radius:11px;display:grid;place-items:center;font-style:normal;background:rgba(179,106,255,.16);border:1px solid rgba(208,175,255,.2)}
+.attach-quick-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.attach-chip{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:14px 8px;border-radius:20px;background:rgba(255,255,255,.06);border:1px solid rgba(208,175,255,.18);font-size:12px;font-weight:600;color:#f5eeff}
+.attach-chip:active{transform:scale(.97);background:rgba(179,106,255,.2)}
+.attach-list{display:flex;flex-direction:column;gap:4px}
+.attach-item{display:flex;align-items:center;gap:12px;width:100%;text-align:right;padding:10px 12px;border-radius:16px;background:transparent;color:#f4ecff}
+.attach-item:active{background:rgba(179,106,255,.16)}
+.attach-item i{width:34px;height:34px;border-radius:12px;display:grid;place-items:center;font-style:normal;background:rgba(179,106,255,.16);border:1px solid rgba(208,175,255,.2);flex:none;color:#e7d4ff}
+.attach-item b{display:block;font-size:13px;font-weight:600}
+.attach-item small{display:block;font-size:11px;color:var(--muted)}
+.attach-chip svg,.attach-item svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 
 .chat-compose{display:flex;gap:6px;padding:7px 8px;border:1px solid var(--line);border-radius:26px;background:#151020;align-items:center;box-shadow:0 0 24px rgba(155,92,255,.16)}
 .gemini-plus-btn{width:38px;height:38px;border-radius:999px;background:rgba(185,137,255,.14);border:1px solid rgba(212,182,255,.26);display:grid;place-items:center;flex:none;transition:transform .2s ease,background .2s ease}
 .gemini-plus-btn.open{transform:rotate(45deg);background:rgba(179,106,255,.28)}
-.chat-compose input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:white;padding:0 6px;font-size:13px}
+.chat-compose input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:white;padding:0 6px;font-size:13.5px;font-weight:400;letter-spacing:0}
 .mic-btn,.wave-btn{width:38px;height:38px;border-radius:999px;background:linear-gradient(145deg,#231738,#140e22);border:1px solid #c29aff38;display:grid;place-items:center;flex:none;box-shadow:inset 0 1px #ffffff12}
 .mic-btn.recording{background:linear-gradient(135deg,#d946ef,#762bdb);box-shadow:0 0 20px #d946ef88;animation:pulseMic 1s ease-in-out infinite alternate}
 @keyframes pulseMic{from{transform:scale(1)}to{transform:scale(1.06)}}
@@ -102,7 +109,7 @@ header,.screen,.bottom-nav,.drawer,.voice-modal{position:relative;z-index:2}.top
       </div>
     </div>
     <div class="splash-title">FAMO <span style="color:#c18aff">AI</span></div>
-    <div class="splash-sub">مرحباً بك في عالمك الذكي</div>
+    <div class="splash-sub">Welcome to FAMO AI</div>
     <button class="splash-skip" id="splashEnterBtn" type="button">دخول</button>
   </div>
 </div>
@@ -139,8 +146,8 @@ header,.screen,.bottom-nav,.drawer,.voice-modal{position:relative;z-index:2}.top
   <div class="chat-top-bar">
     <button class="icon-btn" id="backFromChatBtn" type="button" aria-label="رجوع">→</button>
     <div class="chat-actions">
-      <button class="voice-mode-btn" id="attachPdfBtn" type="button" style="display:none">📄 رفع PDF</button>
-      <button class="voice-mode-btn" id="exportPdfBtn" type="button" style="display:none">⬇ صنع PDF</button>
+      <button class="voice-mode-btn" id="attachPdfBtn" type="button" style="display:none">رفع PDF</button>
+      <button class="voice-mode-btn" id="exportPdfBtn" type="button" style="display:none">صنع PDF</button>
     </div>
   </div>
   <div class="chat-header-robot">
@@ -152,7 +159,7 @@ header,.screen,.bottom-nav,.drawer,.voice-modal{position:relative;z-index:2}.top
         <div class="robot-body"><div class="robot-core"></div></div>
       </div>
     </div>
-    <p id="chatWelcomeText">أهلاً بك في FAMO AI</p>
+    <p id="chatWelcomeText">Welcome to FAMO AI</p>
   </div>
   <div class="chat-box">
     <div class="messages" id="messages"></div>
@@ -165,9 +172,34 @@ header,.screen,.bottom-nav,.drawer,.voice-modal{position:relative;z-index:2}.top
       </div>
 
       <div class="attach-menu" id="attachMenu" role="menu" aria-label="خيارات الإرفاق">
-        <button class="attach-item" id="menuAttachImage" type="button"><i>🖼</i><span>إرفاق صورة</span></button>
-        <button class="attach-item" id="menuAttachPdf" type="button"><i>📄</i><span>إرفاق ملف PDF</span></button>
-        <button class="attach-item" id="menuExportPdf" type="button"><i>⬇</i><span>صنع PDF</span></button>
+        <div class="attach-quick-row">
+          <button class="attach-chip" id="menuAttachImage" type="button">
+            <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.5"/><path d="M21 16l-5-5-6 6-2-2-5 5"/></svg>
+            <span>الصور</span>
+          </button>
+          <button class="attach-chip" id="menuAttachCamera" type="button">
+            <svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2z"/><circle cx="12" cy="14" r="3.5"/></svg>
+            <span>الكاميرا</span>
+          </button>
+          <button class="attach-chip" id="menuAttachPdf" type="button">
+            <svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg>
+            <span>الملفات</span>
+          </button>
+        </div>
+        <div class="attach-list">
+          <button class="attach-item" id="menuExportPdf" type="button">
+            <i><svg viewBox="0 0 24 24"><path d="M12 4v11"/><path d="M8 11l4 4 4-4"/><path d="M4 19h16"/></svg></i>
+            <span><b>صنع PDF</b><small>تصدير المحادثة كملف PDF</small></span>
+          </button>
+          <button class="attach-item" id="menuModeImage" type="button">
+            <i><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M8 15l3-3 2 2 3-4 3 5"/><path d="M18 6v4M16 8h4"/></svg></i>
+            <span><b>إنشاء الصور</b><small>توليد صور من وصفك</small></span>
+          </button>
+          <button class="attach-item" id="menuModeStudy" type="button">
+            <i><svg viewBox="0 0 24 24"><path d="M4 6a2 2 0 0 1 2-2h5v16H6a2 2 0 0 1-2-2z"/><path d="M20 6a2 2 0 0 0-2-2h-5v16h5a2 2 0 0 0 2-2z"/></svg></i>
+            <span><b>التعلم الموجه</b><small>شرح وتلخيص الدروس</small></span>
+          </button>
+        </div>
       </div>
 
       <form class="chat-compose" id="chatForm">
@@ -199,6 +231,7 @@ header,.screen,.bottom-nav,.drawer,.voice-modal{position:relative;z-index:2}.top
   </div>
 
   <input type="file" id="imageFileInput" accept="image/*" style="display:none">
+  <input type="file" id="cameraFileInput" accept="image/*" capture="environment" style="display:none">
   <input type="file" id="pdfFileInput" accept="application/pdf,.pdf" style="display:none">
 </section>
 
@@ -296,7 +329,7 @@ header,.screen,.bottom-nav,.drawer,.voice-modal{position:relative;z-index:2}.top
 'use strict';
 const WORKER_URL = 'https://bold-surf-87cb.faomai2008.workers.dev';
 const API_CONFIG = { chatEndpoint: WORKER_URL, imageEndpoint: WORKER_URL };
-const DB_KEYS = { threads: 'famo_ai_threads_v5', prefs: 'famo_ai_prefs_v5' };
+const DB_KEYS = { threads: 'famo_ai_threads_v6', prefs: 'famo_ai_prefs_v6' };
 
 const $=(s,root=document)=>root.querySelector(s);
 const $$=(s,root=document)=>Array.from(root.querySelectorAll(s));
@@ -327,7 +360,7 @@ function playIntroSound(){
     }
   }catch{}
   if('speechSynthesis' in window&&prefs.tts){
-    try{const u=new SpeechSynthesisUtterance('مرحباً بك في فامو');u.lang='ar-SA';window.speechSynthesis.speak(u)}catch{}
+    try{const u=new SpeechSynthesisUtterance('Welcome to FAMO AI');u.lang='en-US';window.speechSynthesis.speak(u)}catch{}
   }
 }
 
@@ -357,7 +390,7 @@ let isGenerating=false;
 function saveThreads(){try{localStorage.setItem(DB_KEYS.threads,JSON.stringify(threadsDb))}catch{}}
 
 const welcomeTitles={
-  general:'أهلاً بك في FAMO AI',
+  general:'Welcome to FAMO AI',
   famod:'أهلاً بك في FAMO Mode',
   image:'أهلاً بك في مولّد الصور',
   code:'أهلاً بك في مساعد البرمجة',
@@ -371,6 +404,7 @@ const welcomeTitles={
 
 function cleanAiText(text){
   return String(text||'')
+    .replace(/^#{1,6}\s*/gm,'')
     .replace(/\*\*(.*?)\*\*/g,'$1')
     .replace(/__(.*?)__/g,'$1')
     .replace(/\*/g,'');
@@ -414,7 +448,7 @@ function setPendingAttachment(att){
     txt.textContent=att.name||'صورة مرفقة';
   }else{
     img.style.display='none';
-    txt.textContent='📄 '+(att.name||'ملف PDF')+(att.extractedText?' (تم استخراج النص)':'');
+    txt.textContent=(att.name||'ملف PDF')+(att.extractedText?' (تم استخراج النص)':'');
   }
   syncComposeState();
 }
@@ -434,7 +468,7 @@ $('#plusBtn').addEventListener('click',e=>{
   $('#plusBtn').setAttribute('aria-expanded',String(willOpen));
 });
 document.addEventListener('click',e=>{
-  if(!e.target.closest('.compose-wrap'))closeAttachMenu();
+  if(!e.target.closest('#attachMenu')&&!e.target.closest('#plusBtn'))closeAttachMenu();
 });
 
 function renderMessageNode(item){
@@ -661,114 +695,5 @@ $('#quickForm').addEventListener('submit',e=>{
 
 /* قائمة زر + */
 $('#menuAttachImage').addEventListener('click',()=>{closeAttachMenu();$('#imageFileInput').click()});
-$('#menuAttachPdf').addEventListener('click',()=>{closeAttachMenu();$('#pdfFileInput').click()});
-$('#menuExportPdf').addEventListener('click',()=>{closeAttachMenu();exportThreadToPdf()});
-
-$('#imageFileInput').addEventListener('change',e=>{
-  const file=e.target.files&&e.target.files[0];
-  e.target.value='';
-  if(!file)return;
-  const reader=new FileReader();
-  reader.onload=()=>{
-    setPendingAttachment({type:'image',name:file.name,dataUrl:String(reader.result||'')});
-    $('#chatInput').focus();
-  };
-  reader.readAsDataURL(file);
-});
-
-$('#attachPdfBtn').addEventListener('click',()=>$('#pdfFileInput').click());
-$('#pdfFileInput').addEventListener('change',async e=>{
-  const file=e.target.files&&e.target.files[0];
-  e.target.value='';
-  if(!file)return;
-  toast('جاري قراءة ملف PDF...');
-  const extractedText=await extractPdfText(file);
-  setPendingAttachment({type:'pdf',name:file.name,extractedText});
-  $('#chatInput').focus();
-});
-
-function exportThreadToPdf(){
-  const list=threadsDb[activeThread]||threadsDb['pdf']||[];
-  const lines=list.map(m=>(m.who==='user'?'المستخدم: ':'FAMO AI: ')+cleanAiText(m.text||'')).filter(Boolean);
-  const content=lines.length?lines.join('\n\n'):'ملف PDF جديد من FAMO AI';
-  const w=window.open('','_blank');
-  if(w){
-    const esc=content.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
-    w.document.write('<html dir="rtl"><head><title>FAMO PDF</title><style>body{font-family:Cairo,Arial,sans-serif;padding:28px;line-height:1.9;color:#111}pre{white-space:pre-wrap;font-family:inherit}</style></head><body><h2>FAMO AI - PDF</h2><pre>'+esc+'</pre><script>window.print();<\/script></body></html>');
-    w.document.close();
-  }else{
-    const blob=new Blob([content],{type:'application/pdf'});
-    const url=URL.createObjectURL(blob);
-    const a=document.createElement('a');a.href=url;a.download='FAMO-AI.pdf';a.click();
-    setTimeout(()=>URL.revokeObjectURL(url),1500);
-  }
-  toast('تم تجهيز ملف PDF');
-}
-$('#exportPdfBtn').addEventListener('click',exportThreadToPdf);
-
-/* تسجيل صوتي داخل الشات */
-let mediaRecorder=null,audioChunks=[],isRecording=false,sttRec=null,sttTranscript='';
-function createSpeechRecognizer(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return null;const r=new SR();r.lang='ar-SA';r.interimResults=false;r.maxAlternatives=1;return r}
-async function toggleChatRecording(){
-  if(isGenerating)return;
-  const btn=$('#micBtn');
-  if(!isRecording){
-    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){toast('الميكروفون غير مدعوم في هذه المعاينة');return}
-    try{
-      const stream=await navigator.mediaDevices.getUserMedia({audio:true});
-      audioChunks=[];sttTranscript='';
-      mediaRecorder=new MediaRecorder(stream);
-      mediaRecorder.ondataavailable=ev=>{if(ev.data&&ev.data.size)audioChunks.push(ev.data)};
-      mediaRecorder.onstop=()=>{
-        stream.getTracks().forEach(t=>t.stop());
-        const blob=new Blob(audioChunks,{type:mediaRecorder.mimeType||'audio/webm'});
-        const reader=new FileReader();
-        reader.onloadend=async()=>{
-          const text=sttTranscript||'رسالة صوتية';
-          pushMessage({who:'user',text,audioData:reader.result});
-          const reply=await askAI(text);
-          pushMessage({who:'ai',text:reply});
-          speakText(reply);
-        };
-        reader.readAsDataURL(blob);
-      };
-      sttRec=createSpeechRecognizer();
-      if(sttRec){sttRec.onresult=ev=>{sttTranscript=ev.results?.[0]?.[0]?.transcript||''};try{sttRec.start()}catch{}}
-      mediaRecorder.start();isRecording=true;btn.classList.add('recording');toast('جاري التسجيل... اضغط المايك للإرسال');
-    }catch{toast('تعذر الوصول إلى الميكروفون')}
-  }else{
-    isRecording=false;btn.classList.remove('recording');
-    if(sttRec){try{sttRec.stop()}catch{}}
-    if(mediaRecorder&&mediaRecorder.state!=='inactive')mediaRecorder.stop();
-  }
-}
-$('#micBtn').addEventListener('click',toggleChatRecording);
-
-/* وضع محادثة صوتية كاملة بدون كتابة */
-let voiceCallListening=false,callRec=null;
-function openVoiceModal(){if(!isGenerating)$('#voiceModal').classList.add('open')}
-function closeVoiceModal(){
-  voiceCallListening=false;$('#voiceOrb').classList.remove('active');
-  $('#toggleCallListenBtn').textContent='ابدأ الاستماع';$('#voiceStatus').textContent='اضغط ابدأ للتحدث بدون كتابة';
-  if(callRec){try{callRec.stop()}catch{}}$('#voiceModal').classList.remove('open');
-}
-$('#voiceCallBtn').addEventListener('click',openVoiceModal);
-$('#closeVoiceModalBtn').addEventListener('click',closeVoiceModal);
-$('#toggleCallListenBtn').addEventListener('click',()=>{
-  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-  if(!SR){toast('التعرف الصوتي المباشر غير مدعوم هنا');return}
-  if(!voiceCallListening){
-    voiceCallListening=true;$('#voiceOrb').classList.add('active');
-    $('#toggleCallListenBtn').textContent='إيقاف';$('#voiceStatus').textContent='أستمع إليك الآن...';
-    callRec=new SR();callRec.lang='ar-SA';callRec.interimResults=false;
-    callRec.onresult=async ev=>{
-      const spokenText=ev.results?.[0]?.[0]?.transcript||'';if(!spokenText)return;
-      $('#voiceStatus').textContent='أنت: '+spokenText;await sendChat(spokenText,{spoken:true});
-    };
-    callRec.onend=()=>{if(voiceCallListening){try{callRec.start()}catch{}}};
-    try{callRec.start()}catch{closeVoiceModal()}
-  }else{closeVoiceModal()}
-});
-</script>
-</body>
-</html>
+$('#menuAttachCamera').addEventListener('click',()=>{closeAttachMenu();$('#cameraFileInput').click()});
+$('#menuAttachPdf').addEventListener('
