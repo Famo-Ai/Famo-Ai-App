@@ -39,7 +39,6 @@ header,.screen,.bottom-nav,.drawer,.voice-modal{position:relative;z-index:2}.top
 .msg img{display:block;width:100%;max-width:260px;border-radius:14px;margin-top:8px;border:1px solid var(--line)}
 .typing{color:#c9a5ff;letter-spacing:3px}
 
-/* شريط الشات بالكبسولة الموحدة */
 .compose-wrap{position:relative}
 .attach-preview{display:none;align-items:center;gap:10px;padding:8px 12px;margin-bottom:8px;border-radius:16px;background:#1a132a;border:1px solid rgba(208,175,255,.26);font-size:12px}
 .attach-preview.show{display:flex}
@@ -291,8 +290,9 @@ header,.screen,.bottom-nav,.drawer,.voice-modal{position:relative;z-index:2}.top
     <h2 style="margin:6px 0 0">تحدث مع FAMO AI</h2>
     <div class="voice-orb" id="voiceOrb">🎙</div>
     <p id="voiceStatus" style="color:var(--muted);font-size:13px;margin:8px 0 18px">اضغط ابدأ للتحدث بدون كتابة</p>
-    <div style="display:flex;gap:10px;justify-content:center">
+    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
       <button class="primary" id="toggleCallListenBtn" type="button">ابدأ الاستماع</button>
+      <button class="icon-btn" id="testWelcomeVoiceBtn" type="button" style="width:auto;padding:0 14px;font-size:12px">نطق الترحيب</button>
       <button class="icon-btn" id="closeVoiceModalBtn" type="button" style="width:auto;padding:0 16px;font-size:13px">إغلاق</button>
     </div>
   </div>
@@ -303,397 +303,643 @@ header,.screen,.bottom-nav,.drawer,.voice-modal{position:relative;z-index:2}.top
 <div class="toast" id="toast" role="status"></div>
 
 <script>
-(function(){
-  var done = false;
-  function dismissSplash(){
-    if(done) return;
-    done = true;
-    var sp = document.getElementById('splash');
-    if(!sp) return;
-    sp.classList.add('hide');
-    setTimeout(function(){ sp.style.display = 'none'; }, 480);
-  }
-  window.__dismissSplash = dismissSplash;
-  document.addEventListener('DOMContentLoaded', function(){
-    var sp = document.getElementById('splash');
-    var btn = document.getElementById('splashEnterBtn');
-    if(btn) btn.addEventListener('click', function(e){ e.stopPropagation(); e.preventDefault(); dismissSplash(); });
-    if(sp) sp.addEventListener('click', dismissSplash);
-    setTimeout(dismissSplash, 1600);
-  });
-  setTimeout(dismissSplash, 2400);
-})();
-</script>
-
-<script>
 'use strict';
 const WORKER_URL = 'https://bold-surf-87cb.faomai2008.workers.dev';
 const API_CONFIG = { chatEndpoint: WORKER_URL, imageEndpoint: WORKER_URL };
-const DB_KEYS = { threads: 'famo_ai_threads_v6', prefs: 'famo_ai_prefs_v6' };
+const DB_KEYS = { threads: 'famo_ai_threads_v7', prefs: 'famo_ai_prefs_v7' };
 
-const $=(s,root=document)=>root.querySelector(s);
-const $$=(s,root=document)=>Array.from(root.querySelectorAll(s));
-const toastEl=$('#toast');let toastTimer;
-function toast(message){toastEl.textContent=message;toastEl.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toastEl.classList.remove('show'),2600)}
-
-if(window.pdfjsLib){
-  pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+const $ = (s, root = document) => root.querySelector(s);
+const $$ = (s, root = document) => Array.from(root.querySelectorAll(s));
+const toastEl = $('#toast');
+let toastTimer;
+function toast(message){
+  toastEl.textContent = message;
+  toastEl.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2600);
 }
 
-let introSoundPlayed=false;
-function playIntroSound(){
-  if(introSoundPlayed)return;
-  introSoundPlayed=true;
-  try{
-    const AudioCtx=window.AudioContext||window.webkitAudioContext;
-    if(AudioCtx){
-      const ctx=new AudioCtx();
-      [523.25,659.25,783.99].forEach((f,i)=>{
-        const osc=ctx.createOscillator(),g=ctx.createGain();
-        osc.type='sine';osc.frequency.value=f;
-        g.gain.setValueAtTime(0.001,ctx.currentTime+i*0.1);
-        g.gain.exponentialRampToValueAtTime(0.07,ctx.currentTime+i*0.1+0.03);
-        g.gain.exponentialRampToValueAtTime(0.0001,ctx.currentTime+i*0.1+0.32);
-        osc.connect(g);g.connect(ctx.destination);
-        osc.start(ctx.currentTime+i*0.1);osc.stop(ctx.currentTime+i*0.1+0.35);
-      });
-    }
-  }catch{}
-  if('speechSynthesis' in window&&prefs.tts){
-    try{const u=new SpeechSynthesisUtterance('Welcome to FAMO AI');u.lang='en-US';window.speechSynthesis.speak(u)}catch{}
-  }
+if (window.pdfjsLib) {
+  pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 }
 
-function hideSplash(){
-  playIntroSound();
-  if(typeof window.__dismissSplash==='function')window.__dismissSplash();
+function loadPrefs(){
+  try{ return Object.assign({ dark:true, motion:true, tts:true }, JSON.parse(localStorage.getItem(DB_KEYS.prefs) || '{}')); }
+  catch{ return { dark:true, motion:true, tts:true }; }
 }
-$('#splashEnterBtn').addEventListener('click',e=>{e.preventDefault();e.stopPropagation();hideSplash()});
-window.addEventListener('load',()=>setTimeout(hideSplash,700));
-
-function loadPrefs(){try{return Object.assign({dark:true,motion:true,tts:true},JSON.parse(localStorage.getItem(DB_KEYS.prefs)||'{}'))}catch{return{dark:true,motion:true,tts:true}}}
-let prefs=loadPrefs();
-function savePrefs(){try{localStorage.setItem(DB_KEYS.prefs,JSON.stringify(prefs))}catch{}}
+let prefs = loadPrefs();
+function savePrefs(){ try{ localStorage.setItem(DB_KEYS.prefs, JSON.stringify(prefs)); }catch{} }
 function applyPrefs(){
-  $$('.switch[data-pref]').forEach(sw=>{const k=sw.dataset.pref;sw.classList.toggle('on',Boolean(prefs[k]))});
-  $$('.orb').forEach(o=>{o.style.animationPlayState=prefs.motion?'running':'paused'});
+  $$('.switch[data-pref]').forEach(sw => sw.classList.toggle('on', Boolean(prefs[sw.dataset.pref])));
+  $$('.orb').forEach(o => { o.style.animationPlayState = prefs.motion ? 'running' : 'paused'; });
 }
 applyPrefs();
 
-function loadThreads(){try{return JSON.parse(localStorage.getItem(DB_KEYS.threads)||'{}')||{}}catch{return{}}}
-let threadsDb=loadThreads();
-let activeThread='general';
-let pendingAttachment=null;
-let currentController=null;
-let isGenerating=false;
-
-function saveThreads(){try{localStorage.setItem(DB_KEYS.threads,JSON.stringify(threadsDb))}catch{}}
-
-const welcomeTitles={
-  general:'Welcome to FAMO AI',
-  famod:'أهلاً بك في FAMO Mode',
-  image:'أهلاً بك في مولّد الصور',
-  code:'أهلاً بك في مساعد البرمجة',
-  summary:'أهلاً بك في تلخيص النصوص',
-  translate:'أهلاً بك في الترجمة',
-  study:'أهلاً بك في التعلم والدراسة',
-  voice:'أهلاً بك في الأدوات الصوتية',
-  pdf:'أهلاً بك في شات PDF وصناعة الملفات',
-  upload:'أهلاً بك في رفع الملفات'
-};
-
 function cleanAiText(text){
-  return String(text||'')
-    .replace(/^#{1,6}\s*/gm,'')
-    .replace(/\*\*(.*?)\*\*/g,'$1')
-    .replace(/__(.*?)__/g,'$1')
-    .replace(/\*/g,'');
+  return String(text || '')
+    .replace(/^#{1,6}\s*/gm, '')
+    .replace(/\*\*(.*?)\*\*/g, '$1')
+    .replace(/__(.*?)__/g, '$1')
+    .replace(/\*/g, '');
 }
 
+let welcomeSpoken = false;
+function speakWelcome(force = false){
+  if (!prefs.tts && !force) return;
+  if (welcomeSpoken && !force) return;
+  if (!('speechSynthesis' in window)) return;
+  try{
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance('Welcome to FAMO AI');
+    u.lang = 'en-US';
+    u.rate = 0.98;
+    const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+    const enVoice = voices.find(v => /en/i.test(v.lang));
+    if (enVoice) u.voice = enVoice;
+    window.speechSynthesis.speak(u);
+    welcomeSpoken = true;
+  }catch{}
+}
+
+function speakText(text){
+  if (!prefs.tts || !('speechSynthesis' in window) || !text) return;
+  const cleaned = cleanAiText(text).trim();
+  if (!cleaned) return;
+  try{
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(cleaned);
+    u.lang = /[A-Za-z]{4,}/.test(cleaned) && !/[\u0600-\u06FF]/.test(cleaned) ? 'en-US' : 'ar-SA';
+    u.rate = 1.0;
+    window.speechSynthesis.speak(u);
+  }catch{}
+}
+
+let splashDismissed = false;
+function dismissSplash(){
+  if (splashDismissed) return;
+  splashDismissed = true;
+  const sp = $('#splash');
+  if (!sp) return;
+  sp.classList.add('hide');
+  setTimeout(() => { sp.style.display = 'none'; }, 480);
+  speakWelcome(false);
+}
+$('#splashEnterBtn').addEventListener('click', e => {
+  e.preventDefault();
+  e.stopPropagation();
+  speakWelcome(true);
+  dismissSplash();
+});
+$('#splash').addEventListener('click', () => {
+  speakWelcome(false);
+  dismissSplash();
+});
+document.addEventListener('pointerdown', () => {
+  if (!welcomeSpoken) speakWelcome(false);
+}, { once: true });
+window.addEventListener('load', () => setTimeout(dismissSplash, 1400));
+setTimeout(dismissSplash, 2400);
+
+function loadThreads(){ try{ return JSON.parse(localStorage.getItem(DB_KEYS.threads) || '{}') || {}; }catch{ return {}; } }
+let threadsDb = loadThreads();
+let activeThread = 'general';
+let pendingAttachment = null;
+let currentController = null;
+let isGenerating = false;
+
+function saveThreads(){ try{ localStorage.setItem(DB_KEYS.threads, JSON.stringify(threadsDb)); }catch{} }
+
+const welcomeTitles = {
+  general: 'Welcome to FAMO AI',
+  famod: 'أهلاً بك في FAMO Mode',
+  image: 'أهلاً بك في مولّد الصور',
+  code: 'أهلاً بك في مساعد البرمجة',
+  summary: 'أهلاً بك في تلخيص النصوص',
+  translate: 'أهلاً بك في الترجمة',
+  study: 'أهلاً بك في التعلم والدراسة',
+  voice: 'أهلاً بك في الأدوات الصوتية',
+  pdf: 'أهلاً بك في شات PDF وصناعة الملفات',
+  upload: 'أهلاً بك في رفع الملفات'
+};
+
 function syncComposeState(){
-  const form=$('#chatForm');
-  const val=($('#chatInput').value||'').trim();
-  const hasContent=Boolean(val||pendingAttachment);
-  form.classList.toggle('has-text',hasContent);
-  form.classList.toggle('is-generating',isGenerating);
-  const btn=$('#actionSendBtn');
-  if(isGenerating){
+  const form = $('#chatForm');
+  const val = ($('#chatInput').value || '').trim();
+  const hasContent = Boolean(val || pendingAttachment);
+  form.classList.toggle('has-text', hasContent);
+  form.classList.toggle('is-generating', isGenerating);
+  const btn = $('#actionSendBtn');
+  if (isGenerating) {
     btn.classList.add('stop');
-    btn.textContent='■';
-    btn.setAttribute('aria-label','إيقاف الرد');
-  }else{
+    btn.textContent = '■';
+    btn.setAttribute('aria-label', 'إيقاف الرد');
+  } else {
     btn.classList.remove('stop');
-    btn.textContent='➤';
-    btn.setAttribute('aria-label','إرسال');
+    btn.textContent = '➤';
+    btn.setAttribute('aria-label', 'إرسال');
   }
 }
 
 function setPendingAttachment(att){
-  pendingAttachment=att;
-  const box=$('#attachPreview');
-  const img=$('#attachPreviewImg');
-  const txt=$('#attachPreviewText');
-  if(!att){
+  pendingAttachment = att;
+  const box = $('#attachPreview');
+  const img = $('#attachPreviewImg');
+  const txt = $('#attachPreviewText');
+  if (!att) {
     box.classList.remove('show');
-    img.style.display='none';
-    img.src='';
-    txt.textContent='';
+    img.style.display = 'none';
+    img.src = '';
+    txt.textContent = '';
     syncComposeState();
     return;
   }
   box.classList.add('show');
-  if(att.type==='image'&&att.dataUrl){
-    img.src=att.dataUrl;
-    img.style.display='block';
-    txt.textContent=att.name||'صورة مرفقة';
-  }else{
-    img.style.display='none';
-    txt.textContent=(att.name||'ملف PDF')+(att.extractedText?' (تم استخراج النص)':'');
+  if (att.type === 'image' && att.dataUrl) {
+    img.src = att.dataUrl;
+    img.style.display = 'block';
+    txt.textContent = att.name || 'صورة مرفقة';
+  } else {
+    img.style.display = 'none';
+    const pagesCount = Array.isArray(att.pageImages) ? att.pageImages.length : 0;
+    txt.textContent = (att.name || 'ملف PDF') + (att.extractedText ? ' (تم استخراج النص)' : pagesCount ? ` (تحليل ${pagesCount} صفحات مصورة)` : '');
   }
   syncComposeState();
 }
-$('#removeAttachBtn').addEventListener('click',()=>setPendingAttachment(null));
+$('#removeAttachBtn').addEventListener('click', () => setPendingAttachment(null));
 
 function closeAttachMenu(){
   $('#attachMenu').classList.remove('open');
   $('#plusBtn').classList.remove('open');
-  $('#plusBtn').setAttribute('aria-expanded','false');
+  $('#plusBtn').setAttribute('aria-expanded', 'false');
 }
-$('#plusBtn').addEventListener('click',e=>{
+$('#plusBtn').addEventListener('click', e => {
   e.stopPropagation();
-  const menu=$('#attachMenu');
-  const willOpen=!menu.classList.contains('open');
-  menu.classList.toggle('open',willOpen);
-  $('#plusBtn').classList.toggle('open',willOpen);
-  $('#plusBtn').setAttribute('aria-expanded',String(willOpen));
+  const menu = $('#attachMenu');
+  const willOpen = !menu.classList.contains('open');
+  menu.classList.toggle('open', willOpen);
+  $('#plusBtn').classList.toggle('open', willOpen);
+  $('#plusBtn').setAttribute('aria-expanded', String(willOpen));
 });
-document.addEventListener('click',e=>{
-  if(!e.target.closest('#attachMenu')&&!e.target.closest('#plusBtn'))closeAttachMenu();
+document.addEventListener('click', e => {
+  if (!e.target.closest('#attachMenu') && !e.target.closest('#plusBtn')) closeAttachMenu();
 });
 
 function renderMessageNode(item){
-  const box=$('#messages');
-  const div=document.createElement('div');
-  div.className='msg '+(item.who==='user'?'user':'ai');
-  if(item.text){
-    const span=document.createElement('div');
-    span.textContent=item.who==='ai'?cleanAiText(item.text):item.text;
+  const box = $('#messages');
+  const div = document.createElement('div');
+  div.className = 'msg ' + (item.who === 'user' ? 'user' : 'ai');
+  if (item.text) {
+    const span = document.createElement('div');
+    span.textContent = item.who === 'ai' ? cleanAiText(item.text) : item.text;
     div.appendChild(span);
   }
-  if(item.imageUrl){const img=document.createElement('img');img.src=item.imageUrl;img.alt=item.text||'صورة';div.appendChild(img)}
-  if(item.audioData){const aud=document.createElement('audio');aud.controls=true;aud.src=item.audioData;div.appendChild(aud)}
+  if (item.imageUrl) {
+    const img = document.createElement('img');
+    img.src = item.imageUrl;
+    img.alt = item.text || 'صورة';
+    div.appendChild(img);
+  }
+  if (item.audioData) {
+    const aud = document.createElement('audio');
+    aud.controls = true;
+    aud.src = item.audioData;
+    div.appendChild(aud);
+  }
   box.appendChild(div);
-  box.scrollTop=box.scrollHeight;
+  box.scrollTop = box.scrollHeight;
 }
+
 function renderThread(){
   closeAttachMenu();
-  $('#chatWelcomeText').textContent=welcomeTitles[activeThread]||welcomeTitles.general;
-  const isPdf=activeThread==='pdf';
-  $('#attachPdfBtn').style.display=isPdf?'inline-flex':'none';
-  $('#exportPdfBtn').style.display=isPdf?'inline-flex':'none';
-  $('#messages').innerHTML='';
+  $('#chatWelcomeText').textContent = welcomeTitles[activeThread] || welcomeTitles.general;
+  const isPdf = activeThread === 'pdf';
+  $('#attachPdfBtn').style.display = isPdf ? 'inline-flex' : 'none';
+  $('#exportPdfBtn').style.display = isPdf ? 'inline-flex' : 'none';
+  $('#messages').innerHTML = '';
+  (threadsDb[activeThread] || []).forEach(renderMessageNode);
   syncComposeState();
 }
+
 function pushMessage(item){
-  if(!Array.isArray(threadsDb[activeThread]))threadsDb[activeThread]=[];
+  if (!Array.isArray(threadsDb[activeThread])) threadsDb[activeThread] = [];
   threadsDb[activeThread].push(item);
-  threadsDb[activeThread]=threadsDb[activeThread].slice(-80);
+  threadsDb[activeThread] = threadsDb[activeThread].slice(-80);
   saveThreads();
   renderMessageNode(item);
 }
 
-let lastNonChatScreen='home';
+let lastNonChatScreen = 'home';
 function showScreen(name){
-  const target=document.getElementById(name);if(!target){toast('القسم غير متاح حالياً');return}
-  $$('.screen').forEach(s=>s.classList.toggle('active',s.id===name));
-  $$('.nav-item').forEach(b=>b.classList.toggle('active',b.dataset.nav===name));
+  const target = document.getElementById(name);
+  if (!target) { toast('القسم غير متاح حالياً'); return; }
+  $$('.screen').forEach(s => s.classList.toggle('active', s.id === name));
+  $$('.nav-item').forEach(b => b.classList.toggle('active', b.dataset.nav === name));
   $('#drawer').classList.remove('open');
   closeAttachMenu();
-  document.body.classList.toggle('in-chat',name==='chat');
-  if(name!=='chat')lastNonChatScreen=name;
-  if(name==='chat')renderThread();
-  window.scrollTo({top:0,behavior:'smooth'});
+  document.body.classList.toggle('in-chat', name === 'chat');
+  if (name !== 'chat') lastNonChatScreen = name;
+  if (name === 'chat') renderThread();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
 }
-$('#backFromChatBtn').addEventListener('click',()=>showScreen(lastNonChatScreen||'home'));
-$('#famodBtn').addEventListener('click',()=>openTool('famod'));
 
-document.addEventListener('click',e=>{
- const nav=e.target.closest('[data-nav]');if(nav){if(nav.dataset.nav==='chat')activeThread='general';showScreen(nav.dataset.nav);return}
- const go=e.target.closest('[data-go]');if(go){if(go.dataset.go==='chat')activeThread='general';showScreen(go.dataset.go);return}
- const open=e.target.closest('[data-open]');if(open){const page=open.dataset.open;if(['settings'].includes(page))showScreen(page);else toast('هذه الصفحة قيد التجهيز');return}
- const tool=e.target.closest('[data-tool]');if(tool){openTool(tool.dataset.tool);return}
- const sw=e.target.closest('.switch');
- if(sw){
-   sw.classList.toggle('on');
-   if(sw.dataset.pref){prefs[sw.dataset.pref]=sw.classList.contains('on');savePrefs();applyPrefs()}
- }
+$('#backFromChatBtn').addEventListener('click', () => showScreen(lastNonChatScreen || 'home'));
+$('#famodBtn').addEventListener('click', () => openTool('famod'));
+
+document.addEventListener('click', e => {
+  const nav = e.target.closest('[data-nav]');
+  if (nav) { if (nav.dataset.nav === 'chat') activeThread = 'general'; showScreen(nav.dataset.nav); return; }
+  const go = e.target.closest('[data-go]');
+  if (go) { if (go.dataset.go === 'chat') activeThread = 'general'; showScreen(go.dataset.go); return; }
+  const open = e.target.closest('[data-open]');
+  if (open) { const page = open.dataset.open; if (page === 'settings') showScreen(page); else toast('هذه الصفحة قيد التجهيز'); return; }
+  const tool = e.target.closest('[data-tool]');
+  if (tool) { openTool(tool.dataset.tool); return; }
+  const sw = e.target.closest('.switch');
+  if (sw) {
+    sw.classList.toggle('on');
+    if (sw.dataset.pref) { prefs[sw.dataset.pref] = sw.classList.contains('on'); savePrefs(); applyPrefs(); }
+  }
 });
-$('#menuBtn').addEventListener('click',()=>$('#drawer').classList.add('open'));
-$('#closeDrawer').addEventListener('click',()=>$('#drawer').classList.remove('open'));
-$('#drawerBackdrop').addEventListener('click',()=>$('#drawer').classList.remove('open'));
-$('#notifyBtn').addEventListener('click',()=>toast('لا توجد إشعارات جديدة'));
-$('#langBtn').addEventListener('click',()=>toast('إضافة اللغات ستتوفر في تحديث قادم'));
-$('#clearDbBtn').addEventListener('click',()=>{
-  threadsDb={};saveThreads();renderThread();toast('تم مسح قاعدة البيانات المحلية');
+
+$('#menuBtn').addEventListener('click', () => $('#drawer').classList.add('open'));
+$('#closeDrawer').addEventListener('click', () => $('#drawer').classList.remove('open'));
+$('#drawerBackdrop').addEventListener('click', () => $('#drawer').classList.remove('open'));
+$('#notifyBtn').addEventListener('click', () => toast('لا توجد إشعارات جديدة'));
+$('#langBtn').addEventListener('click', () => toast('إضافة اللغات ستتوفر في تحديث قادم'));
+$('#clearDbBtn').addEventListener('click', () => {
+  threadsDb = {}; saveThreads(); renderThread(); toast('تم مسح قاعدة البيانات المحلية');
 });
 
 function openTool(key){
-  activeThread=key||'general';
+  activeThread = key || 'general';
   showScreen('chat');
-  const input=$('#chatInput');
-  input.value='';
+  const input = $('#chatInput');
+  input.value = '';
   setPendingAttachment(null);
   input.focus();
 }
 
-function speakText(text){
-  if(!prefs.tts||!('speechSynthesis' in window)||!text)return;
-  try{window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(cleanAiText(text));u.lang='ar-SA';window.speechSynthesis.speak(u)}catch{}
-}
-
 function makeDemoSvgImage(prompt){
-  const safe=(prompt||'FAMO AI').replace(/[<>&"]/g,'').slice(0,36);
-  const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#28144a"/><stop offset="55%" stop-color="#7c3aed"/><stop offset="100%" stop-color="#e45dff"/></linearGradient></defs><rect width="512" height="512" rx="48" fill="url(#g)"/><circle cx="256" cy="215" r="92" fill="#0d0818" opacity=".65"/><text x="256" y="228" text-anchor="middle" fill="#fff" font-family="Cairo,sans-serif" font-size="38" font-weight="900">FAMO AI</text><text x="256" y="370" text-anchor="middle" fill="#f8f4ff" font-family="Cairo,sans-serif" font-size="24">${safe}</text></svg>`;
-  return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+  const safe = (prompt || 'FAMO AI').replace(/[<>&"]/g, '').slice(0, 36);
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#28144a"/><stop offset="55%" stop-color="#7c3aed"/><stop offset="100%" stop-color="#e45dff"/></linearGradient></defs><rect width="512" height="512" rx="48" fill="url(#g)"/><circle cx="256" cy="215" r="92" fill="#0d0818" opacity=".65"/><text x="256" y="228" text-anchor="middle" fill="#fff" font-family="Cairo,sans-serif" font-size="38" font-weight="900">FAMO AI</text><text x="256" y="370" text-anchor="middle" fill="#f8f4ff" font-family="Cairo,sans-serif" font-size="24">${safe}</text></svg>`;
+  return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
 }
 
-async function generateImage(prompt,signal){
-  if(API_CONFIG.imageEndpoint){
-    try{
-      const res=await fetch(API_CONFIG.imageEndpoint,{
-        method:'POST',headers:{'Content-Type':'application/json'},signal,
-        body:JSON.stringify({prompt,message:'صورة: '+prompt,mode:'image',thread:activeThread})
-      });
-      const data=await res.json();
-      const url=data&&(data.imageUrl||data.image||data.url);
-      if(url)return url;
-    }catch(err){if(err&&err.name==='AbortError')throw err}
+function buildSystemInstruction({ mode, spoken, hasImage, isEditRequest }){
+  const base = [
+    'أنت FAMO AI، مساعد ذكي مباشر وواضح.',
+    'لا تستخدم علامات # أو ** أو __ أو * في ردودك.',
+    'إذا طُلب منك تعديل أو معالجة صورة، تعامل مع الصورة المرفقة مباشرة وقدّم خطوات التعديل أو الوصف الدقيق أو رابط/بيانات الصورة الناتجة إن توفرت دون أن تقول إنك لا تستطيع معالجة الصور.',
+    'إذا طُلب منك تحليل ملف PDF (نصياً أو عبر صور الصفحات)، لخّص واستخرج النقاط المهمة بدقة.'
+  ];
+  if (spoken || mode === 'voice') {
+    base.push('أنت الآن في مكالمة صوتية مباشرة: أجب بجمل قصيرة ومحادثة طبيعية مناسبة للنطق الصوتي، ولا تقل أبداً إنك لا تدعم المحادثة الصوتية.');
   }
-  return makeDemoSvgImage(prompt);
+  if (hasImage || isEditRequest) {
+    base.push('وضع معالجة الصور مفعّل: حلّل الصورة المرفقة ونفّذ طلب التعديل أو التحسين بدقة.');
+  }
+  return base.join('\n');
 }
 
-async function askAI(prompt,signal){
-  const history=(threadsDb[activeThread]||[]).slice(-10).map(m=>({role:m.who==='user'?'user':'assistant',text:m.text||''}));
-  const res=await fetch(API_CONFIG.chatEndpoint,{
-    method:'POST',headers:{'Content-Type':'application/json'},signal,
-    body:JSON.stringify({prompt,message:prompt,thread:activeThread,history})
+async function generateImage(prompt, signal, sourceImage = ''){
+  if (API_CONFIG.imageEndpoint) {
+    try{
+      const res = await fetch(API_CONFIG.imageEndpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        signal,
+        body: JSON.stringify({
+          prompt,
+          message: 'صورة: ' + prompt,
+          mode: sourceImage ? 'edit_image' : 'image',
+          thread: activeThread,
+          imageData: sourceImage || undefined,
+          systemInstruction: buildSystemInstruction({ mode: 'image', hasImage: Boolean(sourceImage), isEditRequest: true })
+        })
+      });
+      const data = await res.json();
+      const url = data && (data.imageUrl || data.image || data.url);
+      if (url) return { imageUrl: url, reply: cleanAiText(data.reply || ('تمت معالجة الصورة: ' + prompt)) };
+    }catch(err){ if (err && err.name === 'AbortError') throw err; }
+  }
+  return { imageUrl: makeDemoSvgImage(prompt), reply: 'تم توليد الصورة: ' + prompt };
+}
+
+async function askAI(prompt, signal, extra = {}){
+  const history = (threadsDb[activeThread] || []).slice(-10).map(m => ({ role: m.who === 'user' ? 'user' : 'assistant', text: m.text || '' }));
+  const res = await fetch(API_CONFIG.chatEndpoint, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    signal,
+    body: JSON.stringify({
+      prompt,
+      message: prompt,
+      mode: extra.mode || (extra.spoken ? 'voice' : activeThread),
+      thread: activeThread,
+      history,
+      imageData: extra.imageData || undefined,
+      images: extra.images || undefined,
+      systemInstruction: buildSystemInstruction({
+        mode: extra.mode || activeThread,
+        spoken: Boolean(extra.spoken),
+        hasImage: Boolean(extra.imageData || (extra.images && extra.images.length)),
+        isEditRequest: Boolean(extra.isEditRequest)
+      })
+    })
   });
-  const data=await res.json();
-  return cleanAiText(data&&(data.reply||data.text||data.response||data.error)||'لم يصل رد.');
+  const data = await res.json();
+  return {
+    reply: cleanAiText(data && (data.reply || data.text || data.response || data.error) || 'لم يصل رد.'),
+    imageUrl: data && (data.imageUrl || data.image || '') || ''
+  };
 }
 
-async function extractPdfText(file){
-  if(!window.pdfjsLib)return '';
+async function extractPdfContent(file){
+  const result = { extractedText: '', pageImages: [] };
+  if (!window.pdfjsLib) return result;
   try{
-    const buf=await file.arrayBuffer();
-    const doc=await pdfjsLib.getDocument({data:buf}).promise;
-    const maxPages=Math.min(doc.numPages||0,12);
-    let out='';
-    for(let i=1;i<=maxPages;i++){
-      const page=await doc.getPage(i);
-      const tc=await page.getTextContent();
-      const pageText=tc.items.map(it=>it.str||'').join(' ').trim();
-      if(pageText)out+=`\n[صفحة ${i}]\n`+pageText;
-      if(out.length>12000)break;
+    const buf = await file.arrayBuffer();
+    const doc = await pdfjsLib.getDocument({ data: buf }).promise;
+    const maxPages = Math.min(doc.numPages || 0, 8);
+    let textOut = '';
+    for (let i = 1; i <= maxPages; i++) {
+      const page = await doc.getPage(i);
+      const tc = await page.getTextContent();
+      const pageText = tc.items.map(it => it.str || '').join(' ').trim();
+      if (pageText) textOut += `\n[صفحة ${i}]\n` + pageText;
+      if (textOut.length > 12000) break;
     }
-    return out.slice(0,12000).trim();
-  }catch{return ''}
+    result.extractedText = textOut.slice(0, 12000).trim();
+
+    // إذا كان الملف ممسوحاً ضوئياً (بدون نص)، حوّل أول 3 صفحات إلى صور لتحليلها
+    if (!result.extractedText) {
+      const imgPages = Math.min(doc.numPages || 0, 3);
+      for (let i = 1; i <= imgPages; i++) {
+        const page = await doc.getPage(i);
+        const vp = page.getViewport({ scale: 1.1 });
+        const canvas = document.createElement('canvas');
+        canvas.width = vp.width;
+        canvas.height = vp.height;
+        const ctx = canvas.getContext('2d');
+        await page.render({ canvasContext: ctx, viewport: vp }).promise;
+        result.pageImages.push(canvas.toDataURL('image/jpeg', 0.72));
+      }
+    }
+  }catch{}
+  return result;
 }
 
 function stopCurrentGeneration(){
-  if(currentController){
+  if (currentController) {
     currentController.abort();
-    currentController=null;
+    currentController = null;
   }
 }
 
-async function sendChat(text,{spoken=false,attachment=null}={}){
-  if(isGenerating)return;
-  const value=(text||'').trim();
-  const att=attachment||pendingAttachment;
-  if(!value&&!att)return;
+async function sendChat(text, { spoken = false, attachment = null } = {}){
+  if (isGenerating) return;
+  const value = (text || '').trim();
+  const att = attachment || pendingAttachment;
+  if (!value && !att) return;
 
-  const isImageThread=activeThread==='image'&&!att;
-  const imgMatch=!att&&value.match(/^(?:صورة|ارسم|image)\s*[:：]\s*(.+)$/i);
+  const isEditCommand = /(عدل|تعديل|غير|احذف|أضف|حسّن|لون|خلفية|edit|modify)/i.test(value);
+  const isImageThread = activeThread === 'image' && !att;
+  const imgMatch = !att && value.match(/^(?:صورة|ارسم|image)\s*[:：]\s*(.+)$/i);
 
-  let displayText=value;
-  if(att){
-    if(att.type==='image')displayText=value||(att.name||'صورة مرفقة');
-    else displayText=(value?value+'\n':'')+'ملف PDF: '+att.name;
+  let displayText = value;
+  if (att) {
+    if (att.type === 'image') displayText = value || (att.name || 'صورة مرفقة');
+    else displayText = (value ? value + '\n' : '') + 'ملف PDF: ' + att.name;
   }
-  pushMessage({who:'user',text:displayText,imageUrl:att&&att.type==='image'?att.dataUrl:''});
-  if(!attachment)setPendingAttachment(null);
+  pushMessage({ who: 'user', text: displayText, imageUrl: att && att.type === 'image' ? att.dataUrl : '' });
+  if (!attachment) setPendingAttachment(null);
 
-  const box=$('#messages');
-  const wait=document.createElement('div');
-  wait.className='msg ai typing';
-  wait.textContent=(isImageThread||imgMatch)?'جاري توليد الصورة ...':'FAMO يفكر ...';
-  box.appendChild(wait);box.scrollTop=box.scrollHeight;
+  const box = $('#messages');
+  const wait = document.createElement('div');
+  wait.className = 'msg ai typing';
+  wait.textContent = (isImageThread || imgMatch) ? 'جاري توليد الصورة ...' : 'FAMO يفكر ...';
+  box.appendChild(wait);
+  box.scrollTop = box.scrollHeight;
 
-  isGenerating=true;
-  currentController=new AbortController();
+  isGenerating = true;
+  currentController = new AbortController();
   syncComposeState();
 
   try{
-    if(isImageThread||imgMatch){
-      const prompt=imgMatch?imgMatch[1].trim():value;
-      const generatedUrl=await generateImage(prompt,currentController.signal);
+    if (isImageThread || imgMatch) {
+      const prompt = imgMatch ? imgMatch[1].trim() : value;
+      const gen = await generateImage(prompt, currentController.signal, att && att.type === 'image' ? att.dataUrl : '');
       wait.remove();
-      const reply='تم توليد الصورة: '+prompt;
-      pushMessage({who:'ai',text:reply,imageUrl:generatedUrl});
-      if(spoken)speakText(reply);
-    }else{
-      let payloadPrompt=value;
-      if(att&&att.type==='pdf'){
-        if(att.extractedText){
-          payloadPrompt=(value||'لخّص وحلّل هذا الملف بدقة:')+'\n\nمحتوى الملف ('+att.name+'):\n'+att.extractedText;
-        }else{
-          payloadPrompt=(value||'لخّص وحلّل هذا الملف:')+'\nاسم الملف: '+att.name+' (الملف يبدو ممسوحاً ضوئياً بدون نص قابل للاستخراج، نبّه المستخدم لذلك واشرح ما يمكن فعله).';
+      pushMessage({ who: 'ai', text: gen.reply, imageUrl: gen.imageUrl });
+      if (spoken) speakText(gen.reply);
+    } else {
+      let payloadPrompt = value;
+      let imageData = '';
+      let images = undefined;
+
+      if (att && att.type === 'pdf') {
+        if (att.extractedText) {
+          payloadPrompt = (value || 'لخّص وحلّل هذا الملف بدقة:') + '\n\nمحتوى الملف (' + att.name + '):\n' + att.extractedText;
+        } else if (Array.isArray(att.pageImages) && att.pageImages.length) {
+          images = att.pageImages;
+          payloadPrompt = (value || 'حلّل صفحات هذا الملف المصور بدقة واستخرج محتواه:') + '\nاسم الملف: ' + att.name;
+        } else {
+          payloadPrompt = (value || 'لخّص وحلّل هذا الملف:') + '\nاسم الملف: ' + att.name + ' (تعذر استخراج نص أو صور من الملف).';
         }
-      }else if(att&&att.type==='image'){
-        payloadPrompt=(value||'اشرح هذه الصورة:')+'\n[مرفق صورة: '+att.name+']';
+      } else if (att && att.type === 'image') {
+        imageData = att.dataUrl || '';
+        payloadPrompt = (value || (isEditCommand ? 'عدّل هذه الصورة حسب المطلوب:' : 'حلّل واشرح هذه الصورة:')) + '\n[ملف الصورة: ' + att.name + ']';
       }
-      const reply=await askAI(payloadPrompt,currentController.signal);
+
+      const res = await askAI(payloadPrompt, currentController.signal, {
+        spoken,
+        imageData,
+        images,
+        isEditRequest: isEditCommand && Boolean(imageData),
+        mode: spoken ? 'voice' : (imageData ? 'image_edit' : activeThread)
+      });
       wait.remove();
-      pushMessage({who:'ai',text:reply});
-      if(spoken)speakText(reply);
+      pushMessage({ who: 'ai', text: res.reply, imageUrl: res.imageUrl || '' });
+      if (spoken) speakText(res.reply);
     }
   }catch(err){
     wait.remove();
-    if(err&&err.name==='AbortError'){
-      pushMessage({who:'ai',text:'تم إيقاف الرد. يمكنك إضافة معلومتك الجديدة الآن.'});
-    }else{
-      pushMessage({who:'ai',text:'تعذر الاتصال بالخادم حالياً.'});
+    if (err && err.name === 'AbortError') {
+      pushMessage({ who: 'ai', text: 'تم إيقاف الرد. يمكنك إضافة معلومتك الجديدة الآن.' });
+    } else {
+      pushMessage({ who: 'ai', text: 'تعذر الاتصال بالخادم حالياً.' });
     }
   }finally{
-    isGenerating=false;
-    currentController=null;
+    isGenerating = false;
+    currentController = null;
     syncComposeState();
     $('#chatInput').focus();
   }
 }
 
-$('#chatInput').addEventListener('input',syncComposeState);
-$('#chatForm').addEventListener('submit',e=>{
+$('#chatInput').addEventListener('input', syncComposeState);
+$('#chatForm').addEventListener('submit', e => {
   e.preventDefault();
   closeAttachMenu();
-  if(isGenerating){stopCurrentGeneration();return}
-  const input=$('#chatInput');
-  const v=input.value;
-  input.value='';
+  if (isGenerating) { stopCurrentGeneration(); return; }
+  const input = $('#chatInput');
+  const v = input.value;
+  input.value = '';
   syncComposeState();
   sendChat(v);
 });
-$('#quickForm').addEventListener('submit',e=>{
+$('#quickForm').addEventListener('submit', e => {
   e.preventDefault();
-  const v=$('#quickInput').value;
-  $('#quickInput').value='';
-  activeThread='general';
+  const v = $('#quickInput').value;
+  $('#quickInput').value = '';
+  activeThread = 'general';
   showScreen('chat');
   sendChat(v);
 });
 
-/* قائمة زر + */
-$('#menuAttachImage').addEventListener('click',()=>{closeAttachMenu();$('#imageFileInput').click()});
-$('#menuAttachCamera').addEventListener('click',()=>{closeAttachMenu();$('#cameraFileInput').click()});
-$('#menuAttachPdf').addEventListener('
+$('#menuAttachImage').addEventListener('click', () => { closeAttachMenu(); $('#imageFileInput').click(); });
+$('#menuAttachCamera').addEventListener('click', () => { closeAttachMenu(); $('#cameraFileInput').click(); });
+$('#menuAttachPdf').addEventListener('click', () => { closeAttachMenu(); $('#pdfFileInput').click(); });
+$('#menuExportPdf').addEventListener('click', () => { closeAttachMenu(); exportThreadToPdf(); });
+$('#menuModeImage').addEventListener('click', () => { closeAttachMenu(); openTool('image'); });
+$('#menuModeStudy').addEventListener('click', () => { closeAttachMenu(); openTool('study'); });
+
+function handleImageSelection(e){
+  const file = e.target.files && e.target.files[0];
+  e.target.value = '';
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    setPendingAttachment({ type: 'image', name: file.name, dataUrl: String(reader.result || '') });
+    $('#chatInput').focus();
+  };
+  reader.readAsDataURL(file);
+}
+$('#imageFileInput').addEventListener('change', handleImageSelection);
+$('#cameraFileInput').addEventListener('change', handleImageSelection);
+
+$('#attachPdfBtn').addEventListener('click', () => $('#pdfFileInput').click());
+$('#pdfFileInput').addEventListener('change', async e => {
+  const file = e.target.files && e.target.files[0];
+  e.target.value = '';
+  if (!file) return;
+  toast('جاري تحليل ملف PDF...');
+  const parsed = await extractPdfContent(file);
+  setPendingAttachment({
+    type: 'pdf',
+    name: file.name,
+    extractedText: parsed.extractedText,
+    pageImages: parsed.pageImages
+  });
+  $('#chatInput').focus();
+});
+
+function exportThreadToPdf(){
+  const list = threadsDb[activeThread] || threadsDb['pdf'] || [];
+  const lines = list.map(m => (m.who === 'user' ? 'المستخدم: ' : 'FAMO AI: ') + cleanAiText(m.text || '')).filter(Boolean);
+  const content = lines.length ? lines.join('\n\n') : 'ملف PDF جديد من FAMO AI';
+  const w = window.open('', '_blank');
+  if (w) {
+    const esc = content.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+    w.document.write('<html dir="rtl"><head><title>FAMO PDF</title><style>body{font-family:Cairo,Arial,sans-serif;padding:28px;line-height:1.9;color:#111}pre{white-space:pre-wrap;font-family:inherit}</style></head><body><h2>FAMO AI - PDF</h2><pre>' + esc + '</pre><script>window.print();<\/script></body></html>');
+    w.document.close();
+  } else {
+    const blob = new Blob([content], { type: 'application/pdf' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href = url; a.download = 'FAMO-AI.pdf'; a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+  }
+  toast('تم تجهيز ملف PDF');
+}
+$('#exportPdfBtn').addEventListener('click', exportThreadToPdf);
+
+let mediaRecorder = null, audioChunks = [], isRecording = false, sttRec = null, sttTranscript = '';
+function createSpeechRecognizer(){
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) return null;
+  const r = new SR();
+  r.lang = 'ar-SA';
+  r.interimResults = false;
+  r.maxAlternatives = 1;
+  return r;
+}
+async function toggleChatRecording(){
+  if (isGenerating) return;
+  const btn = $('#micBtn');
+  if (!isRecording) {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { toast('الميكروفون غير مدعوم في هذه المعاينة'); return; }
+    try{
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      audioChunks = []; sttTranscript = '';
+      mediaRecorder = new MediaRecorder(stream);
+      mediaRecorder.ondataavailable = ev => { if (ev.data && ev.data.size) audioChunks.push(ev.data); };
+      mediaRecorder.onstop = () => {
+        stream.getTracks().forEach(t => t.stop());
+        const blob = new Blob(audioChunks, { type: mediaRecorder.mimeType || 'audio/webm' });
+        const reader = new FileReader();
+        reader.onloadend = async () => {
+          const text = sttTranscript || 'رسالة صوتية';
+          pushMessage({ who: 'user', text, audioData: reader.result });
+          const res = await askAI(text, null, { spoken: true, mode: 'voice' });
+          pushMessage({ who: 'ai', text: res.reply, imageUrl: res.imageUrl || '' });
+          speakText(res.reply);
+        };
+        reader.readAsDataURL(blob);
+      };
+      sttRec = createSpeechRecognizer();
+      if (sttRec) { sttRec.onresult = ev => { sttTranscript = ev.results?.[0]?.[0]?.transcript || ''; }; try{ sttRec.start(); }catch{} }
+      mediaRecorder.start(); isRecording = true; btn.classList.add('recording');
+      toast('جاري التسجيل... اضغط المايك للإرسال');
+    }catch{ toast('تعذر الوصول إلى الميكروفون'); }
+  } else {
+    isRecording = false; btn.classList.remove('recording');
+    if (sttRec) { try{ sttRec.stop(); }catch{} }
+    if (mediaRecorder && mediaRecorder.state !== 'inactive') mediaRecorder.stop();
+  }
+}
+$('#micBtn').addEventListener('click', toggleChatRecording);
+
+let voiceCallListening = false, callRec = null;
+function openVoiceModal(){
+  if (!isGenerating) {
+    $('#voiceModal').classList.add('open');
+    speakWelcome(true);
+  }
+}
+function closeVoiceModal(){
+  voiceCallListening = false;
+  $('#voiceOrb').classList.remove('active');
+  $('#toggleCallListenBtn').textContent = 'ابدأ الاستماع';
+  $('#voiceStatus').textContent = 'اضغط ابدأ للتحدث بدون كتابة';
+  if (callRec) { try{ callRec.stop(); }catch{} }
+  $('#voiceModal').classList.remove('open');
+}
+$('#voiceCallBtn').addEventListener('click', openVoiceModal);
+$('#testWelcomeVoiceBtn').addEventListener('click', () => speakWelcome(true));
+$('#closeVoiceModalBtn').addEventListener('click', closeVoiceModal);
+$('#toggleCallListenBtn').addEventListener('click', () => {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { toast('التعرف الصوتي المباشر غير مدعوم هنا'); return; }
+  if (!voiceCallListening) {
+    voiceCallListening = true;
+    $('#voiceOrb').classList.add('active');
+    $('#toggleCallListenBtn').textContent = 'إيقاف';
+    $('#voiceStatus').textContent = 'أستمع إليك الآن...';
+    callRec = new SR();
+    callRec.lang = 'ar-SA';
+    callRec.interimResults = false;
+    callRec.onresult = async ev => {
+      const spokenText = ev.results?.[0]?.[0]?.transcript || '';
+      if (!spokenText) return;
+      $('#voiceStatus').textContent = 'أنت: ' + spokenText;
+      await sendChat(spokenText, { spoken: true });
+    };
+    callRec.onend = () => { if (voiceCallListening) { try{ callRec.start(); }catch{} } };
+    try{ callRec.start(); }catch{ closeVoiceModal(); }
+  } else {
+    closeVoiceModal();
+  }
+});
+</script>
+</body>
+</html>
