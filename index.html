@@ -7,6 +7,7 @@
 <title>FAMO AI</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <style>
 :root{--bg:#090612;--panel:#151024;--panel2:#1d1531;--text:#f8f4ff;--muted:#aaa0bf;--purple:#9b5cff;--pink:#e45dff;--cyan:#6de8ff;--line:rgba(204,174,255,.16);--glow:0 0 38px rgba(151,75,255,.28)}
 *{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font-family:'Cairo',sans-serif}body{overflow-x:hidden;background:radial-gradient(ellipse at 50% -12%,#4b267d 0,transparent 50%),radial-gradient(ellipse at 0% 45%,rgba(167,72,255,.24),transparent 46%),radial-gradient(ellipse at 100% 58%,rgba(228,93,255,.22),transparent 46%),radial-gradient(ellipse at 50% 105%,rgba(109,232,255,.12),transparent 45%),#090612}
@@ -27,7 +28,6 @@ header,.screen,.bottom-nav,.drawer,.voice-modal{position:relative;z-index:2}.top
 .chat-top-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;flex-wrap:wrap}
 .chat-actions{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
 .voice-mode-btn{padding:8px 12px;border-radius:14px;background:linear-gradient(145deg,#25183b,#140e22);border:1px solid #c29aff3b;font-size:11px;font-weight:700;display:inline-flex;align-items:center;gap:6px;box-shadow:0 4px 18px #8c42ff33}
-.voice-mode-btn.live{background:linear-gradient(135deg,#b36aff,#762bdb)}
 .chat-header-robot{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px 0 8px;text-align:center}
 .chat-header-robot p{margin:4px 0 0;font-size:13px;color:#dfd0ff;font-weight:700}
 .chat-box{height:calc(100dvh - 156px);min-height:360px;display:flex;flex-direction:column;position:relative}
@@ -39,21 +39,31 @@ header,.screen,.bottom-nav,.drawer,.voice-modal{position:relative;z-index:2}.top
 .msg img{display:block;width:100%;max-width:260px;border-radius:14px;margin-top:8px;border:1px solid var(--line)}
 .typing{color:#c9a5ff;letter-spacing:3px}
 
-/* شريط الشات + زر + بأسلوب Gemini */
+/* شريط الشات بالكبسولة الموحدة */
 .compose-wrap{position:relative}
+.attach-preview{display:none;align-items:center;gap:10px;padding:8px 12px;margin-bottom:8px;border-radius:16px;background:#1a132a;border:1px solid rgba(208,175,255,.26);font-size:12px}
+.attach-preview.show{display:flex}
+.attach-preview img{width:40px;height:40px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
+.attach-preview-remove{margin-right:auto;width:28px;height:28px;border-radius:999px;background:rgba(255,255,255,.1);display:grid;place-items:center;font-size:13px}
+
 .attach-menu{position:absolute;bottom:calc(100% + 10px);right:0;min-width:210px;padding:8px;border-radius:20px;background:linear-gradient(155deg,#23163b,#120d21);border:1px solid rgba(208,175,255,.26);box-shadow:0 16px 40px rgba(0,0,0,.62),0 0 28px rgba(155,92,255,.22);display:none;flex-direction:column;gap:4px;z-index:30;animation:appear .16s ease}
 .attach-menu.open{display:flex}
 .attach-item{display:flex;align-items:center;gap:10px;width:100%;text-align:right;padding:10px 12px;border-radius:14px;background:transparent;font-size:13px;font-weight:700;color:#f4ecff;transition:.16s}
 .attach-item:hover,.attach-item:active{background:rgba(179,106,255,.16)}
 .attach-item i{width:30px;height:30px;border-radius:11px;display:grid;place-items:center;font-style:normal;background:rgba(179,106,255,.16);border:1px solid rgba(208,175,255,.2)}
 
-.chat-compose{display:flex;gap:7px;padding:8px;border:1px solid var(--line);border-radius:24px;background:#151020;align-items:center;box-shadow:0 0 24px rgba(155,92,255,.16)}
-.gemini-plus-btn{width:40px;height:40px;border-radius:999px;background:rgba(185,137,255,.14);border:1px solid rgba(212,182,255,.26);display:grid;place-items:center;flex:none;transition:transform .2s ease,background .2s ease}
+.chat-compose{display:flex;gap:6px;padding:7px 8px;border:1px solid var(--line);border-radius:26px;background:#151020;align-items:center;box-shadow:0 0 24px rgba(155,92,255,.16)}
+.gemini-plus-btn{width:38px;height:38px;border-radius:999px;background:rgba(185,137,255,.14);border:1px solid rgba(212,182,255,.26);display:grid;place-items:center;flex:none;transition:transform .2s ease,background .2s ease}
 .gemini-plus-btn.open{transform:rotate(45deg);background:rgba(179,106,255,.28)}
 .chat-compose input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:white;padding:0 6px;font-size:13px}
-.mic-btn{width:40px;height:40px;border-radius:999px;background:linear-gradient(145deg,#231738,#140e22);border:1px solid #c29aff38;display:grid;place-items:center;flex:none;box-shadow:inset 0 1px #ffffff12}
+.mic-btn,.wave-btn{width:38px;height:38px;border-radius:999px;background:linear-gradient(145deg,#231738,#140e22);border:1px solid #c29aff38;display:grid;place-items:center;flex:none;box-shadow:inset 0 1px #ffffff12}
 .mic-btn.recording{background:linear-gradient(135deg,#d946ef,#762bdb);box-shadow:0 0 20px #d946ef88;animation:pulseMic 1s ease-in-out infinite alternate}
 @keyframes pulseMic{from{transform:scale(1)}to{transform:scale(1.06)}}
+.action-send-btn{width:38px;height:38px;border-radius:999px;background:linear-gradient(135deg,#b36aff,#762bdb);display:grid;place-items:center;flex:none;box-shadow:0 4px 16px #8e43ff66}
+.action-send-btn.stop{background:linear-gradient(135deg,#e11d48,#9d174d);box-shadow:0 4px 18px rgba(225,29,72,.5)}
+.chat-compose:not(.has-text):not(.is-generating) .action-send-btn{display:none}
+.chat-compose.has-text:not(.is-generating) .wave-btn{display:none}
+.chat-compose.is-generating .mic-btn,.chat-compose.is-generating .wave-btn{display:none}
 
 .tool-list{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.tool-card{padding:19px 14px;min-height:130px;text-align:right;border-radius:22px;background:linear-gradient(145deg,#241737,#120e1e);border:1px solid var(--line);box-shadow:0 0 20px rgba(155,92,255,.12)}.tool-card .feature-icon{margin-bottom:12px}.tool-card b{display:block;font-size:14px}.tool-card small{color:var(--muted);font-size:10px}
 .settings-list{display:grid;gap:10px}.setting{padding:15px;border-radius:18px;background:#191226;border:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;font-size:13px;width:100%;text-align:right}.setting span{color:var(--muted);font-size:11px}.switch{width:42px;height:23px;border-radius:20px;background:#4d3c65;padding:3px}.switch:after{content:"";display:block;width:17px;height:17px;border-radius:50%;background:#fff;transition:.2s}.switch.on{background:#8d4ce4}.switch.on:after{transform:translateX(-19px)}
@@ -131,7 +141,6 @@ header,.screen,.bottom-nav,.drawer,.voice-modal{position:relative;z-index:2}.top
     <div class="chat-actions">
       <button class="voice-mode-btn" id="attachPdfBtn" type="button" style="display:none">📄 رفع PDF</button>
       <button class="voice-mode-btn" id="exportPdfBtn" type="button" style="display:none">⬇ صنع PDF</button>
-      <button class="voice-mode-btn" id="voiceCallBtn" type="button">🎙 تحدث صوتياً</button>
     </div>
   </div>
   <div class="chat-header-robot">
@@ -149,6 +158,12 @@ header,.screen,.bottom-nav,.drawer,.voice-modal{position:relative;z-index:2}.top
     <div class="messages" id="messages"></div>
 
     <div class="compose-wrap">
+      <div class="attach-preview" id="attachPreview">
+        <img id="attachPreviewImg" alt="" style="display:none">
+        <span id="attachPreviewText"></span>
+        <button class="attach-preview-remove" id="removeAttachBtn" type="button" aria-label="إزالة المرفق">✕</button>
+      </div>
+
       <div class="attach-menu" id="attachMenu" role="menu" aria-label="خيارات الإرفاق">
         <button class="attach-item" id="menuAttachImage" type="button"><i>🖼</i><span>إرفاق صورة</span></button>
         <button class="attach-item" id="menuAttachPdf" type="button"><i>📄</i><span>إرفاق ملف PDF</span></button>
@@ -170,7 +185,15 @@ header,.screen,.bottom-nav,.drawer,.voice-modal{position:relative;z-index:2}.top
             <line x1="12" y1="17" x2="12" y2="22"/>
           </svg>
         </button>
-        <button class="send-btn" type="submit" aria-label="إرسال">➤</button>
+        <button class="wave-btn" id="voiceCallBtn" type="button" aria-label="تحدث صوتياً">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#e2ccff" stroke-width="2.2" stroke-linecap="round">
+            <line x1="5" y1="9" x2="5" y2="15"/>
+            <line x1="9.5" y1="5" x2="9.5" y2="19"/>
+            <line x1="14" y1="8" x2="14" y2="16"/>
+            <line x1="18.5" y1="10" x2="18.5" y2="14"/>
+          </svg>
+        </button>
+        <button class="action-send-btn" id="actionSendBtn" type="submit" aria-label="إرسال">➤</button>
       </form>
     </div>
   </div>
@@ -273,12 +296,16 @@ header,.screen,.bottom-nav,.drawer,.voice-modal{position:relative;z-index:2}.top
 'use strict';
 const WORKER_URL = 'https://bold-surf-87cb.faomai2008.workers.dev';
 const API_CONFIG = { chatEndpoint: WORKER_URL, imageEndpoint: WORKER_URL };
-const DB_KEYS = { threads: 'famo_ai_threads_v4', prefs: 'famo_ai_prefs_v4' };
+const DB_KEYS = { threads: 'famo_ai_threads_v5', prefs: 'famo_ai_prefs_v5' };
 
 const $=(s,root=document)=>root.querySelector(s);
 const $$=(s,root=document)=>Array.from(root.querySelectorAll(s));
 const toastEl=$('#toast');let toastTimer;
 function toast(message){toastEl.textContent=message;toastEl.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toastEl.classList.remove('show'),2600)}
+
+if(window.pdfjsLib){
+  pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+}
 
 let introSoundPlayed=false;
 function playIntroSound(){
@@ -323,6 +350,10 @@ applyPrefs();
 function loadThreads(){try{return JSON.parse(localStorage.getItem(DB_KEYS.threads)||'{}')||{}}catch{return{}}}
 let threadsDb=loadThreads();
 let activeThread='general';
+let pendingAttachment=null;
+let currentController=null;
+let isGenerating=false;
+
 function saveThreads(){try{localStorage.setItem(DB_KEYS.threads,JSON.stringify(threadsDb))}catch{}}
 
 const welcomeTitles={
@@ -337,6 +368,57 @@ const welcomeTitles={
   pdf:'أهلاً بك في شات PDF وصناعة الملفات',
   upload:'أهلاً بك في رفع الملفات'
 };
+
+function cleanAiText(text){
+  return String(text||'')
+    .replace(/\*\*(.*?)\*\*/g,'$1')
+    .replace(/__(.*?)__/g,'$1')
+    .replace(/\*/g,'');
+}
+
+function syncComposeState(){
+  const form=$('#chatForm');
+  const val=($('#chatInput').value||'').trim();
+  const hasContent=Boolean(val||pendingAttachment);
+  form.classList.toggle('has-text',hasContent);
+  form.classList.toggle('is-generating',isGenerating);
+  const btn=$('#actionSendBtn');
+  if(isGenerating){
+    btn.classList.add('stop');
+    btn.textContent='■';
+    btn.setAttribute('aria-label','إيقاف الرد');
+  }else{
+    btn.classList.remove('stop');
+    btn.textContent='➤';
+    btn.setAttribute('aria-label','إرسال');
+  }
+}
+
+function setPendingAttachment(att){
+  pendingAttachment=att;
+  const box=$('#attachPreview');
+  const img=$('#attachPreviewImg');
+  const txt=$('#attachPreviewText');
+  if(!att){
+    box.classList.remove('show');
+    img.style.display='none';
+    img.src='';
+    txt.textContent='';
+    syncComposeState();
+    return;
+  }
+  box.classList.add('show');
+  if(att.type==='image'&&att.dataUrl){
+    img.src=att.dataUrl;
+    img.style.display='block';
+    txt.textContent=att.name||'صورة مرفقة';
+  }else{
+    img.style.display='none';
+    txt.textContent='📄 '+(att.name||'ملف PDF')+(att.extractedText?' (تم استخراج النص)':'');
+  }
+  syncComposeState();
+}
+$('#removeAttachBtn').addEventListener('click',()=>setPendingAttachment(null));
 
 function closeAttachMenu(){
   $('#attachMenu').classList.remove('open');
@@ -359,7 +441,11 @@ function renderMessageNode(item){
   const box=$('#messages');
   const div=document.createElement('div');
   div.className='msg '+(item.who==='user'?'user':'ai');
-  if(item.text){const span=document.createElement('div');span.textContent=item.text;div.appendChild(span)}
+  if(item.text){
+    const span=document.createElement('div');
+    span.textContent=item.who==='ai'?cleanAiText(item.text):item.text;
+    div.appendChild(span);
+  }
   if(item.imageUrl){const img=document.createElement('img');img.src=item.imageUrl;img.alt=item.text||'صورة';div.appendChild(img)}
   if(item.audioData){const aud=document.createElement('audio');aud.controls=true;aud.src=item.audioData;div.appendChild(aud)}
   box.appendChild(div);
@@ -372,6 +458,7 @@ function renderThread(){
   $('#attachPdfBtn').style.display=isPdf?'inline-flex':'none';
   $('#exportPdfBtn').style.display=isPdf?'inline-flex':'none';
   $('#messages').innerHTML='';
+  syncComposeState();
 }
 function pushMessage(item){
   if(!Array.isArray(threadsDb[activeThread]))threadsDb[activeThread]=[];
@@ -421,12 +508,13 @@ function openTool(key){
   showScreen('chat');
   const input=$('#chatInput');
   input.value='';
+  setPendingAttachment(null);
   input.focus();
 }
 
 function speakText(text){
   if(!prefs.tts||!('speechSynthesis' in window)||!text)return;
-  try{window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='ar-SA';window.speechSynthesis.speak(u)}catch{}
+  try{window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(cleanAiText(text));u.lang='ar-SA';window.speechSynthesis.speak(u)}catch{}
 }
 
 function makeDemoSvgImage(prompt){
@@ -435,37 +523,72 @@ function makeDemoSvgImage(prompt){
   return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
 }
 
-async function generateImage(prompt){
+async function generateImage(prompt,signal){
   if(API_CONFIG.imageEndpoint){
     try{
       const res=await fetch(API_CONFIG.imageEndpoint,{
-        method:'POST',headers:{'Content-Type':'application/json'},
+        method:'POST',headers:{'Content-Type':'application/json'},signal,
         body:JSON.stringify({prompt,message:'صورة: '+prompt,mode:'image',thread:activeThread})
       });
       const data=await res.json();
       const url=data&&(data.imageUrl||data.image||data.url);
       if(url)return url;
-    }catch{}
+    }catch(err){if(err&&err.name==='AbortError')throw err}
   }
   return makeDemoSvgImage(prompt);
 }
 
-async function askAI(prompt){
+async function askAI(prompt,signal){
   const history=(threadsDb[activeThread]||[]).slice(-10).map(m=>({role:m.who==='user'?'user':'assistant',text:m.text||''}));
   const res=await fetch(API_CONFIG.chatEndpoint,{
-    method:'POST',headers:{'Content-Type':'application/json'},
+    method:'POST',headers:{'Content-Type':'application/json'},signal,
     body:JSON.stringify({prompt,message:prompt,thread:activeThread,history})
   });
   const data=await res.json();
-  return data&&(data.reply||data.text||data.response||data.error)||'لم يصل رد.';
+  return cleanAiText(data&&(data.reply||data.text||data.response||data.error)||'لم يصل رد.');
 }
 
-async function sendChat(text,{spoken=false,imageUrl=''}={}){
+async function extractPdfText(file){
+  if(!window.pdfjsLib)return '';
+  try{
+    const buf=await file.arrayBuffer();
+    const doc=await pdfjsLib.getDocument({data:buf}).promise;
+    const maxPages=Math.min(doc.numPages||0,12);
+    let out='';
+    for(let i=1;i<=maxPages;i++){
+      const page=await doc.getPage(i);
+      const tc=await page.getTextContent();
+      const pageText=tc.items.map(it=>it.str||'').join(' ').trim();
+      if(pageText)out+=`\n[صفحة ${i}]\n`+pageText;
+      if(out.length>12000)break;
+    }
+    return out.slice(0,12000).trim();
+  }catch{return ''}
+}
+
+function stopCurrentGeneration(){
+  if(currentController){
+    currentController.abort();
+    currentController=null;
+  }
+}
+
+async function sendChat(text,{spoken=false,attachment=null}={}){
+  if(isGenerating)return;
   const value=(text||'').trim();
-  if(!value&&!imageUrl)return;
-  const isImageThread=activeThread==='image'&&!imageUrl;
-  const imgMatch=!imageUrl&&value.match(/^(?:صورة|ارسم|image)\s*[:：]\s*(.+)$/i);
-  pushMessage({who:'user',text:value||(imageUrl?'صورة مرفقة':''),imageUrl});
+  const att=attachment||pendingAttachment;
+  if(!value&&!att)return;
+
+  const isImageThread=activeThread==='image'&&!att;
+  const imgMatch=!att&&value.match(/^(?:صورة|ارسم|image)\s*[:：]\s*(.+)$/i);
+
+  let displayText=value;
+  if(att){
+    if(att.type==='image')displayText=value||(att.name||'صورة مرفقة');
+    else displayText=(value?value+'\n':'')+'ملف PDF: '+att.name;
+  }
+  pushMessage({who:'user',text:displayText,imageUrl:att&&att.type==='image'?att.dataUrl:''});
+  if(!attachment)setPendingAttachment(null);
 
   const box=$('#messages');
   const wait=document.createElement('div');
@@ -473,30 +596,70 @@ async function sendChat(text,{spoken=false,imageUrl=''}={}){
   wait.textContent=(isImageThread||imgMatch)?'جاري توليد الصورة ...':'FAMO يفكر ...';
   box.appendChild(wait);box.scrollTop=box.scrollHeight;
 
+  isGenerating=true;
+  currentController=new AbortController();
+  syncComposeState();
+
   try{
     if(isImageThread||imgMatch){
       const prompt=imgMatch?imgMatch[1].trim():value;
-      const generatedUrl=await generateImage(prompt);
+      const generatedUrl=await generateImage(prompt,currentController.signal);
       wait.remove();
       const reply='تم توليد الصورة: '+prompt;
       pushMessage({who:'ai',text:reply,imageUrl:generatedUrl});
       if(spoken)speakText(reply);
     }else{
-      const reply=await askAI(value||'حلّل هذه الصورة المرفقة.');
+      let payloadPrompt=value;
+      if(att&&att.type==='pdf'){
+        if(att.extractedText){
+          payloadPrompt=(value||'لخّص وحلّل هذا الملف بدقة:')+'\n\nمحتوى الملف ('+att.name+'):\n'+att.extractedText;
+        }else{
+          payloadPrompt=(value||'لخّص وحلّل هذا الملف:')+'\nاسم الملف: '+att.name+' (الملف يبدو ممسوحاً ضوئياً بدون نص قابل للاستخراج، نبّه المستخدم لذلك واشرح ما يمكن فعله).';
+        }
+      }else if(att&&att.type==='image'){
+        payloadPrompt=(value||'اشرح هذه الصورة:')+'\n[مرفق صورة: '+att.name+']';
+      }
+      const reply=await askAI(payloadPrompt,currentController.signal);
       wait.remove();
       pushMessage({who:'ai',text:reply});
       if(spoken)speakText(reply);
     }
-  }catch{
+  }catch(err){
     wait.remove();
-    pushMessage({who:'ai',text:'تعذر الاتصال بالخادم حالياً.'});
+    if(err&&err.name==='AbortError'){
+      pushMessage({who:'ai',text:'تم إيقاف الرد. يمكنك إضافة معلومتك الجديدة الآن.'});
+    }else{
+      pushMessage({who:'ai',text:'تعذر الاتصال بالخادم حالياً.'});
+    }
+  }finally{
+    isGenerating=false;
+    currentController=null;
+    syncComposeState();
+    $('#chatInput').focus();
   }
 }
 
-$('#chatForm').addEventListener('submit',e=>{e.preventDefault();closeAttachMenu();const input=$('#chatInput');const v=input.value;input.value='';sendChat(v)});
-$('#quickForm').addEventListener('submit',e=>{e.preventDefault();const v=$('#quickInput').value;$('#quickInput').value='';activeThread='general';showScreen('chat');sendChat(v)});
+$('#chatInput').addEventListener('input',syncComposeState);
+$('#chatForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  closeAttachMenu();
+  if(isGenerating){stopCurrentGeneration();return}
+  const input=$('#chatInput');
+  const v=input.value;
+  input.value='';
+  syncComposeState();
+  sendChat(v);
+});
+$('#quickForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const v=$('#quickInput').value;
+  $('#quickInput').value='';
+  activeThread='general';
+  showScreen('chat');
+  sendChat(v);
+});
 
-/* قائمة زر + (إرفاق صورة / إرفاق PDF / صنع PDF) */
+/* قائمة زر + */
 $('#menuAttachImage').addEventListener('click',()=>{closeAttachMenu();$('#imageFileInput').click()});
 $('#menuAttachPdf').addEventListener('click',()=>{closeAttachMenu();$('#pdfFileInput').click()});
 $('#menuExportPdf').addEventListener('click',()=>{closeAttachMenu();exportThreadToPdf()});
@@ -506,10 +669,9 @@ $('#imageFileInput').addEventListener('change',e=>{
   e.target.value='';
   if(!file)return;
   const reader=new FileReader();
-  reader.onload=async()=>{
-    const caption=($('#chatInput').value||'').trim()||'اشرح هذه الصورة: '+file.name;
-    $('#chatInput').value='';
-    await sendChat(caption,{imageUrl:String(reader.result||'')});
+  reader.onload=()=>{
+    setPendingAttachment({type:'image',name:file.name,dataUrl:String(reader.result||'')});
+    $('#chatInput').focus();
   };
   reader.readAsDataURL(file);
 });
@@ -519,13 +681,15 @@ $('#pdfFileInput').addEventListener('change',async e=>{
   const file=e.target.files&&e.target.files[0];
   e.target.value='';
   if(!file)return;
-  const msg='تم إرفاق ملف PDF: '+file.name+' ('+Math.max(1,Math.round(file.size/1024))+' KB). لخّصه واشرح محتواه.';
-  await sendChat(msg);
+  toast('جاري قراءة ملف PDF...');
+  const extractedText=await extractPdfText(file);
+  setPendingAttachment({type:'pdf',name:file.name,extractedText});
+  $('#chatInput').focus();
 });
 
 function exportThreadToPdf(){
   const list=threadsDb[activeThread]||threadsDb['pdf']||[];
-  const lines=list.map(m=>(m.who==='user'?'المستخدم: ':'FAMO AI: ')+(m.text||'')).filter(Boolean);
+  const lines=list.map(m=>(m.who==='user'?'المستخدم: ':'FAMO AI: ')+cleanAiText(m.text||'')).filter(Boolean);
   const content=lines.length?lines.join('\n\n'):'ملف PDF جديد من FAMO AI';
   const w=window.open('','_blank');
   if(w){
@@ -546,6 +710,7 @@ $('#exportPdfBtn').addEventListener('click',exportThreadToPdf);
 let mediaRecorder=null,audioChunks=[],isRecording=false,sttRec=null,sttTranscript='';
 function createSpeechRecognizer(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return null;const r=new SR();r.lang='ar-SA';r.interimResults=false;r.maxAlternatives=1;return r}
 async function toggleChatRecording(){
+  if(isGenerating)return;
   const btn=$('#micBtn');
   if(!isRecording){
     if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){toast('الميكروفون غير مدعوم في هذه المعاينة');return}
@@ -581,7 +746,7 @@ $('#micBtn').addEventListener('click',toggleChatRecording);
 
 /* وضع محادثة صوتية كاملة بدون كتابة */
 let voiceCallListening=false,callRec=null;
-function openVoiceModal(){$('#voiceModal').classList.add('open')}
+function openVoiceModal(){if(!isGenerating)$('#voiceModal').classList.add('open')}
 function closeVoiceModal(){
   voiceCallListening=false;$('#voiceOrb').classList.remove('active');
   $('#toggleCallListenBtn').textContent='ابدأ الاستماع';$('#voiceStatus').textContent='اضغط ابدأ للتحدث بدون كتابة';
