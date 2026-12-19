@@ -170,9 +170,10 @@ header,.screen,.bottom-nav,.drawer,.modal{position:relative;z-index:1}.topbar{he
 
 <script>
 'use strict';
+const WORKER_URL = 'https://bold-surf-87cb.faomai2008.workers.dev';
 const API_CONFIG = {
-  chatEndpoint: '',   // مثال: 'https://your-backend.example.com/api/chat'
-  imageEndpoint: ''   // مثال: 'https://your-backend.example.com/api/image'
+  chatEndpoint: WORKER_URL,
+  imageEndpoint: WORKER_URL
 };
 const DB_KEYS = { messages: 'famo_ai_messages_v1', prefs: 'famo_ai_prefs_v1' };
 
@@ -190,8 +191,7 @@ function loadPrefs(){try{return Object.assign({dark:true,motion:true,tts:true},J
 let prefs=loadPrefs();
 function savePrefs(){try{localStorage.setItem(DB_KEYS.prefs,JSON.stringify(prefs))}catch{}}
 function applyPrefs(){
-  $$('.switch[data-pref]').forEach(sw=>{const k=sw.dataset.pref;sw.classList.toggle('on',Boolean(prefs[k]))});
-  $$('.orb').forEach(o=>{o.style.animationPlayState=prefs.motion?'running':'paused'});
+  $$('.switch[data-pref]').forEach(sw=>{const k=sw.dataset.pref;sw.classList.toggle('on',Boolean(prefs[k]))});$$('.orb').forEach(o=>{o.style.animationPlayState=prefs.motion?'running':'paused'});
 }
 applyPrefs();
 
@@ -269,20 +269,34 @@ function makeDemoSvgImage(prompt){
 
 async function generateImage(prompt){
   if(API_CONFIG.imageEndpoint){
-    const res=await fetch(API_CONFIG.imageEndpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt})});
-    const data=await res.json();
-    if(data&&data.imageUrl)return data.imageUrl;
+    try{
+      const history=messagesDb.slice(-8).map(m=>({role:m.who==='user'?'user':'assistant',text:m.text||''}));
+      const res=await fetch(API_CONFIG.imageEndpoint,{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({prompt,message:'صورة: '+prompt,mode:'image',history})
+      });
+      const data=await res.json();
+      const url=data&&(data.imageUrl||data.image||data.url);
+      if(url)return url;
+    }catch{}
   }
   return makeDemoSvgImage(prompt);
 }
 
 async function askAI(prompt){
   if(API_CONFIG.chatEndpoint){
-    const res=await fetch(API_CONFIG.chatEndpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt,history:messagesDb.slice(-12)})});
+    const history=messagesDb.slice(-12).map(m=>({role:m.who==='user'?'user':'assistant',text:m.text||''}));
+    const res=await fetch(API_CONFIG.chatEndpoint,{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({prompt,message:prompt,history})
+    });
     const data=await res.json();
-    if(data&&(data.reply||data.text))return data.reply||data.text;
+    const reply=data&&(data.reply||data.text||data.response||data.error);
+    if(reply)return reply;
   }
-  return 'وصلت رسالتك: "'+prompt+'". اربط API_CONFIG.chatEndpoint بخادمك الآمن للحصول على ردود حية.';
+  return 'وصلت رسالتك: "'+prompt+'". تحقق من استجابة الخادم الوسيط.';
 }
 
 async function sendChat(text,{spoken=false}={}){
@@ -338,64 +352,4 @@ async function toggleChatRecording(){
       audioChunks=[];sttTranscript='';
       mediaRecorder=new MediaRecorder(stream);
       mediaRecorder.ondataavailable=ev=>{if(ev.data&&ev.data.size)audioChunks.push(ev.data)};
-      mediaRecorder.onstop=()=>{
-        stream.getTracks().forEach(t=>t.stop());
-        const blob=new Blob(audioChunks,{type:mediaRecorder.mimeType||'audio/webm'});
-        const reader=new FileReader();
-        reader.onloadend=async()=>{
-          const text=sttTranscript||'رسالة صوتية';
-          pushMessage({who:'user',text,audioData:reader.result});
-          const reply=await askAI(text);
-          pushMessage({who:'ai',text:reply});
-          speakText(reply);
-        };
-        reader.readAsDataURL(blob);
-      };
-      sttRec=createSpeechRecognizer();
-      if(sttRec){sttRec.onresult=ev=>{sttTranscript=ev.results?.[0]?.[0]?.transcript||''};try{sttRec.start()}catch{}}
-      mediaRecorder.start();
-      isRecording=true;btn.classList.add('recording');toast('جاري التسجيل... اضغط المايك للإرسال');
-    }catch{toast('تعذر الوصول إلى الميكروفون')}
-  }else{
-    isRecording=false;btn.classList.remove('recording');
-    if(sttRec){try{sttRec.stop()}catch{}}
-    if(mediaRecorder&&mediaRecorder.state!=='inactive')mediaRecorder.stop();
-  }
-}
-$('#micBtn').addEventListener('click',toggleChatRecording);
-
-/* وضع محادثة صوتية كاملة بدون كتابة */
-let voiceCallListening=false,callRec=null;
-function openVoiceModal(){$('#voiceModal').classList.add('open')}
-function closeVoiceModal(){
-  voiceCallListening=false;
-  $('#voiceOrb').classList.remove('active');
-  $('#toggleCallListenBtn').textContent='ابدأ الاستماع';
-  $('#voiceStatus').textContent='اضغط ابدأ للتحدث بدون كتابة';
-  if(callRec){try{callRec.stop()}catch{}}
-  $('#voiceModal').classList.remove('open');
-}
-$('#voiceCallBtn').addEventListener('click',openVoiceModal);
-$('#closeVoiceModalBtn').addEventListener('click',closeVoiceModal);
-$('#toggleCallListenBtn').addEventListener('click',()=>{
-  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-  if(!SR){toast('التعرف الصوتي المباشر غير مدعوم هنا');return}
-  if(!voiceCallListening){
-    voiceCallListening=true;$('#voiceOrb').classList.add('active');
-    $('#toggleCallListenBtn').textContent='إيقاف';$('#voiceStatus').textContent='أستمع إليك الآن...';
-    callRec=new SR();callRec.lang='ar-SA';callRec.interimResults=false;
-    callRec.onresult=async ev=>{
-      const spokenText=ev.results?.[0]?.[0]?.transcript||'';
-      if(!spokenText)return;
-      $('#voiceStatus').textContent='أنت: '+spokenText;
-      await sendChat(spokenText,{spoken:true});
-    };
-    callRec.onend=()=>{if(voiceCallListening){try{callRec.start()}catch{}}};
-    try{callRec.start()}catch{closeVoiceModal()}
-  }else{
-    closeVoiceModal();
-  }
-});
-</script>
-</body>
-</html>
+      mediaRecorder
