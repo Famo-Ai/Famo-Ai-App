@@ -1,870 +1,401 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>FAMO AI</title>
-  <style>
-    :root {
-      --bg-dark: #07050f;
-      --bg-mid: #140b29;
-      --surface: rgba(23, 15, 46, 0.92);
-      --surface-soft: rgba(34, 22, 68, 0.85);
-      --ink: #f6f3ff;
-      --muted: #b5a7e6;
-      --accent: #744dff;
-      --accent-2: #a47dff;
-      --pink: #ff3b88;
-      --border: rgba(164, 125, 255, 0.28);
-      --shadow-3d: 0 6px 0 #3a1fa8, 0 14px 26px rgba(0, 0, 0, 0.55);
-    }
-
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-
-    html, body {
-      margin: 0;
-      padding: 0;
-      height: 100%;
-      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-      background: radial-gradient(circle at top center, #24124d 0%, var(--bg-mid) 45%, var(--bg-dark) 100%);
-      color: var(--ink);
-      overflow: hidden;
-    }
-
-    .shine { position: relative; overflow: hidden; }
-    .shine::after {
-      content: "";
-      position: absolute;
-      top: -50%; left: -140%;
-      width: 65%; height: 200%;
-      background: linear-gradient(115deg, transparent 0%, rgba(255,255,255,0.08) 35%, rgba(255,255,255,0.45) 50%, rgba(255,255,255,0.08) 65%, transparent 100%);
-      transform: skewX(-18deg);
-      animation: sweep 3.6s ease-in-out infinite;
-      pointer-events: none;
-    }
-    @keyframes sweep { 0%, 62% { left: -140%; } 100% { left: 180%; } }
-
-    .btn-3d {
-      border: none;
-      background: linear-gradient(180deg, #8f6bff 0%, #643cf5 100%);
-      color: #fff;
-      font-weight: 800;
-      border-radius: 16px;
-      box-shadow: var(--shadow-3d);
-      transform: translateY(0);
-      transition: transform 0.12s ease, box-shadow 0.12s ease;
-      cursor: pointer;
-    }
-    .btn-3d:active {
-      transform: translateY(4px);
-      box-shadow: 0 2px 0 #3a1fa8, 0 6px 14px rgba(0, 0, 0, 0.5);
-    }
-
-    /* اللوجو المداري المتحرك */
-    .famo-orbit-wrap {
-      position: relative;
-      display: grid;
-      place-items: center;
-      border-radius: 999px;
-    }
-    .orbit-ring {
-      position: absolute; inset: 0; border-radius: 999px;
-      border: 2.5px solid transparent;
-      border-top-color: var(--pink);
-      border-right-color: var(--accent-2);
-      filter: drop-shadow(0 0 12px rgba(255, 59, 136, 0.65));
-      animation: orbitSpin 2.3s linear infinite;
-    }
-    .orbit-ring.reverse {
-      inset: 9%;
-      border-top-color: transparent;
-      border-bottom-color: var(--accent);
-      border-left-color: #ff85b8;
-      animation: orbitSpinRev 3.1s linear infinite;
-    }
-    .famo-glyph-orbit {
-      position: relative; z-index: 2;
-      animation: glyphPulse 2.3s ease-in-out infinite;
-      filter: drop-shadow(0 0 14px rgba(255, 59, 136, 0.55));
-    }
-    @keyframes orbitSpin { to { transform: rotate(360deg); } }
-    @keyframes orbitSpinRev { to { transform: rotate(-360deg); } }
-    @keyframes glyphPulse {
-      0%, 100% { transform: scale(0.96) rotate(-2deg); }
-      50% { transform: scale(1.06) rotate(2deg); }
-    }
-
-    /* شاشة البداية */
-    #splash {
-      position: fixed; inset: 0; z-index: 400;
-      background: radial-gradient(circle at center, #220f42 0%, #06040b 75%);
-      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
-      transition: opacity 0.45s ease, visibility 0.45s ease;
-    }
-    #splash.hide { opacity: 0; visibility: hidden; }
-    .splash-brand { display: inline-flex; align-items: center; gap: 6px; color: #fff; font-weight: 900; font-size: 28px; }
-    .ai-tag {
-      padding: 2px 9px; border-radius: 999px; font-size: 13px;
-      background: linear-gradient(135deg, var(--pink), var(--accent));
-      box-shadow: 0 0 16px rgba(255, 59, 136, 0.65);
-    }
-
-    /* زر تكلم صوتياً مع Famo داخل التطبيق */
-    .voice-cta {
-      width: 100%;
-      display: flex; align-items: center; justify-content: center; gap: 12px;
-      padding: 14px 18px; border-radius: 22px;
-      border: 1px solid rgba(255, 92, 162, 0.55);
-      background: linear-gradient(135deg, rgba(116, 77, 255, 0.35), rgba(255, 59, 136, 0.32));
-      color: #fff; font-weight: 800; font-size: 15px;
-      box-shadow: 0 0 26px rgba(255, 59, 136, 0.3), 0 6px 0 #34186b;
-      cursor: pointer;
-    }
-    .voice-cta:active { transform: translateY(3px); }
-    .mic-orb {
-      width: 34px; height: 34px; border-radius: 999px;
-      background: radial-gradient(circle at 30% 30%, #ff82b8, #744dff 70%, #24124d 100%);
-      box-shadow: 0 0 18px rgba(255, 59, 136, 0.85);
-      display: grid; place-items: center;
-    }
-
-    /* التطبيق الرئيسي */
-    .app {
-      height: 100%; max-width: 520px; margin: 0 auto;
-      display: flex; flex-direction: column;
-      padding-top: env(safe-area-inset-top, 8px);
-    }
-    .topbar {
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 14px 18px 10px; color: #fff; flex-shrink: 0;
-    }
-    .wordmark { display: inline-flex; align-items: center; gap: 6px; font-weight: 900; font-size: 19px; }
-    .wordmark .ai-inline {
-      font-size: 11.5px; padding: 2px 7px; border-radius: 999px;
-      background: linear-gradient(135deg, var(--pink), var(--accent));
-    }
-    .icon-btn {
-      width: 40px; height: 40px; border-radius: 13px;
-      border: 1px solid var(--border);
-      background: var(--surface-soft); color: #fff;
-      display: grid; place-items: center; cursor: pointer;
-      box-shadow: 0 4px 0 #2b1661;
-    }
-
-    .pages { flex: 1; position: relative; overflow: hidden; min-height: 0; }
-    .page {
-      position: absolute; inset: 0; overflow-y: auto; padding: 10px 16px 16px;
-      scrollbar-width: none; opacity: 0; transform: translateY(8px);
-      pointer-events: none; transition: opacity 0.22s ease, transform 0.22s ease;
-      display: flex; flex-direction: column; gap: 13px;
-    }
-    .page::-webkit-scrollbar { display: none; }
-    .page.active { opacity: 1; transform: translateY(0); pointer-events: auto; }
-
-    /* صفحة الشات: عمود ثابت وشريط الإدخال في الأسفل دائماً */
-    #page-chat {
-      overflow: hidden;
-      padding-bottom: 12px;
-      gap: 10px;
-    }
-    .chat-toolbar {
-      display: flex; align-items: center; gap: 6px; flex-shrink: 0;
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: 16px; padding: 8px 10px;
-    }
-    .chip {
-      border: 1px solid var(--border); background: var(--surface-soft); color: #fff;
-      border-radius: 12px; padding: 7px 11px; font-size: 12px; font-weight: 700; cursor: pointer;
-      box-shadow: 0 3px 0 #261257;
-    }
-    .chip:active { transform: translateY(2px); }
-
-    .chat-stream {
-      flex: 1; min-height: 0; overflow-y: auto;
-      display: flex; flex-direction: column; gap: 11px; padding-bottom: 6px;
-    }
-    .chat-hero-orbit {
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      gap: 8px; padding: 10px 0 4px; flex-shrink: 0;
-    }
-    .chat-hero-title { font-size: 14px; font-weight: 800; color: #e9e2ff; text-align: center; }
-
-    .msg-user {
-      align-self: flex-start; max-width: 82%;
-      background: linear-gradient(135deg, #6c47ff, #9b6dff);
-      color: #fff; padding: 11px 14px; border-radius: 18px 18px 6px 18px;
-      font-size: 14px; line-height: 1.55; white-space: pre-wrap;
-      box-shadow: 0 0 18px rgba(108, 71, 255, 0.35);
-    }
-    .msg-ai-wrap { align-self: flex-end; max-width: 88%; display: flex; flex-direction: column; gap: 6px; }
-    .msg-ai {
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid var(--border); color: #f6f3ff;
-      padding: 12px 14px; border-radius: 18px 18px 18px 6px;
-      font-size: 14px; line-height: 1.65; white-space: pre-wrap;
-    }
-    .listen-btn {
-      align-self: flex-start;
-      display: inline-flex; align-items: center; gap: 6px;
-      background: rgba(116, 77, 255, 0.22); border: 1px solid var(--border);
-      color: #efe9ff; border-radius: 999px; padding: 5px 12px; font-size: 12px; font-weight: 700; cursor: pointer;
-    }
-    .msg-img { max-width: 210px; border-radius: 12px; margin-bottom: 6px; display: block; }
-
-    .attach-preview {
-      display: none; align-items: center; justify-content: space-between; gap: 10px; flex-shrink: 0;
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: 14px; padding: 8px 12px; font-size: 12.5px;
-    }
-    .attach-preview.show { display: flex; }
-    .attach-preview img { width: 40px; height: 40px; object-fit: cover; border-radius: 9px; }
-
-    .ask-bar {
-      display: flex; align-items: center; gap: 7px; flex-shrink: 0;
-      background: var(--surface); border-radius: 20px; padding: 7px 9px 7px 13px;
-      border: 1px solid var(--border); box-shadow: 0 0 24px rgba(116, 77, 255, 0.25);
-    }
-    .ask-bar input {
-      flex: 1; min-width: 0; border: none; background: transparent;
-      font-size: 14.5px; color: #fff; outline: none;
-    }
-    .ask-bar input::placeholder { color: rgba(215, 204, 255, 0.55); }
-    .send-btn {
-      width: 40px; height: 40px; border-radius: 50%; flex-shrink: 0;
-      display: grid; place-items: center;
-    }
-
-    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 11px; }
-    .tile {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: 20px; padding: 14px 8px;
-      display: flex; flex-direction: column; align-items: center; gap: 8px;
-      cursor: pointer; box-shadow: 0 6px 0 #261257, 0 12px 22px rgba(0, 0, 0, 0.45);
-    }
-    .tile:active { transform: translateY(3px); }
-    .tile span { font-size: 12.5px; font-weight: 800; text-align: center; }
-
-    .card {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: 22px; padding: 15px; box-shadow: 0 14px 30px rgba(0, 0, 0, 0.45);
-      display: flex; flex-direction: column; gap: 10px;
-    }
-    .input-box {
-      width: 100%; padding: 12px 14px;
-      border-radius: 15px; border: 1.5px solid var(--border);
-      background: rgba(11, 7, 24, 0.9); color: #fff; font-size: 14.5px; outline: none;
-    }
-    .input-box::placeholder { color: rgba(215, 204, 255, 0.5); }
-    .progress-track { height: 10px; border-radius: 999px; background: rgba(164,125,255,0.18); overflow: hidden; }
-    .progress-fill { height: 100%; width: 0%; border-radius: 999px; background: linear-gradient(90deg, var(--accent), var(--pink)); transition: width 0.3s ease; }
-
-    .task-row {
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      background: var(--surface-soft); border: 1px solid var(--border);
-      border-radius: 13px; padding: 10px 12px; font-size: 13.5px;
-    }
-    .task-row.done span { text-decoration: line-through; color: var(--muted); }
-
-    /* وضع FAMO Live الصوتي */
-    #live-modal {
-      position: fixed; inset: 0; z-index: 360;
-      display: none; flex-direction: column; justify-content: space-between; padding: 24px 20px 30px;
-      background: radial-gradient(circle at center, #2d1466 0%, #0b0618 68%, #040308 100%);
-    }
-    #live-modal.show { display: flex; }
-    .live-orb {
-      width: 156px; height: 156px; border-radius: 999px;
-      background: radial-gradient(circle at 30% 25%, #ff99c6, #ff3b88 38%, #6c47ff 78%, #1d0e42 100%);
-      box-shadow: 0 0 42px rgba(255, 59, 136, 0.65), 0 0 85px rgba(108, 71, 255, 0.45);
-      display: grid; place-items: center; cursor: pointer;
-      animation: liveBreath 2.2s ease-in-out infinite;
-    }
-    .live-orb.listening { animation: livePulse 0.9s ease-in-out infinite; }
-    @keyframes liveBreath { 0%, 100% { transform: scale(0.96); } 50% { transform: scale(1.04); } }
-    @keyframes livePulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.12); } }
-    .wave-bars { display: flex; align-items: center; gap: 6px; height: 28px; }
-    .wave-bars i {
-      display: block; width: 4px; height: 10px; border-radius: 999px;
-      background: linear-gradient(180deg, #ff7ab3, #8f6bff);
-      animation: waveAnim 1.1s ease-in-out infinite;
-    }
-    .wave-bars i:nth-child(2) { animation-delay: 0.15s; height: 22px; }
-    .wave-bars i:nth-child(3) { animation-delay: 0.3s; height: 28px; }
-    .wave-bars i:nth-child(4) { animation-delay: 0.45s; height: 18px; }
-    .wave-bars i:nth-child(5) { animation-delay: 0.6s; height: 12px; }
-    @keyframes waveAnim { 0%, 100% { transform: scaleY(0.5); } 50% { transform: scaleY(1.25); } }
-
-    .bottom-nav {
-      display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; flex-shrink: 0;
-      padding: 8px 12px calc(12px + env(safe-area-inset-bottom, 0px));
-      background: rgba(14, 9, 30, 0.97);
-      border-top: 1px solid var(--border);
-    }
-    .nav-btn {
-      border: none; background: transparent; color: var(--muted);
-      border-radius: 14px; padding: 8px 4px;
-      display: flex; flex-direction: column; align-items: center; gap: 4px;
-      font-size: 11.5px; font-weight: 800; cursor: pointer;
-    }
-    .nav-btn.active {
-      background: linear-gradient(135deg, rgba(116,77,255,0.28), rgba(255,59,136,0.22));
-      color: #fff; box-shadow: 0 3px 0 #31176e;
-    }
-
-    .toast {
-      position: fixed; bottom: 86px; left: 50%; transform: translateX(-50%);
-      background: #1d103d; border: 1px solid var(--border); color: #fff;
-      padding: 9px 16px; border-radius: 999px; font-size: 12.5px; font-weight: 700;
-      opacity: 0; pointer-events: none; transition: opacity 0.25s ease; z-index: 500;
-    }
-    .toast.show { opacity: 1; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#090612">
+<title>FAMO AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#090612;--panel:#151024;--panel2:#1d1531;--text:#f8f4ff;--muted:#aaa0bf;--purple:#9b5cff;--pink:#e45dff;--cyan:#6de8ff;--line:rgba(204,174,255,.14);--glow:0 0 34px rgba(151,75,255,.22)}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font-family:'Cairo',sans-serif}body{overflow-x:hidden;background:radial-gradient(ellipse at 50% -15%,#38205d 0,transparent 48%),radial-gradient(ellipse at 100% 55%,rgba(102,35,151,.13),transparent 38%),#090612}
+button,input,textarea{font:inherit}button{cursor:pointer;color:inherit;border:0}.app{max-width:520px;min-height:100dvh;margin:auto;padding:env(safe-area-inset-top) 16px calc(92px + env(safe-area-inset-bottom));position:relative;overflow:hidden}
+.ambient{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}.orb{position:absolute;border-radius:50%;filter:blur(55px);opacity:.2;animation:float 9s ease-in-out infinite}.orb.a{width:190px;height:190px;background:#8e3bff;top:18%;left:-100px}.orb.b{width:170px;height:170px;background:#e34fff;right:-100px;top:62%;animation-delay:-4s}@keyframes float{50%{transform:translateY(-28px) scale(1.12)}}
+header,.screen,.bottom-nav,.drawer,.modal{position:relative;z-index:1}.topbar{height:66px;display:flex;align-items:center;justify-content:space-between}.brand{display:flex;align-items:center;gap:10px;font-weight:900;letter-spacing:1px;font-size:21px}.brand-mark{width:39px;height:39px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(145deg,#c38aff,#6724cb);box-shadow:0 5px 25px #8c42ff66,inset 0 1px 2px #fff8;font-size:23px}.top-actions{display:flex;gap:9px}.icon-btn{width:42px;height:42px;border-radius:15px;background:linear-gradient(145deg,#211832,#120d1e);border:1px solid var(--line);display:grid;place-items:center;font-size:18px;box-shadow:inset 0 1px #ffffff0b}
+.screen{display:none;animation:appear .28s ease}.screen.active{display:block}@keyframes appear{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
+.eyebrow{font-size:11px;letter-spacing:2px;color:#c7a3ff;font-weight:800}.hero{margin-top:12px;padding:23px 20px 18px;border:1px solid #c89aff2b;border-radius:28px;background:linear-gradient(145deg,#24153cdd,#120e20f2 70%);box-shadow:var(--glow),inset 0 1px #ffffff12;position:relative;overflow:hidden}.hero:before{content:"";position:absolute;width:230px;height:230px;border:1px solid #c18aff1b;border-radius:50%;left:-90px;top:-100px;box-shadow:0 0 0 20px #c18aff08,0 0 0 42px #c18aff06}.hero h1{font-size:25px;line-height:1.45;margin:5px 0}.hero p{color:var(--muted);margin:0;font-size:13px}.hero-row{display:flex;align-items:center;justify-content:space-between;gap:6px;position:relative;z-index:1}.hero-copy{max-width:65%}
+.robot-wrap{width:126px;height:146px;position:relative;perspective:500px;flex:none;display:grid;place-items:center}.robot-shadow{position:absolute;width:100px;height:18px;bottom:6px;border-radius:50%;background:#9d52ff66;filter:blur(12px)}.robot{width:91px;height:104px;position:relative;transform-style:preserve-3d;animation:bob 4s ease-in-out infinite;filter:drop-shadow(0 12px 18px #9a4cff55)}@keyframes bob{50%{transform:translateY(-8px) rotateY(-7deg)}}.robot-head{position:absolute;top:0;left:5px;width:81px;height:70px;border-radius:27px 27px 24px 24px;background:linear-gradient(140deg,#fff 0%,#d9d0ef 48%,#9174bd 100%);box-shadow:inset -7px -8px 12px #6e4b9d55,inset 5px 5px 9px #fff,0 0 0 3px #b887ff55;transform:translateZ(10px)}.robot-face{position:absolute;inset:9px 8px 8px;border-radius:21px;background:linear-gradient(145deg,#171126,#080711);box-shadow:inset 0 0 17px #9c4cff66;display:flex;align-items:center;justify-content:center;gap:14px}.eye{width:10px;height:17px;border-radius:50%;background:#b987ff;box-shadow:0 0 12px 4px #a35cff;animation:blink 5s infinite}.eye.right{background:#77eaff;box-shadow:0 0 12px 4px #63dfff}@keyframes blink{0%,46%,50%,100%{transform:scaleY(1)}48%{transform:scaleY(.12)}}.robot-smile{position:absolute;bottom:10px;width:15px;height:7px;border-bottom:2px solid #e6b7ff;border-radius:50%}.ear{position:absolute;top:22px;width:13px;height:27px;border-radius:8px;background:linear-gradient(#d7b8ff,#7e43c7);box-shadow:0 0 14px #a45cff}.ear.l{left:-5px}.ear.r{right:-5px}.robot-body{position:absolute;bottom:0;left:24px;width:48px;height:39px;border-radius:17px 17px 13px 13px;background:linear-gradient(130deg,#f7f2ff,#a98ad5 70%,#6f4aa3);box-shadow:inset -4px -4px 7px #56377a66}.robot-core{position:absolute;top:12px;left:17px;width:14px;height:14px;border-radius:50%;background:#a95cff;box-shadow:0 0 14px 5px #9c4dff}.quick-input{margin-top:18px;display:flex;gap:8px;padding:8px;border-radius:19px;background:#0d0918;border:1px solid #b989ff45;box-shadow:0 0 24px #8e4dff1c}.quick-input input{min-width:0;flex:1;background:transparent;border:0;outline:0;color:white;padding:0 10px;font-size:13px}.send-btn,.primary{background:linear-gradient(135deg,#b36aff,#762bdb);border-radius:14px;padding:11px 16px;font-weight:800;box-shadow:0 6px 20px #8e43ff55}
+.section-head{display:flex;justify-content:space-between;align-items:center;margin:24px 2px 12px}.section-head h2{font-size:16px;margin:0}.section-head span{font-size:11px;color:var(--muted)}.feature-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.feature{min-height:115px;text-align:right;padding:15px;border-radius:21px;background:linear-gradient(145deg,#211632,#120e1e);border:1px solid var(--line);box-shadow:inset 0 1px #ffffff0a,0 9px 20px #0003;position:relative;overflow:hidden;transition:.2s}.feature:active{transform:scale(.97)}.feature:after{content:"";position:absolute;width:75px;height:75px;border-radius:50%;background:#a24fff1c;filter:blur(18px);left:-20px;top:-20px}.feature-icon{width:43px;height:43px;border-radius:15px;display:grid;place-items:center;font-size:22px;background:linear-gradient(145deg,#7040a8,#28153f);box-shadow:0 5px 17px #994dff44;margin-bottom:8px}.feature b{display:block;font-size:13px}.feature small{font-size:10px;color:var(--muted)}
+.promo{margin-top:14px;padding:15px 17px;border-radius:21px;border:1px solid #d7a75a40;background:linear-gradient(110deg,#38264b,#21162d 60%,#3b2a35);display:flex;align-items:center;gap:12px}.promo .crown{font-size:28px}.promo b{font-size:13px}.promo small{display:block;color:#c5b3ca;font-size:10px}
+.bottom-nav{position:fixed;bottom:calc(12px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(488px,calc(100% - 24px));padding:9px 8px;border-radius:23px;background:#171023ed;border:1px solid #c29aff28;box-shadow:0 12px 40px #0009,0 0 25px #9d4dff17;display:flex;justify-content:space-around;backdrop-filter:blur(20px)}.nav-item{background:none;color:#817794;display:flex;flex-direction:column;align-items:center;gap:1px;font-size:9px;min-width:52px}.nav-item i{font-style:normal;font-size:19px}.nav-item.active{color:#d5b5ff}.nav-item.active i{filter:drop-shadow(0 0 7px #b16aff)}
+.page-title{font-size:23px;margin:15px 0 3px}.page-sub{color:var(--muted);font-size:12px;margin:0 0 18px}
+.chat-top-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.voice-mode-btn{padding:8px 13px;border-radius:14px;background:linear-gradient(145deg,#25183b,#140e22);border:1px solid #c29aff3b;font-size:12px;font-weight:700;display:inline-flex;align-items:center;gap:7px;box-shadow:0 4px 16px #8c42ff26}
+.voice-mode-btn.live{background:linear-gradient(135deg,#b36aff,#762bdb);box-shadow:0 0 22px #a255ff88}
+.chat-box{height:calc(100dvh - 268px);min-height:330px;display:flex;flex-direction:column}.messages{flex:1;overflow-y:auto;padding:10px 2px 16px;display:flex;flex-direction:column;gap:13px}.msg{max-width:88%;padding:12px 14px;border-radius:18px;font-size:13px;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere}.msg.ai{align-self:flex-start;background:linear-gradient(145deg,#211632,#171023);border:1px solid var(--line);border-top-right-radius:5px}.msg.user{align-self:flex-end;background:linear-gradient(135deg,#8542d8,#5722a6);border-top-left-radius:5px;box-shadow:0 5px 16px #853de933}.msg audio{display:block;width:220px;max-width:100%;margin-top:8px;height:34px}.msg img{display:block;width:100%;max-width:260px;border-radius:14px;margin-top:8px;border:1px solid var(--line)}.typing{color:#c9a5ff;letter-spacing:3px}.chat-compose{display:flex;gap:8px;padding:9px;border:1px solid var(--line);border-radius:19px;background:#151020;align-items:center}.chat-compose input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:white;padding:0 8px;font-size:13px}
+.mic-btn{width:42px;height:40px;border-radius:14px;background:linear-gradient(145deg,#231738,#140e22);border:1px solid #c29aff38;display:grid;place-items:center;flex:none;box-shadow:inset 0 1px #ffffff12}
+.mic-btn.recording{background:linear-gradient(135deg,#d946ef,#762bdb);box-shadow:0 0 20px #d946ef88;animation:pulseMic 1s ease-in-out infinite alternate}
+@keyframes pulseMic{from{transform:scale(1)}to{transform:scale(1.06)}}
+.tool-list{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.tool-card{padding:19px 14px;min-height:130px;text-align:right;border-radius:22px;background:linear-gradient(145deg,#241737,#120e1e);border:1px solid var(--line)}.tool-card .feature-icon{margin-bottom:12px}.tool-card b{display:block;font-size:14px}.tool-card small{color:var(--muted);font-size:10px}
+.settings-list{display:grid;gap:10px}.setting{padding:15px;border-radius:18px;background:#191226;border:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;font-size:13px}.setting span{color:var(--muted);font-size:11px}.switch{width:42px;height:23px;border-radius:20px;background:#4d3c65;padding:3px}.switch:after{content:"";display:block;width:17px;height:17px;border-radius:50%;background:#fff;transition:.2s}.switch.on{background:#8d4ce4}.switch.on:after{transform:translateX(-19px)}
+.drawer{position:fixed;inset:0;z-index:5;background:#05030bd9;display:none;justify-content:flex-start}.drawer.open{display:flex}.drawer-panel{width:min(330px,85%);height:100%;padding:25px 19px;background:linear-gradient(160deg,#26163d,#100b1b);border-left:1px solid var(--line);box-shadow:20px 0 60px #0008}.drawer-close{float:left}.drawer-logo{text-align:center;padding:32px 0 20px}.drawer-logo .brand-mark{margin:auto;width:60px;height:60px;font-size:30px}.drawer-link{width:100%;text-align:right;padding:14px;margin:5px 0;border-radius:15px;background:#ffffff08;border:1px solid #ffffff0b}
+.toast{position:fixed;z-index:10;bottom:100px;left:50%;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#2a1b3f;border:1px solid #b987ff55;border-radius:13px;padding:10px 16px;font-size:12px;transition:.25s;white-space:nowrap}.toast.show{opacity:1;transform:translate(-50%,0)}
+#splash{position:fixed;inset:0;z-index:99;background:radial-gradient(ellipse at 50% 35%,#2b1749 0,#090612 72%);display:grid;place-items:center;transition:opacity .35s ease}
+#splash.hide{opacity:0;pointer-events:none}
+.splash-card{text-align:center;padding:26px}
+.splash-ring{width:96px;height:96px;margin:0 auto 16px;border-radius:30px;background:linear-gradient(145deg,#c38aff,#6724cb);display:grid;place-items:center;font-size:40px;font-weight:900;box-shadow:0 0 42px #9b5cff88,inset 0 1px 2px #fff8;animation:splashBob 1.6s ease-in-out infinite}
+@keyframes splashBob{50%{transform:translateY(-8px)}}
+.splash-title{font-size:26px;font-weight:900;letter-spacing:1px}.splash-sub{color:var(--muted);font-size:12px;margin-top:4px}
+.voice-modal{position:fixed;inset:0;z-index:40;background:#070410eb;backdrop-filter:blur(14px);display:none;place-items:center;padding:20px}
+.voice-modal.open{display:grid}
+.voice-card{width:min(380px,100%);padding:26px 22px;border-radius:28px;background:linear-gradient(155deg,#24153c,#120d20);border:1px solid #c29aff3b;text-align:center;box-shadow:var(--glow)}
+.voice-orb{width:104px;height:104px;margin:14px auto;border-radius:50%;background:radial-gradient(circle,#d7b5ff 0%,#8d43f3 60%,#39176e 100%);box-shadow:0 0 38px #9b5cff99;display:grid;place-items:center;font-size:34px}
+.voice-orb.active{animation:voicePulse 1.1s ease-in-out infinite alternate}
+@keyframes voicePulse{from{transform:scale(1)}to{transform:scale(1.14)}}
+@media(min-width:520px){.app{padding-top:12px}.hero{margin-top:20px}}
+</style>
 </head>
 <body>
+<div id="splash" role="dialog" aria-label="شاشة البداية">
+  <div class="splash-card">
+    <div class="splash-ring">F</div>
+    <div class="splash-title">FAMO <span style="color:#c18aff">AI</span></div>
+    <div class="splash-sub">جاري التحميل...</div>
+  </div>
+</div>
 
-  <!-- شاشة البداية المظلمة + اللوجو المداري -->
-  <div id="splash">
-    <div class="famo-orbit-wrap shine" style="width:128px;height:128px;">
-      <div class="orbit-ring"></div>
-      <div class="orbit-ring reverse"></div>
-      <svg class="famo-glyph-orbit" width="76" height="76" viewBox="0 0 96 96" fill="none">
-        <defs>
-          <linearGradient id="fGrad" x1="12" y1="14" x2="78" y2="82" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stop-color="#ff3b88"/>
-            <stop offset="55%" stop-color="#e32d7b"/>
-            <stop offset="100%" stop-color="#8b5cf6"/>
-          </linearGradient>
-        </defs>
-        <path d="M22 74L31 24C32 19 36 16 41 16H78L73 28H44L41 42H66L61 54H39L34 74H22Z" fill="url(#fGrad)"/>
-        <path d="M48 74L61 48L72 74H63L60 66H54L50 74H48Z" fill="#ff7ab3"/>
-        <circle cx="80" cy="48" r="6" fill="#ff9ac6"/>
-        <rect x="76.5" y="57" width="7" height="17" rx="3.5" fill="#ff7ab3"/>
+<div class="ambient"><div class="orb a"></div><div class="orb b"></div></div>
+<div class="app">
+<header class="topbar">
+  <button class="icon-btn" id="menuBtn" aria-label="القائمة">☰</button>
+  <div class="brand"><div class="brand-mark">F</div><span>FAMO <span style="color:#c18aff">AI</span></span></div>
+  <button class="icon-btn" id="notifyBtn" aria-label="الإشعارات">♢</button>
+</header>
+
+<main>
+<section class="screen active" id="home">
+  <div class="hero">
+    <div class="hero-row">
+      <div class="hero-copy"><div class="eyebrow">YOUR PERSONAL AI</div><h1>مرحباً بك في<br><span style="background:linear-gradient(90deg,#fff,#c18aff);background-clip:text;color:transparent">FAMO AI</span></h1><p>مساحتك الذكية للإبداع والتعلّم والإنجاز.</p></div>
+      <div class="robot-wrap" aria-label="شخصية فامو"><div class="robot-shadow"></div><div class="robot"><div class="ear l"></div><div class="ear r"></div><div class="robot-head"><div class="robot-face"><span class="eye"></span><span class="eye right"></span><span class="robot-smile"></span></div></div><div class="robot-body"><div class="robot-core"></div></div></div></div>
+    </div>
+    <form class="quick-input" id="quickForm"><span>✦</span><input id="quickInput" placeholder="اسأل FAMO AI أي شيء..." autocomplete="off"><button class="send-btn" aria-label="إرسال">➤</button></form>
+  </div>
+  <div class="section-head"><h2>اكتشف إمكانيات FAMO</h2><span>مصممة للإبداع ✦</span></div>
+  <div class="feature-grid">
+    <button class="feature" data-go="chat"><div class="feature-icon">✧</div><b>المحادثة الذكية</b><small>تحدث مع مساعدك الذكي</small></button>
+    <button class="feature" data-tool="image"><div class="feature-icon">▧</div><b>إنشاء الصور</b><small>حوّل أفكارك إلى صور</small></button>
+    <button class="feature" data-go="tools"><div class="feature-icon">⌘</div><b>الأدوات المتطورة</b><small>مجموعة أدوات ذكية</small></button>
+    <button class="feature" data-tool="study"><div class="feature-icon">▤</div><b>التعلم والدراسة</b><small>افهم وتعلّم بطريقة أذكى</small></button>
+  </div>
+  <div class="promo"><div class="crown">♛</div><div><b>FAMO Premium</b><small>مساحة أكبر وإمكانيات أكثر — قريباً</small></div><span style="margin-right:auto;color:#f0c67c">✦</span></div>
+</section>
+
+<section class="screen" id="chat">
+  <div class="chat-top-bar">
+    <div><h1 class="page-title" style="margin:0">المحادثة الذكية</h1><p class="page-sub" style="margin:0">مساحة حوارك مع FAMO AI</p></div>
+    <button class="voice-mode-btn" id="voiceCallBtn" type="button">🎙 تحدث صوتياً</button>
+  </div>
+  <div class="chat-box"><div class="messages" id="messages"></div>
+  <form class="chat-compose" id="chatForm">
+    <button class="mic-btn" id="micBtn" type="button" aria-label="تسجيل صوتي">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#e2ccff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="9" y="2" width="6" height="12" rx="3"/>
+        <path d="M5 10a7 7 0 0 0 14 0"/>
+        <line x1="12" y1="17" x2="12" y2="22"/>
       </svg>
-    </div>
-    <div class="splash-brand"><span>FAMO</span><span class="ai-tag">AI</span></div>
+    </button>
+    <input id="chatInput" placeholder="اكتب رسالتك أو (صورة: وصف)..." autocomplete="off">
+    <button class="send-btn" aria-label="إرسال">➤</button>
+  </form></div>
+</section>
+
+<section class="screen" id="tools">
+  <h1 class="page-title">الأدوات الذكية</h1><p class="page-sub">كل ما تحتاجه في مساحة واحدة</p>
+  <div class="tool-list">
+    <button class="tool-card" data-tool="image"><div class="feature-icon">▧</div><b>مولّد الصور</b><small>إنشاء صور من وصفك</small></button>
+    <button class="tool-card" data-tool="code"><div class="feature-icon">&lt;/&gt;</div><b>مساعد البرمجة</b><small>كتابة وشرح الأكواد</small></button>
+    <button class="tool-card" data-tool="summary"><div class="feature-icon">▤</div><b>تلخيص النصوص</b><small>اختصر المحتوى الطويل</small></button>
+    <button class="tool-card" data-tool="translate"><div class="feature-icon">文</div><b>الترجمة</b><small>ترجمة بين اللغات</small></button>
+    <button class="tool-card" data-tool="study"><div class="feature-icon">♧</div><b>التعلم والدراسة</b><small>شرح الدروس والمسائل</small></button>
+    <button class="tool-card" data-tool="voice"><div class="feature-icon">♫</div><b>الأدوات الصوتية</b><small>التفاعل بالصوت</small></button>
   </div>
+</section>
 
-  <!-- التطبيق الرئيسي -->
-  <div class="app">
-    <header class="topbar">
-      <div class="wordmark"><span>FAMO</span><span class="ai-inline">AI</span></div>
-      <button class="icon-btn" onclick="switchTab('more')" aria-label="الإعدادات">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
-        </svg>
-      </button>
-    </header>
+<section class="screen" id="files">
+  <h1 class="page-title">ملفاتي</h1><p class="page-sub">مساحة ملفاتك ومستنداتك</p>
+  <div class="hero"><div class="eyebrow">YOUR WORKSPACE</div><h2>كل أفكارك في مكان واحد</h2><p>واجهة الملفات جاهزة للربط بالتخزين ورفع المستندات.</p></div>
+  <div class="section-head"><h2>الوصول السريع</h2></div><div class="feature-grid"><button class="feature" data-tool="pdf"><div class="feature-icon">PDF</div><b>قارئ PDF</b><small>قراءة وتلخيص الملفات</small></button><button class="feature" data-tool="upload"><div class="feature-icon">↑</div><b>رفع ملف</b><small>إضافة مستنداتك</small></button></div>
+</section>
 
-    <main class="pages">
-      <!-- الرئيسية -->
-      <section id="page-home" class="page active">
-        <div class="hero">
-          <h1 id="greeting" style="margin:0;font-size:22px;font-weight:900;">مرحباً</h1>
-          <p style="margin:5px 0 0;font-size:13.5px;color:var(--muted);">ماذا ننجز اليوم؟</p>
-        </div>
-
-        <div class="ask-bar">
-          <input id="home-input" type="text" placeholder="اسأل FAMO AI أي شيء..." onkeydown="if(event.key==='Enter') askHome()" />
-          <button class="btn-3d send-btn shine" onclick="askHome()" aria-label="إرسال">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2">
-              <path d="M22 2L11 13M22 2L15 22L11 13L2 9L22 2Z"/>
-            </svg>
-          </button>
-        </div>
-
-        <div class="grid-3">
-          <div class="tile shine" onclick="openDedicatedChat('translation', 'شات الترجمة', 'مرحباً بك في شات الترجمة، أرسل النص لترجمته بدقة.')">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#a47dff" stroke-width="2.2">
-              <circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>
-            </svg>
-            <span>الترجمة</span>
-          </div>
-
-          <div class="tile shine" onclick="openDedicatedChat('study', 'شات الدراسة', 'مرحباً بك في شات الدراسة، اكتب الدرس لنشرحه ببساطة.')">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ff5c9e" stroke-width="2.2">
-              <path d="M2 9l10-5 10 5-10 5-10-5z"/><path d="M6 12v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5"/>
-            </svg>
-            <span>الدراسة</span>
-          </div>
-
-          <div class="tile shine" onclick="openDedicatedChat('ideas', 'شات الأفكار', 'مرحباً بك في شات الأفكار، قل لي موضوعك لنبتكر معاً.')">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#a47dff" stroke-width="2.2">
-              <path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.7.5 1 1.3 1 2.3h6c0-1 .3-1.8 1-2.3A7 7 0 0 0 12 2z"/>
-            </svg>
-            <span>الأفكار</span>
-          </div>
-        </div>
-
-        <button class="voice-cta shine" onclick="openLiveVoice()">
-          <span class="mic-orb">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.3">
-              <rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 19v3"/>
-            </svg>
-          </span>
-          <span>تكلم صوتياً مع Famo</span>
-        </button>
-
-        <div class="card" onclick="switchTab('tools')" style="cursor:pointer;">
-          <div style="display:flex;align-items:center;justify-content:space-between;">
-            <strong style="font-size:15px;">هدفك لهذا الأسبوع</strong>
-            <span id="goal-count" style="font-weight:900;color:var(--accent-2);">0/0</span>
-          </div>
-          <div class="progress-track"><div id="goal-bar" class="progress-fill"></div></div>
-        </div>
-      </section>
-
-      <!-- الشات المستقل -->
-      <section id="page-chat" class="page">
-        <div class="chat-toolbar">
-          <button class="chip" onclick="newConv()">+ جديد</button>
-          <select id="conv-select" class="chip" style="flex:1;min-width:0;" onchange="switchConv(this.value)"></select>
-          <button class="chip" onclick="renameConv()">تسمية</button>
-          <button class="chip" onclick="deleteConv()">حذف</button>
-        </div>
-
-        <div id="chat-stream" class="chat-stream"></div>
-
-        <div id="attach-preview" class="attach-preview">
-          <div style="display:flex;align-items:center;gap:8px;">
-            <img id="attach-thumb" alt="معاينة" />
-            <span id="attach-name">صورة مرفقة</span>
-          </div>
-          <button class="chip" onclick="clearAttachment()">إزالة</button>
-        </div>
-
-        <div class="ask-bar">
-          <input id="img-input" type="file" accept="image/*" style="display:none;" onchange="handleImageFile(this)" />
-          <button class="chip" onclick="document.getElementById('img-input').click()" aria-label="إرفاق صورة">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/>
-            </svg>
-          </button>
-          <button class="chip" onclick="openLiveVoice()" aria-label="التحدث صوتياً">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-              <rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 19v3"/>
-            </svg>
-          </button>
-          <input id="chat-input" type="text" placeholder="اكتب رسالة..." onkeydown="if(event.key==='Enter') sendMessage()" />
-          <button class="btn-3d send-btn shine" onclick="sendMessage()" aria-label="إرسال">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2">
-              <path d="M22 2L11 13M22 2L15 22L11 13L2 9L22 2Z"/>
-            </svg>
-          </button>
-        </div>
-      </section>
-
-      <!-- المهام -->
-      <section id="page-tools" class="page">
-        <div class="card">
-          <strong style="font-size:15px;">المهام والأهداف</strong>
-          <div style="display:flex;gap:8px;">
-            <input id="task-input" class="input-box" style="padding:10px 12px;" type="text" placeholder="أضف مهمة..." />
-            <button class="btn-3d shine" style="padding:0 16px;" onclick="addTask()">إضافة</button>
-          </div>
-          <div id="tasks-box" style="display:flex;flex-direction:column;gap:8px;"></div>
-        </div>
-      </section>
-
-      <!-- المزيد -->
-      <section id="page-more" class="page">
-        <div class="card">
-          <strong style="font-size:15px;">الاسم والذاكرة</strong>
-          <div style="display:flex;gap:8px;">
-            <input id="edit-name" class="input-box" style="padding:10px 12px;" type="text" placeholder="تعديل الاسم..." />
-            <button class="btn-3d shine" style="padding:0 16px;" onclick="saveName()">حفظ</button>
-          </div>
-        </div>
-      </section>
-    </main>
-
-    <nav class="bottom-nav">
-      <button id="nav-home" class="nav-btn active" onclick="switchTab('home')">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z"/>
-        </svg>
-        <span>الرئيسية</span>
-      </button>
-      <button id="nav-chat" class="nav-btn" onclick="switchTab('chat')">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10z"/>
-        </svg>
-        <span>الشات</span>
-      </button>
-      <button id="nav-tools" class="nav-btn" onclick="switchTab('tools')">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
-        </svg>
-        <span>المهام</span>
-      </button>
-      <button id="nav-more" class="nav-btn" onclick="switchTab('more')">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>
-        </svg>
-        <span>المزيد</span>
-      </button>
-    </nav>
+<section class="screen" id="more">
+  <h1 class="page-title">المزيد</h1><p class="page-sub">تحكّم في تجربتك مع FAMO</p>
+  <div class="settings-list">
+    <button class="setting" data-open="settings">⚙️ الإعدادات <span>إدارة التطبيق ←</span></button>
+    <button class="setting" data-open="profile">♙ الملف الشخصي <span>حسابك ←</span></button>
+    <button class="setting" data-open="goals">✧ أهدافي <span>خططك وإنجازاتك ←</span></button>
+    <button class="setting" data-open="about">ⓘ حول FAMO <span>الإصدار 1.0 ←</span></button>
   </div>
+</section>
 
-  <!-- شاشة FAMO Live الصوتية -->
-  <div id="live-modal">
-    <div style="display:flex;align-items:center;justify-content:space-between;">
-      <button class="chip" onclick="closeLiveVoice()">✕</button>
-      <span style="font-weight:900;letter-spacing:0.6px;">FAMO Live</span>
-      <span style="width:38px;"></span>
-    </div>
-
-    <div style="display:flex;flex-direction:column;align-items:center;gap:18px;text-align:center;">
-      <div id="live-orb" class="live-orb" onclick="toggleLiveRecognition()">
-        <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2">
-          <rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 19v3"/>
-        </svg>
-      </div>
-      <div class="wave-bars"><i></i><i></i><i></i><i></i><i></i></div>
-      <div style="font-size:17px;font-weight:800;">تحدث الآن، أنا أسمعك</div>
-      <div id="live-transcript" style="font-size:13.5px;color:var(--muted);min-height:22px;max-width:340px;">اضغط على الدائرة للبدء</div>
-    </div>
-
-    <button class="btn-3d shine" style="padding:14px 18px;width:100%;max-width:420px;align-self:center;" onclick="sendLiveToChat()">إرسال الكلام</button>
+<section class="screen" id="settings">
+  <h1 class="page-title">الإعدادات</h1><p class="page-sub">خصّص تجربة FAMO كما تحب</p>
+  <div class="settings-list">
+    <div class="setting">الوضع الداكن <button class="switch on" data-pref="dark" aria-label="الوضع الداكن"></button></div>
+    <div class="setting">المؤثرات الحركية <button class="switch on" data-pref="motion" aria-label="المؤثرات"></button></div>
+    <button class="setting" id="langBtn">اللغة <span>العربية · تغيير ←</span></button>
+    <div class="setting">الرد الصوتي التلقائي <button class="switch on" data-pref="tts" aria-label="الرد الصوتي"></button></div>
+    <button class="setting" id="clearDbBtn">مسح سجل قاعدة البيانات <span>حذف المحادثات ←</span></button>
+    <div class="setting">FAMO AI <span>الإصدار 1.0.0</span></div>
   </div>
+</section>
+</main>
 
-  <div id="toast" class="toast"></div>
+<nav class="bottom-nav" aria-label="التنقل">
+  <button class="nav-item active" data-nav="home"><i>⌂</i>الرئيسية</button>
+  <button class="nav-item" data-nav="tools"><i>✣</i>الأدوات</button>
+  <button class="nav-item" data-nav="chat"><i>✧</i>المحادثة</button>
+  <button class="nav-item" data-nav="files"><i>▤</i>الملفات</button>
+  <button class="nav-item" data-nav="more"><i>⋯</i>المزيد</button>
+</nav>
+</div>
 
-  <script>
-    const WORKER_URL = 'https://bold-surf-87cb.faomai2008.workers.dev';
+<div class="voice-modal" id="voiceModal" role="dialog" aria-label="محادثة صوتية مع FAMO">
+  <div class="voice-card">
+    <div class="eyebrow">VOICE CALL</div>
+    <h2 style="margin:6px 0 0">تحدث مع FAMO AI</h2>
+    <div class="voice-orb" id="voiceOrb">🎙</div>
+    <p id="voiceStatus" style="color:var(--muted);font-size:13px;margin:8px 0 18px">اضغط ابدأ للتحدث بدون كتابة</p>
+    <div style="display:flex;gap:10px;justify-content:center">
+      <button class="primary" id="toggleCallListenBtn" type="button">ابدأ الاستماع</button>
+      <button class="icon-btn" id="closeVoiceModalBtn" type="button" style="width:auto;padding:0 16px;font-size:13px">إغلاق</button>
+    </div>
+  </div>
+</div>
 
-    const KEYS = {
-      name: 'famo_ai_name_v5',
-      convs: 'famo_ai_convs_v5',
-      active: 'famo_ai_active_v5',
-      tasks: 'famo_ai_tasks_v5'
-    };
+<div class="drawer" id="drawer"><div class="drawer-panel"><button class="icon-btn drawer-close" id="closeDrawer">✕</button><div class="drawer-logo"><div class="brand-mark">F</div><h2>FAMO AI</h2><small style="color:var(--muted)">Dream • Learn • Achieve</small></div>
+<button class="drawer-link" data-nav="home">⌂　الرئيسية</button><button class="drawer-link" data-nav="chat">✧　المحادثة الذكية</button><button class="drawer-link" data-nav="tools">✣　الأدوات المتطورة</button><button class="drawer-link" data-nav="files">▤　الملفات والوثائق</button><button class="drawer-link" data-nav="settings">⚙　الإعدادات</button><button class="drawer-link" data-nav="more">⋯　المزيد</button></div><div style="flex:1" id="drawerBackdrop"></div></div>
+<div class="toast" id="toast" role="status"></div>
 
-    function getS(k, fb = '') { try { const v = localStorage.getItem(k); return v === null ? fb : v; } catch (_) { return fb; } }
-    function setS(k, v) { try { localStorage.setItem(k, v); } catch (_) {} }
-    function parseJ(raw, fb) { try { const p = JSON.parse(raw); return p ?? fb; } catch (_) { return fb; } }
+<script>
+'use strict';
+const API_CONFIG = {
+  chatEndpoint: '',   // مثال: 'https://your-backend.example.com/api/chat'
+  imageEndpoint: ''   // مثال: 'https://your-backend.example.com/api/image'
+};
+const DB_KEYS = { messages: 'famo_ai_messages_v1', prefs: 'famo_ai_prefs_v1' };
 
-    let state = {
-      name: getS(KEYS.name, ''),
-      convs: parseJ(getS(KEYS.convs, '[]'), []),
-      activeId: getS(KEYS.active, ''),
-      tasks: parseJ(getS(KEYS.tasks, '[]'), []),
-      pendingImage: null,
-      loadingChat: false,
-      liveText: ''
-    };
+const $=(s,root=document)=>root.querySelector(s);
+const $$=(s,root=document)=>Array.from(root.querySelectorAll(s));
+const toastEl=$('#toast');let toastTimer;
+function toast(message){toastEl.textContent=message;toastEl.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toastEl.classList.remove('show'),2600)}
 
-    function toast(msg) {
-      const el = document.getElementById('toast');
-      el.textContent = msg;
-      el.classList.add('show');
-      clearTimeout(window.__tt);
-      window.__tt = setTimeout(() => el.classList.remove('show'), 2300);
+function hideSplash(){const sp=$('#splash');if(!sp||sp.classList.contains('hide'))return;sp.classList.add('hide');setTimeout(()=>{sp.style.display='none';},380)}
+$('#splash').addEventListener('click',hideSplash);
+setTimeout(hideSplash,950);
+window.addEventListener('load',()=>setTimeout(hideSplash,300));
+
+function loadPrefs(){try{return Object.assign({dark:true,motion:true,tts:true},JSON.parse(localStorage.getItem(DB_KEYS.prefs)||'{}'))}catch{return{dark:true,motion:true,tts:true}}}
+let prefs=loadPrefs();
+function savePrefs(){try{localStorage.setItem(DB_KEYS.prefs,JSON.stringify(prefs))}catch{}}
+function applyPrefs(){
+  $$('.switch[data-pref]').forEach(sw=>{const k=sw.dataset.pref;sw.classList.toggle('on',Boolean(prefs[k]))});
+  $$('.orb').forEach(o=>{o.style.animationPlayState=prefs.motion?'running':'paused'});
+}
+applyPrefs();
+
+function loadMessages(){
+  try{
+    const arr=JSON.parse(localStorage.getItem(DB_KEYS.messages)||'null');
+    if(Array.isArray(arr)&&arr.length)return arr;
+  }catch{}
+  return[{who:'ai',text:'أهلاً بك! أنا FAMO 🤍\nكيف أقدر أساعدك اليوم؟'}];
+}
+let messagesDb=loadMessages();
+function saveMessages(){try{localStorage.setItem(DB_KEYS.messages,JSON.stringify(messagesDb.slice(-80)))}catch{}}
+
+function renderMessageNode(item){
+  const box=$('#messages');
+  const div=document.createElement('div');
+  div.className='msg '+(item.who==='user'?'user':'ai');
+  if(item.text){const span=document.createElement('div');span.textContent=item.text;div.appendChild(span)}
+  if(item.imageUrl){const img=document.createElement('img');img.src=item.imageUrl;img.alt=item.text||'صورة مولّدة';div.appendChild(img)}
+  if(item.audioData){const aud=document.createElement('audio');aud.controls=true;aud.src=item.audioData;div.appendChild(aud)}
+  box.appendChild(div);
+  box.scrollTop=box.scrollHeight;
+}
+function renderAllMessages(){$('#messages').innerHTML='';messagesDb.forEach(renderMessageNode)}
+renderAllMessages();
+
+function pushMessage(item){messagesDb.push(item);saveMessages();renderMessageNode(item)}
+
+function showScreen(name){const target=document.getElementById(name);if(!target){toast('القسم غير متاح حالياً');return}$$('.screen').forEach(s=>s.classList.toggle('active',s.id===name));$$('.nav-item').forEach(b=>b.classList.toggle('active',b.dataset.nav===name));$('#drawer').classList.remove('open');window.scrollTo({top:0,behavior:'smooth'})}
+document.addEventListener('click',e=>{
+ const nav=e.target.closest('[data-nav]');if(nav){showScreen(nav.dataset.nav);return}
+ const go=e.target.closest('[data-go]');if(go){showScreen(go.dataset.go);return}
+ const open=e.target.closest('[data-open]');if(open){const page=open.dataset.open;if(['settings'].includes(page))showScreen(page);else toast('هذه الصفحة قيد التجهيز');return}
+ const tool=e.target.closest('[data-tool]');if(tool){openTool(tool.dataset.tool);return}
+ const sw=e.target.closest('.switch');
+ if(sw){
+   sw.classList.toggle('on');
+   if(sw.dataset.pref){prefs[sw.dataset.pref]=sw.classList.contains('on');savePrefs();applyPrefs()}
+ }
+});
+$('#menuBtn').addEventListener('click',()=>$('#drawer').classList.add('open'));
+$('#closeDrawer').addEventListener('click',()=>$('#drawer').classList.remove('open'));
+$('#drawerBackdrop').addEventListener('click',()=>$('#drawer').classList.remove('open'));
+$('#notifyBtn').addEventListener('click',()=>toast('لا توجد إشعارات جديدة'));
+$('#langBtn').addEventListener('click',()=>toast('إضافة اللغات ستتوفر في تحديث قادم'));
+$('#clearDbBtn').addEventListener('click',()=>{
+  messagesDb=[{who:'ai',text:'تم مسح السجل. أهلاً بك مجدداً في FAMO AI 🤍'}];
+  saveMessages();renderAllMessages();toast('تم مسح قاعدة البيانات المحلية');
+});
+
+const toolNames={image:'إنشاء الصور',code:'مساعد البرمجة',summary:'تلخيص النصوص',translate:'الترجمة',study:'التعلم والدراسة',voice:'الأدوات الصوتية',pdf:'قارئ PDF',upload:'رفع الملفات'};
+function openTool(key){
+  showScreen('chat');
+  const input=$('#chatInput');
+  input.value=key==='image'?'صورة: ' : ('أريد استخدام أداة: '+(toolNames[key]||'المساعد الذكي')+'.');
+  input.focus();
+  toast(key==='image'?'اكتب وصف الصورة بعد (صورة:)':'اكتب طلبك وسأساعدك في هذه المهمة');
+}
+
+function speakText(text){
+  if(!prefs.tts||!('speechSynthesis' in window)||!text)return;
+  try{
+    window.speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(text);
+    u.lang='ar-SA';
+    window.speechSynthesis.speak(u);
+  }catch{}
+}
+
+function makeDemoSvgImage(prompt){
+  const safe=(prompt||'FAMO AI').replace(/[<>&"]/g,'').slice(0,36);
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#28144a"/><stop offset="55%" stop-color="#7c3aed"/><stop offset="100%" stop-color="#e45dff"/></linearGradient></defs><rect width="512" height="512" rx="48" fill="url(#g)"/><circle cx="256" cy="215" r="92" fill="#0d0818" opacity=".65"/><text x="256" y="228" text-anchor="middle" fill="#fff" font-family="Cairo,sans-serif" font-size="38" font-weight="900">FAMO AI</text><text x="256" y="370" text-anchor="middle" fill="#f8f4ff" font-family="Cairo,sans-serif" font-size="24">${safe}</text></svg>`;
+  return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+}
+
+async function generateImage(prompt){
+  if(API_CONFIG.imageEndpoint){
+    const res=await fetch(API_CONFIG.imageEndpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt})});
+    const data=await res.json();
+    if(data&&data.imageUrl)return data.imageUrl;
+  }
+  return makeDemoSvgImage(prompt);
+}
+
+async function askAI(prompt){
+  if(API_CONFIG.chatEndpoint){
+    const res=await fetch(API_CONFIG.chatEndpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt,history:messagesDb.slice(-12)})});
+    const data=await res.json();
+    if(data&&(data.reply||data.text))return data.reply||data.text;
+  }
+  return 'وصلت رسالتك: "'+prompt+'". اربط API_CONFIG.chatEndpoint بخادمك الآمن للحصول على ردود حية.';
+}
+
+async function sendChat(text,{spoken=false}={}){
+  const value=(text||'').trim();
+  if(!value)return;
+  const imgMatch=value.match(/^(?:صورة|ارسم|image)\s*[:：]\s*(.+)$/i);
+  pushMessage({who:'user',text:value});
+
+  const box=$('#messages');
+  const wait=document.createElement('div');
+  wait.className='msg ai typing';
+  wait.textContent=imgMatch?'جاري توليد الصورة ...':'FAMO يفكر ...';
+  box.appendChild(wait);box.scrollTop=box.scrollHeight;
+
+  try{
+    if(imgMatch){
+      const prompt=imgMatch[1].trim();
+      const imageUrl=await generateImage(prompt);
+      wait.remove();
+      const reply='تم توليد الصورة: '+prompt;
+      pushMessage({who:'ai',text:reply,imageUrl});
+      if(spoken)speakText(reply);
+    }else{
+      const reply=await askAI(value);
+      wait.remove();
+      pushMessage({who:'ai',text:reply});
+      if(spoken)speakText(reply);
     }
+  }catch{
+    wait.remove();
+    pushMessage({who:'ai',text:'تعذر الاتصال بالخادم حالياً، تحقق من إعدادات API_CONFIG.'});
+  }
+}
 
-    function playLogoSound() {
-      try {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (!AudioCtx) return;
-        const ctx = new AudioCtx();
-        [523.25, 659.25, 783.99].forEach((f, i) => {
-          const osc = ctx.createOscillator();
-          const g = ctx.createGain();
-          osc.type = 'sine';
-          osc.frequency.value = f;
-          g.gain.setValueAtTime(0.001, ctx.currentTime + i * 0.11);
-          g.gain.exponentialRampToValueAtTime(0.08, ctx.currentTime + i * 0.11 + 0.04);
-          g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + i * 0.11 + 0.34);
-          osc.connect(g); g.connect(ctx.destination);
-          osc.start(ctx.currentTime + i * 0.11);
-          osc.stop(ctx.currentTime + i * 0.11 + 0.36);
-        });
-      } catch (_) {}
-    }
+$('#chatForm').addEventListener('submit',e=>{e.preventDefault();const input=$('#chatInput');const v=input.value;input.value='';sendChat(v)});
+$('#quickForm').addEventListener('submit',e=>{e.preventDefault();const v=$('#quickInput').value;$('#quickInput').value='';showScreen('chat');sendChat(v)});
 
-    function persist() {
-      setS(KEYS.name, state.name);
-      setS(KEYS.convs, JSON.stringify(state.convs));
-      setS(KEYS.active, state.activeId);
-      setS(KEYS.tasks, JSON.stringify(state.tasks));
-    }
+/* تسجيل صوتي داخل الشات */
+let mediaRecorder=null,audioChunks=[],isRecording=false,sttRec=null,sttTranscript='';
+function createSpeechRecognizer(){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR)return null;
+  const r=new SR();r.lang='ar-SA';r.interimResults=false;r.maxAlternatives=1;
+  return r;
+}
 
-    function renderProfile() {
-      document.getElementById('greeting').textContent = `مرحباً ${state.name || 'صديقنا'}`;
-      document.getElementById('edit-name').value = state.name;
-    }
-
-    function saveName() {
-      const v = (document.getElementById('edit-name').value || '').trim();
-      if (!v) return toast('اكتب اسماً أولاً');
-      state.name = v; persist(); renderProfile(); toast('تم حفظ الاسم');
-    }
-
-    function ensureConv() {
-      if (!Array.isArray(state.convs) || !state.convs.length) {
-        const id = 'c_main';
-        state.convs = [{ id, title: 'محادثة عامة', greeting: 'أهلاً بك، ابدأ محادثتك الآن.', messages: [] }];
-        state.activeId = id;
-        persist();
-      }
-      if (!state.convs.some(c => c.id === state.activeId)) state.activeId = state.convs[0].id;
-    }
-
-    function activeConv() { ensureConv(); return state.convs.find(c => c.id === state.activeId); }
-
-    function openDedicatedChat(id, title, greeting) {
-      let conv = state.convs.find(c => c.id === id);
-      if (!conv) {
-        conv = { id, title, greeting, messages: [] };
-        state.convs.unshift(conv);
-      }
-      state.activeId = id;
-      persist();
-      playLogoSound();
-      switchTab('chat');
-    }
-
-    function switchTab(tab) {
-      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-      document.getElementById('page-' + tab).classList.add('active');
-      document.getElementById('nav-' + tab)?.classList.add('active');
-      if (tab === 'chat') renderChat();
-    }
-
-    function speakText(text) {
-      if (!('speechSynthesis' in window) || !text) return;
-      try {
-        window.speechSynthesis.cancel();
-        const u = new SpeechSynthesisUtterance(text);
-        u.lang = 'ar-SA';
-        window.speechSynthesis.speak(u);
-      } catch (_) {}
-    }
-
-    function speakerSvg() {
-      return `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
-        <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
-        <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
-      </svg>`;
-    }
-
-    function orbitMarkup(size = 84, glyph = 48) {
-      return `<div class="famo-orbit-wrap shine" style="width:${size}px;height:${size}px;">
-        <div class="orbit-ring"></div>
-        <div class="orbit-ring reverse"></div>
-        <svg class="famo-glyph-orbit" width="${glyph}" height="${glyph}" viewBox="0 0 96 96" fill="none">
-          <path d="M22 74L31 24C32 19 36 16 41 16H78L73 28H44L41 42H66L61 54H39L34 74H22Z" fill="#ff3b88"/>
-          <path d="M48 74L61 48L72 74H63L60 66H54L50 74H48Z" fill="#a47dff"/>
-        </svg>
-      </div>`;
-    }
-
-    function renderConvSelect() {
-      const sel = document.getElementById('conv-select');
-      sel.innerHTML = '';
-      state.convs.forEach(c => {
-        const o = document.createElement('option');
-        o.value = c.id; o.textContent = c.title;
-        if (c.id === state.activeId) o.selected = true;
-        sel.appendChild(o);
-      });
-    }
-
-    function renderChat() {
-      renderConvSelect();
-      const conv = activeConv();
-      const box = document.getElementById('chat-stream');
-      box.innerHTML = '';
-
-      const hero = document.createElement('div');
-      hero.className = 'chat-hero-orbit';
-      hero.innerHTML = `${orbitMarkup(82, 46)}<div class="chat-hero-title">${conv.greeting || 'مرحباً بك'}</div>`;
-      box.appendChild(hero);
-
-      conv.messages.forEach(m => {
-        if (m.role === 'user') {
-          const d = document.createElement('div');
-          d.className = 'msg-user';
-          if (m.imageData) {
-            const img = document.createElement('img');
-            img.className = 'msg-img'; img.src = m.imageData;
-            d.appendChild(img);
-          }
-          const t = document.createElement('div');
-          t.textContent = m.text;
-          d.appendChild(t);
-          box.appendChild(d);
-        } else {
-          const wrap = document.createElement('div');
-          wrap.className = 'msg-ai-wrap';
-          const b = document.createElement('div');
-          b.className = 'msg-ai';
-          b.innerHTML = m.loading ? orbitMarkup(30, 17) : '';
-          if (!m.loading) b.textContent = m.text;
-          wrap.appendChild(b);
-
-          if (!m.loading && m.text) {
-            const btn = document.createElement('button');
-            btn.className = 'listen-btn';
-            btn.innerHTML = `${speakerSvg()}<span>استماع</span>`;
-            btn.onclick = () => speakText(m.text);
-            wrap.appendChild(btn);
-          }
-          box.appendChild(wrap);
-        }
-      });
-      box.scrollTop = box.scrollHeight;
-    }
-
-    function newConv() {
-      const id = 'c_' + Date.now();
-      state.convs.unshift({ id, title: `محادثة ${state.convs.length + 1}`, greeting: 'محادثة جديدة جاهزة.', messages: [] });
-      state.activeId = id; persist(); playLogoSound(); renderChat();
-    }
-    function switchConv(id) { state.activeId = id; persist(); playLogoSound(); renderChat(); }
-    function renameConv() {
-      const conv = activeConv();
-      const v = prompt('اسم المحادثة:', conv.title);
-      if (v && v.trim()) { conv.title = v.trim(); persist(); renderConvSelect(); }
-    }
-    function deleteConv() {
-      if (state.convs.length <= 1) return toast('لا يمكن حذف آخر محادثة');
-      state.convs = state.convs.filter(c => c.id !== state.activeId);
-      state.activeId = state.convs[0].id; persist(); renderChat();
-    }
-
-    function handleImageFile(input) {
-      const file = input.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        const dataUrl = String(reader.result || '');
-        state.pendingImage = { name: file.name, mime: file.type || 'image/jpeg', base64: dataUrl.split(',')[1] || '', dataUrl };
-        document.getElementById('attach-thumb').src = dataUrl;
-        document.getElementById('attach-name').textContent = file.name;
-        document.getElementById('attach-preview').classList.add('show');
+async function toggleChatRecording(){
+  const btn=$('#micBtn');
+  if(!isRecording){
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){toast('الميكروفون غير مدعوم في هذه المعاينة');return}
+    try{
+      const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+      audioChunks=[];sttTranscript='';
+      mediaRecorder=new MediaRecorder(stream);
+      mediaRecorder.ondataavailable=ev=>{if(ev.data&&ev.data.size)audioChunks.push(ev.data)};
+      mediaRecorder.onstop=()=>{
+        stream.getTracks().forEach(t=>t.stop());
+        const blob=new Blob(audioChunks,{type:mediaRecorder.mimeType||'audio/webm'});
+        const reader=new FileReader();
+        reader.onloadend=async()=>{
+          const text=sttTranscript||'رسالة صوتية';
+          pushMessage({who:'user',text,audioData:reader.result});
+          const reply=await askAI(text);
+          pushMessage({who:'ai',text:reply});
+          speakText(reply);
+        };
+        reader.readAsDataURL(blob);
       };
-      reader.readAsDataURL(file);
-    }
-    function clearAttachment() {
-      state.pendingImage = null;
-      document.getElementById('img-input').value = '';
-      document.getElementById('attach-preview').classList.remove('show');
-    }
+      sttRec=createSpeechRecognizer();
+      if(sttRec){sttRec.onresult=ev=>{sttTranscript=ev.results?.[0]?.[0]?.transcript||''};try{sttRec.start()}catch{}}
+      mediaRecorder.start();
+      isRecording=true;btn.classList.add('recording');toast('جاري التسجيل... اضغط المايك للإرسال');
+    }catch{toast('تعذر الوصول إلى الميكروفون')}
+  }else{
+    isRecording=false;btn.classList.remove('recording');
+    if(sttRec){try{sttRec.stop()}catch{}}
+    if(mediaRecorder&&mediaRecorder.state!=='inactive')mediaRecorder.stop();
+  }
+}
+$('#micBtn').addEventListener('click',toggleChatRecording);
 
-    async function sendMessage(preset) {
-      if (state.loadingChat) return;
-      const inp = document.getElementById('chat-input');
-      const text = (preset ?? inp.value).trim();
-      const img = state.pendingImage;
-      if (!text && !img) return;
-      if (!preset) inp.value = '';
-      clearAttachment();
-
-      const conv = activeConv();
-      conv.messages.push({ role: 'user', text: text || 'حلل هذه الصورة', imageData: img?.dataUrl || '' });
-      const idx = conv.messages.push({ role: 'ai', text: '', loading: true }) - 1;
-      state.loadingChat = true; persist(); renderChat();
-
-      const history = conv.messages.slice(0, idx).slice(-6).map(m => ({ role: m.role, text: m.text }));
-      try {
-        const res = await fetch(WORKER_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            message: text || 'حلل هذه الصورة باختصار ووضوح.',
-            history,
-            imageBase64: img?.base64 || '',
-            imageMime: img?.mime || ''
-          })
-        });
-        const data = await res.json();
-        conv.messages[idx] = { role: 'ai', text: data.reply || data.error || 'لم يصل رد.', loading: false };
-      } catch (_) {
-        conv.messages[idx] = { role: 'ai', text: 'تعذر الاتصال بالخادم الوسيط.', loading: false };
-      } finally {
-        state.loadingChat = false; persist(); renderChat();
-      }
-    }
-
-    function askHome() {
-      const inp = document.getElementById('home-input');
-      const v = inp.value.trim();
-      if (!v) return;
-      inp.value = '';
-      switchTab('chat');
-      sendMessage(v);
-    }
-
-    let liveRec = null;
-    function openLiveVoice() {
-      state.liveText = '';
-      document.getElementById('live-transcript').textContent = 'اضغط على الدائرة للبدء';
-      document.getElementById('live-modal').classList.add('show');
-    }
-    function closeLiveVoice() {
-      if (liveRec) { liveRec.stop(); liveRec = null; }
-      document.getElementById('live-orb').classList.remove('listening');
-      document.getElementById('live-modal').classList.remove('show');
-    }
-    function toggleLiveRecognition() {
-      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SR) return toast('التعرف الصوتي غير مدعوم هنا');
-      const orb = document.getElementById('live-orb');
-      if (liveRec) { liveRec.stop(); liveRec = null; orb.classList.remove('listening'); return; }
-      const r = new SR();
-      r.lang = 'ar-SA'; liveRec = r; orb.classList.add('listening');
-      document.getElementById('live-transcript').textContent = 'جاري الاستماع...';
-      r.onresult = (e) => {
-        const t = e.results?.[0]?.[0]?.transcript || '';
-        if (t) { state.liveText = t; document.getElementById('live-transcript').textContent = t; }
-      };
-      r.onend = () => { liveRec = null; orb.classList.remove('listening'); };
-      r.onerror = () => { liveRec = null; orb.classList.remove('listening'); toast('تعذر التقاط الصوت'); };
-      r.start();
-    }
-    function sendLiveToChat() {
-      const t = (state.liveText || '').trim();
-      closeLiveVoice();
-      if (!t) return toast('لم يتم التقاط كلام بعد');
-      switchTab('chat');
-      sendMessage(t);
-    }
-
-    function renderTasks() {
-      const box = document.getElementById('tasks-box');
-      box.innerHTML = '';
-      state.tasks.forEach((t, i) => {
-        const row = document.createElement('div');
-        row.className = 'task-row' + (t.done ? ' done' : '');
-        const sp = document.createElement('span');
-        sp.textContent = t.title; sp.style.flex = '1'; sp.style.cursor = 'pointer';
-        sp.onclick = () => { state.tasks[i].done = !state.tasks[i].done; persist(); renderTasks(); };
-        const del = document.createElement('button');
-        del.className = 'chip'; del.textContent = 'حذف';
-        del.onclick = () => { state.tasks.splice(i, 1); persist(); renderTasks(); };
-        row.append(sp, del); box.appendChild(row);
-      });
-      const total = state.tasks.length;
-      const done = state.tasks.filter(t => t.done).length;
-      document.getElementById('goal-count').textContent = `${done}/${total}`;
-      document.getElementById('goal-bar').style.width = total ? `${Math.round((done / total) * 100)}%` : '0%';
-    }
-    function addTask() {
-      const inp = document.getElementById('task-input');
-      const v = inp.value.trim();
-      if (!v) return;
-      state.tasks.push({ title: v, done: false });
-      inp.value = ''; persist(); renderTasks();
-    }
-
-    function closeSplash() {
-      document.getElementById('splash')?.classList.add('hide');
-    }
-
-    try { ensureConv(); renderProfile(); renderTasks(); playLogoSound(); } catch (_) {}
-    setTimeout(closeSplash, 1800);
-  </script>
+/* وضع محادثة صوتية كاملة بدون كتابة */
+let voiceCallListening=false,callRec=null;
+function openVoiceModal(){$('#voiceModal').classList.add('open')}
+function closeVoiceModal(){
+  voiceCallListening=false;
+  $('#voiceOrb').classList.remove('active');
+  $('#toggleCallListenBtn').textContent='ابدأ الاستماع';
+  $('#voiceStatus').textContent='اضغط ابدأ للتحدث بدون كتابة';
+  if(callRec){try{callRec.stop()}catch{}}
+  $('#voiceModal').classList.remove('open');
+}
+$('#voiceCallBtn').addEventListener('click',openVoiceModal);
+$('#closeVoiceModalBtn').addEventListener('click',closeVoiceModal);
+$('#toggleCallListenBtn').addEventListener('click',()=>{
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){toast('التعرف الصوتي المباشر غير مدعوم هنا');return}
+  if(!voiceCallListening){
+    voiceCallListening=true;$('#voiceOrb').classList.add('active');
+    $('#toggleCallListenBtn').textContent='إيقاف';$('#voiceStatus').textContent='أستمع إليك الآن...';
+    callRec=new SR();callRec.lang='ar-SA';callRec.interimResults=false;
+    callRec.onresult=async ev=>{
+      const spokenText=ev.results?.[0]?.[0]?.transcript||'';
+      if(!spokenText)return;
+      $('#voiceStatus').textContent='أنت: '+spokenText;
+      await sendChat(spokenText,{spoken:true});
+    };
+    callRec.onend=()=>{if(voiceCallListening){try{callRec.start()}catch{}}};
+    try{callRec.start()}catch{closeVoiceModal()}
+  }else{
+    closeVoiceModal();
+  }
+});
+</script>
 </body>
 </html>
