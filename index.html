@@ -8,6 +8,16 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+<script>
+  window.OneSignalDeferred = window.OneSignalDeferred || [];
+  OneSignalDeferred.push(async function(OneSignal) {
+    await OneSignal.init({
+      appId: "2617ccb3-be9b-47aa-8cea-7801af200c4b",
+    });
+  });
+</script>
+
 <style>
 :root{--bg:#090612;--panel:#151024;--panel2:#1d1531;--text:#f8f4ff;--muted:#b9add4;--purple:#9b5cff;--pink:#e45dff;--cyan:#6de8ff;--line:rgba(204,174,255,.2);--glow:0 0 42px rgba(151,75,255,.34)}
 *{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,'Segoe UI',Roboto,'Noto Sans Arabic','Cairo',sans-serif;font-weight:500}body{overflow-x:hidden;background:radial-gradient(ellipse at 50% -12%,#4b267d 0,transparent 50%),radial-gradient(ellipse at 0% 45%,rgba(167,72,255,.24),transparent 46%),radial-gradient(ellipse at 100% 58%,rgba(228,93,255,.22),transparent 46%),radial-gradient(ellipse at 50% 105%,rgba(109,232,255,.12),transparent 45%),#090612}
