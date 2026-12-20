@@ -941,6 +941,15 @@ function exportThreadToPdf(){
   toast('تم تجهيز ملف PDF');
 }
 $('#exportPdfBtn').addEventListener('click', exportThreadToPdf);
+async function webSearch(query) {
+  const res = await fetch(
+    'https://bold-surf-87cb.faomai2008.workers.dev/search?q=' +
+      encodeURIComponent(query)
+  );
+  if (!res.ok) return [];
+  const data = await res.json();
+  return data.results || [];
+}
 
 let mediaRecorder = null, audioChunks = [], isRecording = false, sttRec = null, sttTranscript = '';
 function createSpeechRecognizer(){
