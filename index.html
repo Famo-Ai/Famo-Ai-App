@@ -108,6 +108,7 @@ header,.screen,.bottom-nav,.drawer,.voice-modal{position:relative;z-index:2}.top
 .settings-list{display:grid;gap:10px}.setting{padding:15px;border-radius:18px;background:#191226;border:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;font-size:13px;width:100%;text-align:right}.setting span{color:var(--muted);font-size:11px}
 .vip-card{padding:18px;border-radius:20px;border:1px solid rgba(240,198,124,.42);background:linear-gradient(125deg,#3d2659,#1e1430 62%,#462942);display:flex;align-items:center;justify-content:space-between;gap:12px}
 .vip-badge{padding:5px 11px;border-radius:999px;background:rgba(240,198,124,.18);border:1px solid rgba(240,198,124,.5);color:#ffd98e;font-size:11px;font-weight:800;white-space:nowrap}
+.google-btn{padding:15px;border-radius:18px;background:linear-gradient(145deg,#24183a,#150f24);border:1px solid rgba(208,176,255,.32);display:flex;justify-content:space-between;align-items:center;font-size:13px;width:100%;text-align:right;box-shadow:0 6px 20px rgba(0,0,0,.35)}
 .switch{width:42px;height:23px;border-radius:20px;background:#4d3c65;padding:3px}.switch:after{content:"";display:block;width:17px;height:17px;border-radius:50%;background:#fff;transition:.2s}.switch.on{background:#8d4ce4}.switch.on:after{transform:translateX(-19px)}
 html[dir="ltr"] .switch.on:after{transform:translateX(19px)}
 .drawer{position:fixed;inset:0;z-index:50;background:#05030bd9;display:none;justify-content:flex-start}.drawer.open{display:flex}.drawer-panel{width:min(330px,85%);height:100%;padding:25px 19px;background:linear-gradient(160deg,#26163d,#100b1b);border-left:1px solid var(--line)}.drawer-close{float:left}.drawer-logo{text-align:center;padding:32px 0 20px}.drawer-logo .brand-mark{margin:auto;width:60px;height:60px}.drawer-link{width:100%;text-align:right;padding:13px 14px;margin:5px 0;border-radius:15px;background:#ffffff0a;border:1px solid #ffffff12;display:flex;align-items:center;gap:10px}
@@ -308,6 +309,10 @@ html[dir="ltr"] .switch.on:after{transform:translateX(19px)}
 <section class="screen" id="more">
   <h1 class="page-title">المزيد</h1><p class="page-sub">تحكّم في تجربتك مع FAMO</p>
   <div class="settings-list" style="margin-top:14px">
+    <button class="google-btn" id="googleAuthBtn" type="button">
+      <span><b style="display:block;font-size:14px;color:#fff">تسجيل الدخول بجوجل</b><small id="googleAuthStatus" style="color:var(--muted)">غير مسجل</small></span>
+      <span class="vip-badge" id="googleAuthBadge">Google</span>
+    </button>
     <div class="vip-card" id="vipCard">
       <div>
         <b style="font-size:15px;display:block">اشتراك VIP</b>
@@ -325,6 +330,10 @@ html[dir="ltr"] .switch.on:after{transform:translateX(19px)}
 <section class="screen" id="settings">
   <h1 class="page-title">الإعدادات</h1><p class="page-sub">خصّص تجربة FAMO كما تحب</p>
   <div class="settings-list" style="margin-top:14px">
+    <button class="google-btn" id="googleAuthBtnSettings" type="button">
+      <span><b style="display:block;font-size:14px;color:#fff">حساب Google</b><small id="googleAuthStatusSettings" style="color:var(--muted)">ربط أو تسجيل الخروج</small></span>
+      <span class="vip-badge">OAuth</span>
+    </button>
     <div class="setting">الوضع الداكن <button class="switch on" data-pref="dark" aria-label="الوضع الداكن"></button></div>
     <div class="setting">المؤثرات الحركية <button class="switch on" data-pref="motion" aria-label="المؤثرات"></button></div>
     <button class="setting" id="langBtn" type="button">اللغة <span id="langLabel">العربية · تغيير</span></button>
@@ -1016,6 +1025,68 @@ $('#toggleCallListenBtn').addEventListener('click', () => {
   } else { closeVoiceModal(); }
 });
 </script>
+
+<script type="module">
+  import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+  const SUPABASE_URL = 'https://ulgfryqypwzedmhxkpix.supabase.co';
+  // ضع هنا مفتاح anon public من Supabase -> Project Settings -> API
+  const SUPABASE_ANON_KEY = 'YOUR_SUPABASE_ANON_KEY';
+
+  const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+  function updateGoogleAuthUI(session) {
+    const user = session && session.user;
+    const statusEl = document.getElementById('googleAuthStatus');
+    const statusSettingsEl = document.getElementById('googleAuthStatusSettings');
+    const badgeEl = document.getElementById('googleAuthBadge');
+    const labelEl = document.querySelector('#googleAuthBtn b');
+
+    if (user) {
+      if (labelEl) labelEl.textContent = 'تسجيل الخروج من جوجل';
+      if (statusEl) statusEl.textContent = user.email || 'مسجل الدخول';
+      if (statusSettingsEl) statusSettingsEl.textContent = user.email || 'متصل';
+      if (badgeEl) badgeEl.textContent = 'متصل';
+    } else {
+      if (labelEl) labelEl.textContent = 'تسجيل الدخول بجوجل';
+      if (statusEl) statusEl.textContent = 'غير مسجل';
+      if (statusSettingsEl) statusSettingsEl.textContent = 'ربط أو تسجيل الخروج';
+      if (badgeEl) badgeEl.textContent = 'Google';
+    }
+  }
+
+  async function handleGoogleAuthClick() {
+    const { data: { session } } = await supabase.auth.getSession();
+    if (session) {
+      const { error } = await supabase.auth.signOut();
+      if (error) {
+        toast('تعذر تسجيل الخروج');
+        return;
+      }
+      toast('تم تسجيل الخروج');
+      return;
+    }
+
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: 'google',
+      options: {
+        redirectTo: window.location.origin + window.location.pathname
+      }
+    });
+    if (error) {
+      toast('تعذر بدء تسجيل الدخول بجوجل');
+    }
+  }
+
+  document.getElementById('googleAuthBtn')?.addEventListener('click', handleGoogleAuthClick);
+  document.getElementById('googleAuthBtnSettings')?.addEventListener('click', handleGoogleAuthClick);
+
+  const { data: { session } } = await supabase.auth.getSession();
+  updateGoogleAuthUI(session);
+
+  supabase.auth.onAuthStateChange((_event, nextSession) => {
+    updateGoogleAuthUI(nextSession);
+  });
+</script>
 </body>
 </html>
- 
