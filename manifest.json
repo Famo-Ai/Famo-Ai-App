@@ -1,0 +1,18 @@
+{
+  "name": "FAMO AI",
+  "short_name": "FAMO AI",
+  "description": "FAMO AI assistant",
+  "start_url": "/Famo-Ai-App/",
+  "scope": "/Famo-Ai-App/",
+  "display": "standalone",
+  "background_color": "#090612",
+  "theme_color": "#090612",
+  "icons": [
+    {
+      "src": "/Famo-Ai-App/file_00000000c540820a94cfd8453d4741b9.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
