@@ -1,30 +1,36 @@
-<!DOCTYPE html>  <html lang="ar" dir="rtl">    <head>    
-<meta charset="UTF-8">    
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">    
-<meta name="theme-color" content="#090612">    
-<title>FAMO AI</title>    
-<link rel="preconnect" href="https://fonts.googleapis.com">    
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">    
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>    
-  <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>    
-<script>    
-  window.OneSignalDeferred = window.OneSignalDeferred || [];    
-  OneSignalDeferred.push(async function(OneSignal) {    
-    await OneSignal.init({    
-      appId: "2617ccb3-be9b-47aa-8cea-7801af200c4b",    
-    });    
-  });    
-</script>    
-<link rel="manifest" href="/Famo-Ai-App/manifest.json">  <style>    
-:root{--bg:#090612;--panel:#151024;--panel2:#1d1531;--text:#f8f4ff;--muted:#b9add4;--purple:#9b5cff;--pink:#e45dff;--cyan:#6de8ff;--line:rgba(204,174,255,.2);--glow:0 0 42px rgba(151,75,255,.34)}    
-*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,'Segoe UI',Roboto,'Noto Sans Arabic','Cairo',sans-serif;font-weight:500}body{overflow-x:hidden;background:radial-gradient(ellipse at 50% -12%,#4b267d 0,transparent 50%),radial-gradient(ellipse at 0% 45%,rgba(167,72,255,.24),transparent 46%),radial-gradient(ellipse at 100% 58%,rgba(228,93,255,.22),transparent 46%),radial-gradient(ellipse at 50% 105%,rgba(109,232,255,.12),transparent 45%),#090612}    
-button,input,textarea{font:inherit}button{cursor:pointer;color:inherit;border:0}.app{max-width:520px;min-height:100dvh;margin:auto;padding:env(safe-area-inset-top) 16px calc(92px + env(safe-area-inset-bottom));position:relative;overflow:hidden}    
-body.in-chat{background:#05060c;overflow:hidden}    
-body.in-chat::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(ellipse at 50% 0%,#171b38 0,#05060c 72%)}    
-body.in-chat .app{height:100dvh;min-height:100dvh;display:flex;flex-direction:column;overflow:hidden;padding-bottom:calc(10px + env(safe-area-inset-bottom))}    
-body.in-chat .bottom-nav{display:none}    
-body.in-chat #chat.screen.active{flex:1;display:flex;flex-direction:column;min-height:0;position:relative}    
-body.chat-started .chat-header-robot{display:none}    .stars-layer{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0;display:none}
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#020611">
+<title>FAMO AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+<script>
+  window.OneSignalDeferred = window.OneSignalDeferred || [];
+  OneSignalDeferred.push(async function(OneSignal) {
+    await OneSignal.init({
+      appId: "2617ccb3-be9b-47aa-8cea-7801af200c4b",
+    });
+  });
+</script>
+<link rel="manifest" href="/Famo-Ai-App/manifest.json">
+
+<style>
+:root{--bg:#090612;--panel:#151024;--panel2:#1d1531;--text:#f8f4ff;--muted:#b9add4;--purple:#9b5cff;--pink:#e45dff;--cyan:#6de8ff;--line:rgba(204,174,255,.2);--glow:0 0 42px rgba(151,75,255,.34)}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,'Segoe UI',Roboto,'Noto Sans Arabic','Cairo',sans-serif;font-weight:500}body{overflow-x:hidden;background:radial-gradient(ellipse at 50% -12%,#4b267d 0,transparent 50%),radial-gradient(ellipse at 0% 45%,rgba(167,72,255,.24),transparent 46%),radial-gradient(ellipse at 100% 58%,rgba(228,93,255,.22),transparent 46%),radial-gradient(ellipse at 50% 105%,rgba(109,232,255,.12),transparent 45%),#090612}
+button,input,textarea{font:inherit}button{cursor:pointer;color:inherit;border:0}.app{max-width:520px;min-height:100dvh;margin:auto;padding:env(safe-area-inset-top) 16px calc(92px + env(safe-area-inset-bottom));position:relative;overflow:hidden}
+body.in-chat{background:#05060c;overflow:hidden}
+body.in-chat::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(ellipse at 50% 0%,#171b38 0,#05060c 72%)}
+body.in-chat .app{height:100dvh;min-height:100dvh;display:flex;flex-direction:column;overflow:hidden;padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+body.in-chat .bottom-nav{display:none}
+body.in-chat #chat.screen.active{flex:1;display:flex;flex-direction:column;min-height:0;position:relative}
+body.chat-started .chat-header-robot{display:none}
+
+.stars-layer{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0;display:none}
 body.in-chat .stars-layer{display:block}
 .star-dot{position:absolute;border-radius:50%;background:#fff;box-shadow:0 0 8px rgba(216,180,254,.9);animation:starTwinkle linear infinite}
 @keyframes starTwinkle{0%{transform:translateY(0) scale(.75);opacity:.25}50%{transform:translateY(-16px) scale(1.25);opacity:1}100%{transform:translateY(-32px) scale(.75);opacity:.25}}
@@ -61,7 +67,6 @@ header,.screen,.bottom-nav,.drawer,.voice-modal{position:relative;z-index:2}.top
 .chat-box{flex:1;min-height:0;display:flex;flex-direction:column;position:relative;overflow:hidden}
 .messages{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:8px 2px 104px;display:flex;flex-direction:column;gap:12px}
 
-/* Bubbles instead of heavy boxes */
 .msg{max-width:84%;padding:12px 16px;border-radius:22px;font-size:13.5px;font-weight:400;line-height:1.85;white-space:pre-wrap;overflow-wrap:anywhere}
 .msg.ai{align-self:flex-start;background:rgba(46,29,82,.72);backdrop-filter:blur(10px);border:1px solid rgba(206,174,255,.22);border-bottom-left-radius:6px}
 .msg.user{align-self:flex-end;background:linear-gradient(135deg,#8d46e6,#5a22b0);border-bottom-right-radius:6px;box-shadow:0 6px 18px #853de938}
@@ -119,390 +124,505 @@ html[dir="ltr"] .switch.on:after{transform:translateX(19px)}
 .voice-orb{width:104px;height:104px;margin:14px auto;border-radius:50%;background:radial-gradient(circle,#d7b5ff 0%,#8d43f3 60%,#39176e 100%);box-shadow:0 0 38px #9b5cff99;display:grid;place-items:center;color:#fff}
 .voice-orb.active{animation:voicePulse 1.1s ease-in-out infinite alternate}
 @keyframes voicePulse{from{transform:scale(1)}to{transform:scale(1.14)}}
-</style>  </head>
 
-<body>    
-<div class="stars-layer" id="starsLayer" aria-hidden="true"></div>  <div id="splash" role="dialog" aria-label="شاشة البداية">    
-  <div class="splash-stage">    
-    <div class="robot-wrap xl" style="margin:0 auto">    
-      <div class="robot-shadow"></div>    
-      <div class="robot">    
-        <div class="ear l"></div><div class="ear r"></div>    
-        <div class="robot-head"><div class="robot-face"><span class="eye"></span><span class="eye right"></span><span class="robot-smile"></span></div></div>    
-        <div class="robot-body"><div class="robot-core"></div></div>    
-      </div>    
-    </div>    
-    <div class="splash-title">FAMO <span style="color:#c18aff">AI</span></div>    
-    <div class="splash-sub">Welcome to FAMO AI</div>    
-  </div>    
-</div>  <div class="ambient"><div class="orb a"></div><div class="orb b"></div><div class="orb c"></div></div>    
-<div class="edge-glow"></div>    
-<div class="app">    
-<header class="topbar">    
-  <button class="icon-btn" id="menuBtn" aria-label="القائمة">    
-    <svg class="svg-ico" viewBox="0 0 24 24"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>    
-  </button>    
-  <div class="brand">    
-    <div class="brand-mark" aria-hidden="true">    
-      <span class="butterfly-3d">    
-        <svg viewBox="0 0 64 64">    
-          <defs>    
-            <linearGradient id="bfGrad" x1="0" y1="0" x2="1" y2="1">    
-              <stop offset="0%" stop-color="#f5d0fe"/>    
-              <stop offset="55%" stop-color="#9b5cff"/>    
-              <stop offset="100%" stop-color="#6de8ff"/>    
-            </linearGradient>    
-          </defs>    
-          <g class="wing-l"><path d="M32 32C15 10 5 18 9 35C12 43 23 41 32 35Z" fill="url(#bfGrad)"/><path d="M32 35C18 41 13 53 23 55C29 56 31 46 32 38Z" fill="#d8b4fe"/></g>    
-          <g class="wing-r"><path d="M32 32C49 10 59 18 55 35C52 43 41 41 32 35Z" fill="url(#bfGrad)"/><path d="M32 35C46 41 51 53 41 55C35 56 33 46 32 38Z" fill="#d8b4fe"/></g>    
-          <rect x="30.5" y="18" width="3" height="28" rx="1.5" fill="#fff"/>    
-        </svg>    
-      </span>    
-    </div>    
-    <span>FAMO <span style="color:#c18aff">AI</span></span>    
-  </div>    
-  <button class="icon-btn" id="notifyBtn" aria-label="الإشعارات">    
-    <svg class="svg-ico" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>    
-  </button>    
-</header>  <main style="flex:1;min-height:0;display:flex;flex-direction:column">    
-<section class="screen active" id="home">    
-  <div class="hero">    
-    <div class="hero-row">    
-      <div class="hero-copy">    
-        <div class="eyebrow">YOUR PERSONAL AI</div>    
-        <h1 id="heroTitle">مرحباً بك في<br><span style="background:linear-gradient(90deg,#fff,#c18aff);background-clip:text;color:transparent">FAMO AI</span></h1>    
-        <p id="heroSub">مساحتك الذكية للإبداع والتعلّم والإنجاز.</p>    
-      </div>    
-      <div class="robot-wrap" aria-label="شخصية فامو"><div class="robot-shadow"></div><div class="robot"><div class="ear l"></div><div class="ear r"></div><div class="robot-head"><div class="robot-face"><span class="eye"></span><span class="eye right"></span><span class="robot-smile"></span></div></div><div class="robot-body"><div class="robot-core"></div></div></div></div>    
-    </div>    
-    <form class="quick-input" id="quickForm">    
-      <span style="display:grid;place-items:center;padding-inline:4px;color:#d8b4fe">    
-        <svg class="svg-ico" viewBox="0 0 24 24"><path d="M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9z"/></svg>    
-      </span>    
-      <input id="quickInput" placeholder="اسأل FAMO AI أي شيء..." autocomplete="off">    
-      <button class="send-btn" type="submit" aria-label="إرسال">    
-        <svg class="svg-ico" viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>    
-      </button>    
-    </form>    
-  </div>    
-  <div class="section-head"><h2 id="capsTitle">اكتشف إمكانيات FAMO</h2><span id="capsTag">مصممة للإبداع</span></div>    
-  <div class="feature-grid">    
-    <button class="feature" data-go="chat"><div class="feature-icon"><svg class="svg-ico" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div><b id="capChat">المحادثة الذكية</b><small id="capChatSub">تحدث مع مساعدك الذكي</small></button>    
-    <button class="feature" data-tool="image"><div class="feature-icon"><svg class="svg-ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.5"/><path d="M21 16l-5-5-6 6-2-2-5 5"/></svg></div><b id="capImg">إنشاء الصور</b><small id="capImgSub">حوّل أفكارك إلى صور</small></button>    
-    <button class="feature" data-go="tools"><div class="feature-icon"><svg class="svg-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></div><b id="capTools">الأدوات المتطورة</b><small id="capToolsSub">مجموعة أدوات ذكية</small></button>    
-    <button class="feature" data-tool="study"><div class="feature-icon"><svg class="svg-ico" viewBox="0 0 24 24"><path d="M4 6a2 2 0 0 1 2-2h5v16H6a2 2 0 0 1-2-2z"/><path d="M20 6a2 2 0 0 0-2-2h-5v16h5a2 2 0 0 0 2-2z"/></svg></div><b id="capStudy">التعلم والدراسة</b><small id="capStudySub">افهم وتعلّم بطريقة أذكى</small></button>    
-  </div>    
-</section>  <section class="screen" id="chat">    
-  <div class="chat-top-bar">    
-    <button class="icon-btn" id="backFromChatBtn" type="button" aria-label="رجوع">    
-      <svg class="svg-ico" viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>    
-    </button>    
-    <div class="chat-actions">    
-      <button class="voice-mode-btn" id="attachPdfBtn" type="button" style="display:none">رفع PDF</button>    
-      <button class="voice-mode-btn" id="exportPdfBtn" type="button" style="display:none">صنع PDF</button>    
-    </div>    
-  </div>    
-  <div class="chat-header-robot">    
-    <div class="robot-wrap sm" aria-label="شخصية فامو"><div class="robot-shadow"></div><div class="robot"><div class="ear l"></div><div class="ear r"></div><div class="robot-head"><div class="robot-face"><span class="eye"></span><span class="eye right"></span><span class="robot-smile"></span></div></div><div class="robot-body"><div class="robot-core"></div></div></div></div>    
-    <p id="chatWelcomeText">Welcome to FAMO AI</p>    
-  </div>    
-  <div class="chat-box">    
-    <div class="messages" id="messages"></div>  <div class="compose-wrap">    
-  <div class="attach-preview" id="attachPreview">    
-    <img id="attachPreviewImg" alt="" style="display:none">    
-    <span id="attachPreviewText"></span>    
-    <button class="attach-preview-remove" id="removeAttachBtn" type="button" aria-label="إزالة المرفق">✕</button>    
-  </div>      <div class="attach-menu" id="attachMenu" role="menu" aria-label="خيارات الإرفاق">    
-    <div class="attach-quick-row">    
-      <button class="attach-chip" id="menuAttachImage" type="button">    
-        <svg class="svg-ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.5"/><path d="M21 16l-5-5-6 6-2-2-5 5"/></svg>    
-        <span id="lblPhotos">الصور</span>    
-      </button>    
-      <button class="attach-chip" id="menuAttachCamera" type="button">    
-        <svg class="svg-ico" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2z"/><circle cx="12" cy="14" r="3.5"/></svg>    
-        <span id="lblCamera">الكاميرا</span>    
-      </button>    
-      <button class="attach-chip" id="menuAttachPdf" type="button">    
-        <svg class="svg-ico" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg>    
-        <span id="lblFiles">الملفات</span>    
-      </button>    
-    </div>    
-    <div class="attach-list">    
-      <button class="attach-item" id="menuExportPdf" type="button">    
-        <i><svg class="svg-ico" viewBox="0 0 24 24"><path d="M12 4v11"/><path d="M8 11l4 4 4-4"/><path d="M4 19h16"/></svg></i>    
-        <span><b>صنع PDF</b><small>تصدير المحادثة كملف PDF</small></span>    
-      </button>    
-      <button class="attach-item" id="menuModeImage" type="button">    
-        <i><svg class="svg-ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M8 15l3-3 2 2 3-4 3 5"/></svg></i>    
-        <span><b>إنشاء الصور</b><small>توليد صور من وصفك</small></span>    
-      </button>    
-      <button class="attach-item" id="menuModeStudy" type="button">    
-        <i><svg class="svg-ico" viewBox="0 0 24 24"><path d="M4 6a2 2 0 0 1 2-2h5v16H6a2 2 0 0 1-2-2z"/><path d="M20 6a2 2 0 0 0-2-2h-5v16h5a2 2 0 0 0 2-2z"/></svg></i>    
-        <span><b>التعلم الموجه</b><small>شرح وتلخيص الدروس</small></span>    
-      </button>    
-    </div>    
-  </div>      <form class="chat-compose" id="chatForm">    
-    <button class="gemini-plus-btn" id="plusBtn" type="button" aria-label="إضافة ملف أو صورة" aria-expanded="false">    
-      <svg class="svg-ico" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>    
-    </button>    
-    <input id="chatInput" placeholder="اكتب رسالتك..." autocomplete="off">    
-    <button class="mic-btn" id="micBtn" type="button" aria-label="تسجيل صوتي">    
-      <svg class="svg-ico" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><line x1="12" y1="17" x2="12" y2="22"/></svg>    
-    </button>    
-    <button class="wave-btn" id="voiceCallBtn" type="button" aria-label="تحدث صوتياً">    
-      <svg class="svg-ico" viewBox="0 0 24 24"><line x1="5" y1="9" x2="5" y2="15"/><line x1="9.5" y1="5" x2="9.5" y2="19"/><line x1="14" y1="8" x2="14" y2="16"/><line x1="18.5" y1="10" x2="18.5" y2="14"/></svg>    
-    </button>    
-    <button class="action-send-btn" id="actionSendBtn" type="submit" aria-label="إرسال">    
-      <svg class="svg-ico" viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>    
-    </button>    
-  </form>    
-</div>    </div>    <input type="file" id="imageFileInput" accept="image/*" style="display:none">    
-  <input type="file" id="cameraFileInput" accept="image/*" capture="environment" style="display:none">    
-  <input type="file" id="pdfFileInput" accept="application/pdf,.pdf,*/*" style="display:none">    
-</section>  <section class="screen" id="tools">    
-  <h1 class="page-title">الأدوات الذكية</h1><p class="page-sub">كل ما تحتاجه في مساحة واحدة</p>    
-  <div class="tool-list" style="margin-top:14px">    
-    <button class="tool-card" data-tool="image"><div class="feature-icon"><svg class="svg-ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.5"/><path d="M21 16l-5-5-6 6-2-2-5 5"/></svg></div><b>مولّد الصور</b><small>إنشاء صور من وصفك</small></button>    
-    <button class="tool-card" data-tool="code"><div class="feature-icon"><svg class="svg-ico" viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg></div><b>مساعد البرمجة</b><small>كتابة وشرح الأكواد</small></button>    
-    <button class="tool-card" data-tool="summary"><div class="feature-icon"><svg class="svg-ico" viewBox="0 0 24 24"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="16" y2="12"/><line x1="4" y1="18" x2="12" y2="18"/></svg></div><b>تلخيص النصوص</b><small>اختصر المحتوى الطويل</small></button>    
-    <button class="tool-card" data-tool="translate"><div class="feature-icon"><svg class="svg-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a15 15 0 0 1 0 18a15 15 0 0 1 0-18"/></svg></div><b>الترجمة</b><small>ترجمة بين اللغات</small></button>    
-    <button class="tool-card" data-tool="study"><div class="feature-icon"><svg class="svg-ico" viewBox="0 0 24 24"><path d="M4 6a2 2 0 0 1 2-2h5v16H6a2 2 0 0 1-2-2z"/><path d="M20 6a2 2 0 0 0-2-2h-5v16h5a2 2 0 0 0 2-2z"/></svg></div><b>التعلم والدراسة</b><small>شرح الدروس والمسائل</small></button>    
-    <button class="tool-card" data-tool="voice"><div class="feature-icon"><svg class="svg-ico" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><line x1="12" y1="17" x2="12" y2="22"/></svg></div><b>الأدوات الصوتية</b><small>التفاعل بالصوت</small></button>    
-  </div>    
-</section>  <section class="screen" id="files">    
-  <h1 class="page-title">ملفاتي</h1><p class="page-sub">مساحة ملفاتك ومستنداتك</p>    
-  <div class="hero"><div class="eyebrow">YOUR WORKSPACE</div><h2>كل أفكارك في مكان واحد</h2><p>واجهة الملفات جاهزة للربط بالتخزين ورفع المستندات.</p></div>    
-  <div class="section-head"><h2>الوصول السريع</h2></div>    
-  <div class="feature-grid">    
-    <button class="feature" data-tool="pdf"><div class="feature-icon"><svg class="svg-ico" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg></div><b>قارئ وصانع PDF</b><small>قراءة وصناعة ملفات PDF</small></button>    
-    <button class="feature" data-tool="upload"><div class="feature-icon"><svg class="svg-ico" viewBox="0 0 24 24"><path d="M12 19V5"/><polyline points="5 12 12 5 19 12"/></svg></div><b>رفع ملف</b><small>إضافة مستنداتك</small></button>    
-  </div>    
-</section>  <section class="screen" id="more">    
-  <h1 class="page-title">المزيد</h1><p class="page-sub">تحكّم في تجربتك مع FAMO</p>    
-  <div class="settings-list" style="margin-top:14px">    
-    <button class="google-btn" id="googleAuthBtn" type="button">    
-      <span><b style="display:block;font-size:14px;color:#fff">تسجيل الدخول بجوجل</b><small id="googleAuthStatus" style="color:var(--muted)">غير مسجل</small></span>    
-      <span class="vip-badge" id="googleAuthBadge">Google</span>    
-    </button>    
-    <div class="vip-card" id="vipCard">    
-      <div>    
-        <b style="font-size:15px;display:block">اشتراك VIP</b>    
-        <small style="color:#e4d6ff">مزايا متقدمة وأولوية معالجة عالية</small>    
-      </div>    
-      <span class="vip-badge" id="vipBadge">قريباً</span>    
-    </div>    
-    <button class="setting" data-open="settings"><span style="color:#fff">الإعدادات</span><span>إدارة التطبيق</span></button>    
-    <button class="setting" data-open="profile"><span style="color:#fff">الملف الشخصي</span><span>حسابك</span></button>    
-    <button class="setting" data-open="goals"><span style="color:#fff">أهدافي</span><span>خططك وإنجازاتك</span></button>    
-    <button class="setting" data-open="about"><span style="color:#fff">حول FAMO</span><span>الإصدار 1.0</span></button>    
-  </div>    
-</section>  <section class="screen" id="settings">    
-  <h1 class="page-title">الإعدادات</h1><p class="page-sub">خصّص تجربة FAMO كما تحب</p>    
-  <div class="settings-list" style="margin-top:14px">    
-    <button class="google-btn" id="googleAuthBtnSettings" type="button">    
-      <span><b style="display:block;font-size:14px;color:#fff">حساب Google</b><small id="googleAuthStatusSettings" style="color:var(--muted)">ربط أو تسجيل الخروج</small></span>    
-      <span class="vip-badge">OAuth</span>    
-    </button>    
-    <div class="setting">الوضع الداكن <button class="switch on" data-pref="dark" aria-label="الوضع الداكن"></button></div>    
-    <div class="setting">المؤثرات الحركية <button class="switch on" data-pref="motion" aria-label="المؤثرات"></button></div>    
-    <button class="setting" id="langBtn" type="button">اللغة <span id="langLabel">العربية · تغيير</span></button>    
-    <div class="setting">الرد الصوتي التلقائي <button class="switch on" data-pref="tts" aria-label="الرد الصوتي"></button></div>    
-    <button class="setting" id="clearDbBtn" type="button">مسح سجل قاعدة البيانات <span>حذف المحادثات</span></button>    
-    <div class="setting">FAMO AI <span>الإصدار 1.0.0</span></div>    
-  </div>    
-</section>    
-</main>  <nav class="bottom-nav" aria-label="التنقل">    
-  <button class="nav-item active" data-nav="home"><svg class="svg-ico" viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span data-i18n="home">الرئيسية</span></button>    
-  <button class="nav-item" data-nav="tools"><svg class="svg-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span data-i18n="tools">الأدوات</span></button>    
-  <button class="nav-item" data-nav="chat"><svg class="svg-ico" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span data-i18n="chat">المحادثة</span></button>    
-  <button class="nav-item" data-nav="files"><svg class="svg-ico" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg><span data-i18n="files">الملفات</span></button>    
-  <button class="nav-item" data-nav="more"><svg class="svg-ico" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg><span data-i18n="more">المزيد</span></button>    
-</nav>    
-</div>  <div class="voice-modal" id="voiceModal" role="dialog" aria-label="محادثة صوتية مع FAMO">    
-  <div class="voice-card">    
-    <div class="eyebrow">VOICE CALL</div>    
-    <h2 style="margin:6px 0 0">تحدث مع FAMO AI</h2>    
-    <div class="voice-orb" id="voiceOrb">    
-      <svg class="svg-ico" style="width:36px;height:36px" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><line x1="12" y1="17" x2="12" y2="22"/></svg>    
-    </div>    
-    <p id="voiceStatus" style="color:var(--muted);font-size:13px;margin:8px 0 18px">اضغط ابدأ للتحدث بدون كتابة</p>    
-    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">    
-      <button class="primary" id="toggleCallListenBtn" type="button">ابدأ الاستماع</button>    
-      <button class="icon-btn" id="testWelcomeVoiceBtn" type="button" style="width:auto;padding:0 14px;font-size:12px">نطق الترحيب</button>    
-      <button class="icon-btn" id="closeVoiceModalBtn" type="button" style="width:auto;padding:0 16px;font-size:13px">إغلاق</button>    
-    </div>    
-  </div>    
-</div>  <div class="drawer" id="drawer">    
-  <div class="drawer-panel">    
-    <button class="icon-btn drawer-close" id="closeDrawer">✕</button>    
-    <div class="drawer-logo">    
-      <div class="brand-mark">    
-        <span class="butterfly-3d"><svg viewBox="0 0 64 64"><path d="M32 32C15 10 5 18 9 35C12 43 23 41 32 35Z" fill="#e9d5ff"/><path d="M32 32C49 10 59 18 55 35C52 43 41 41 32 35Z" fill="#c084fc"/><rect x="30.5" y="18" width="3" height="28" rx="1.5" fill="#fff"/></svg></span>    
-      </div>    
-      <h2>FAMO AI</h2><small style="color:var(--muted)">Dream • Learn • Achieve</small>    
-    </div>    
-    <button class="drawer-link" data-nav="home">الرئيسية</button>    
-    <button class="drawer-link" data-nav="chat">المحادثة الذكية</button>    
-    <button class="drawer-link" data-nav="tools">الأدوات المتطورة</button>    
-    <button class="drawer-link" data-nav="files">الملفات والوثائق</button>    
-    <button class="drawer-link" data-nav="settings">الإعدادات</button>    
-    <button class="drawer-link" data-nav="more">المزيد</button>    
-  </div>    
-  <div style="flex:1" id="drawerBackdrop"></div>    
-</div>    
-<div class="toast" id="toast" role="status"></div>  <script>    
-'use strict';    
-const WORKER_URL = 'https://bold-surf-87cb.faomai2008.workers.dev';    
-const API_CONFIG = { chatEndpoint: WORKER_URL, imageEndpoint: WORKER_URL };    
-const DB_KEYS = { threads: 'famo_ai_threads_v8', prefs: 'famo_ai_prefs_v8' };    const $ = (s, root = document) => root.querySelector(s);
+:root{
+ --bg:#020611;--panel:#071329;--panel2:#0b1d3a;--text:#edf5ff;--muted:#9fb6d8;
+ --purple:#4b8fff;--pink:#78aaff;--cyan:#a9d5ff;
+ --line:rgba(112,166,255,.24);--glow:0 0 38px rgba(48,119,255,.30);
+}
+html,body{background-color:#020611;color:var(--text)}
+body{
+ background:
+ radial-gradient(ellipse at 50% -12%,rgba(28,75,153,.32),transparent 52%),
+ radial-gradient(ellipse at 0% 45%,rgba(20,75,165,.18),transparent 46%),
+ radial-gradient(ellipse at 100% 58%,rgba(36,105,220,.16),transparent 46%),
+ radial-gradient(ellipse at 50% 105%,rgba(74,151,255,.10),transparent 45%),#020611;
+}
+body.in-chat{background:#01040b}
+body.in-chat::before{background:radial-gradient(ellipse at 50% 0%,#0a1b39 0,#01040b 74%)}
+.orb.a{background:#1456b8}.orb.b{background:#1e65d6}.orb.c{background:#65b5ff}
+.edge-glow{box-shadow:inset 0 0 78px rgba(30,91,205,.22),inset 28px 0 60px rgba(24,75,170,.13),inset -28px 0 60px rgba(66,139,255,.13)}
+.brand-mark,.feature-icon{
+ background:linear-gradient(145deg,#244f91,#07152d);
+ border-color:rgba(151,194,255,.48);
+ box-shadow:0 6px 24px rgba(38,111,230,.34),inset 0 1px 2px rgba(255,255,255,.48);
+}
+.butterfly-3d svg{filter:drop-shadow(0 0 10px rgba(115,174,255,.85))}
+.splash-stage{
+ background:linear-gradient(155deg,rgba(10,31,68,.90),rgba(1,6,17,.96));
+ border:1px solid rgba(113,166,255,.62);
+ box-shadow:0 28px 90px rgba(0,0,0,.78),0 0 22px rgba(38,111,255,.42),inset 0 1px 0 rgba(221,239,255,.22);
+}
+.splash-sub{color:#a9c8f5}
+.splash-title{color:#e6f1ff;text-shadow:0 2px 0 #456da8,0 0 18px rgba(103,160,255,.35)}
+.splash-title span{color:#d7e8ff!important}
+.robot-shadow{background:#398cff99}
+.robot{filter:drop-shadow(0 16px 26px #397fff88)}
+.robot-head,.robot-face,.robot-body,.robot-core,.ear{border-color:rgba(136,185,255,.72)}
+.robot-face{box-shadow:inset 0 0 18px rgba(66,135,255,.30),0 0 18px rgba(68,142,255,.25)}
+.eye,.robot-smile{background:#c5e4ff;box-shadow:0 0 12px #62aaff}
+.hero h1 span{background:linear-gradient(90deg,#f3f8ff,#9dc5ff)!important;background-clip:text!important;color:transparent!important}
+.section-head h2,.feature b{color:#eaf3ff}
+.feature{
+ background:linear-gradient(145deg,#102a50,#061329 72%);
+ border:1px solid rgba(115,166,244,.32);
+ box-shadow:inset 0 1px rgba(235,246,255,.10),0 10px 24px #0009,0 0 22px rgba(40,105,210,.16);
+}
+.feature-icon{color:#e5f1ff;box-shadow:0 5px 17px #2469c955;margin-bottom:8px}
+.feature small,.nav-item{color:#9bb3d8}
+.nav-item.active{color:#e5f1ff}
+.nav-item.active .svg-ico{filter:drop-shadow(0 0 8px #70aaff)}
+.chat-compose{border-color:rgba(112,166,255,.34)!important;background:linear-gradient(145deg,#0b1c37,#040b18)!important;box-shadow:0 0 24px rgba(42,111,220,.18)!important}
+.drawer{background:#01040bd9}
+.drawer-panel{background:linear-gradient(160deg,#10284c,#030a18);border-color:rgba(112,166,255,.30)}
+.drawer-link{background:rgba(92,145,220,.08);border-color:rgba(130,177,245,.16)}
+.icon-btn,.send-btn,.action-send-btn,.nav-item,.tool-card,.card,.feature,.drawer-link{
+ transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease;
+}
+.icon-btn:active,.send-btn:active,.action-send-btn:active,.feature:active,.drawer-link:active{transform:scale(.96)}
+input,textarea{accent-color:#6eaaff}
+::selection{background:rgba(75,143,255,.35);color:#fff}
+</style>
+</head>
+<body>
+<div class="stars-layer" id="starsLayer" aria-hidden="true"></div>
+
+<div id="splash" role="dialog" aria-label="شاشة البداية">
+  <div class="splash-stage">
+    <div class="robot-wrap xl" style="margin:0 auto">
+      <div class="robot-shadow"></div>
+      <div class="robot">
+        <div class="ear l"></div><div class="ear r"></div>
+        <div class="robot-head"><div class="robot-face"><span class="eye"></span><span class="eye right"></span><span class="robot-smile"></span></div></div>
+        <div class="robot-body"><div class="robot-core"></div></div>
+      </div>
+    </div>
+    <div class="splash-title">FAMO <span style="color:#c18aff">AI</span></div>
+    <div class="splash-sub">Welcome to FAMO AI</div>
+  </div>
+</div>
+
+<div class="ambient"><div class="orb a"></div><div class="orb b"></div><div class="orb c"></div></div>
+<div class="edge-glow"></div>
+<div class="app">
+<header class="topbar">
+  <button class="icon-btn" id="menuBtn" aria-label="رجوع">
+    <svg class="svg-ico" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M15 6l-6 6 6 6" stroke-width="2.2"/>
+      <circle cx="18.5" cy="12" r="1.2" fill="currentColor" stroke="none"/>
+    </svg>
+  </button>
+  <div class="brand">
+    <div class="brand-mark" aria-hidden="true">
+      <span class="butterfly-3d">
+        <svg viewBox="0 0 64 64">
+          <defs>
+            <linearGradient id="bfGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#f5d0fe"/>
+              <stop offset="55%" stop-color="#9b5cff"/>
+              <stop offset="100%" stop-color="#6de8ff"/>
+            </linearGradient>
+          </defs>
+          <g class="wing-l"><path d="M32 32C15 10 5 18 9 35C12 43 23 41 32 35Z" fill="url(#bfGrad)"/><path d="M32 35C18 41 13 53 23 55C29 56 31 46 32 38Z" fill="#d8b4fe"/></g>
+          <g class="wing-r"><path d="M32 32C49 10 59 18 55 35C52 43 41 41 32 35Z" fill="url(#bfGrad)"/><path d="M32 35C46 41 51 53 41 55C35 56 33 46 32 38Z" fill="#d8b4fe"/></g>
+          <rect x="30.5" y="18" width="3" height="28" rx="1.5" fill="#fff"/>
+        </svg>
+      </span>
+    </div>
+    <span>FAMO <span style="color:#c18aff">AI</span></span>
+  </div>
+  <button class="icon-btn" id="notifyBtn" aria-label="الإشعارات">
+    <svg class="svg-ico" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+  </button>
+</header>
+
+<main style="flex:1;min-height:0;display:flex;flex-direction:column">
+<section class="screen active" id="home">
+  <div class="hero">
+    <div class="hero-row">
+      <div class="hero-copy">
+        <h1 id="heroTitle">مرحباً بك في<br><span style="background:linear-gradient(90deg,#fff,#c18aff);background-clip:text;color:transparent">FAMO AI</span></h1>
+      </div>
+      <div class="robot-wrap" aria-label="شخصية فامو"><div class="robot-shadow"></div><div class="robot"><div class="ear l"></div><div class="ear r"></div><div class="robot-head"><div class="robot-face"><span class="eye"></span><span class="eye right"></span><span class="robot-smile"></span></div></div><div class="robot-body"><div class="robot-core"></div></div></div></div>
+    </div>
+    <form class="quick-input" id="quickForm">
+      <span style="display:grid;place-items:center;padding-inline:4px;color:#d8b4fe">
+        <svg class="svg-ico" viewBox="0 0 24 24"><path d="M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9z"/></svg>
+      </span>
+      <input id="quickInput" placeholder="اسأل FAMO AI أي شيء..." autocomplete="off">
+      <button class="send-btn" type="submit" aria-label="إرسال">
+        <svg class="svg-ico" viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+      </button>
+    </form>
+  </div>
+  <div class="section-head"><h2 id="capsTitle">اكتشف إمكانيات FAMO</h2></div>
+  <div class="feature-grid">
+    <button class="feature" data-go="chat"><div class="feature-icon"><svg class="svg-ico" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div><b id="capChat">المحادثة الذكية</b></button>
+    <button class="feature" data-tool="image"><div class="feature-icon"><svg class="svg-ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.5"/><path d="M21 16l-5-5-6 6-2-2-5 5"/></svg></div><b id="capImg">إنشاء الصور</b></button>
+    <button class="feature" data-go="tools"><div class="feature-icon"><svg class="svg-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></div><b id="capTools">الأدوات المتطورة</b></button>
+    <button class="feature" data-tool="study"><div class="feature-icon"><svg class="svg-ico" viewBox="0 0 24 24"><path d="M4 6a2 2 0 0 1 2-2h5v16H6a2 2 0 0 1-2-2z"/><path d="M20 6a2 2 0 0 0-2-2h-5v16h5a2 2 0 0 0 2-2z"/></svg></div><b id="capStudy">التعلم والدراسة</b></button>
+  </div>
+</section>
+
+<section class="screen" id="chat">
+  <div class="chat-top-bar">
+    <button class="icon-btn" id="backFromChatBtn" type="button" aria-label="رجوع">
+      <svg class="svg-ico" viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+    </button>
+    <div class="chat-actions">
+      <button class="voice-mode-btn" id="attachPdfBtn" type="button" style="display:none">رفع PDF</button>
+      <button class="voice-mode-btn" id="exportPdfBtn" type="button" style="display:none">صنع PDF</button>
+    </div>
+  </div>
+  <div class="chat-header-robot">
+    <div class="robot-wrap sm" aria-label="شخصية فامو"><div class="robot-shadow"></div><div class="robot"><div class="ear l"></div><div class="ear r"></div><div class="robot-head"><div class="robot-face"><span class="eye"></span><span class="eye right"></span><span class="robot-smile"></span></div></div><div class="robot-body"><div class="robot-core"></div></div></div></div>
+    <p id="chatWelcomeText">Welcome to FAMO AI</p>
+  </div>
+  <div class="chat-box">
+    <div class="messages" id="messages"></div>
+
+    <div class="compose-wrap">
+      <div class="attach-preview" id="attachPreview">
+        <img id="attachPreviewImg" alt="" style="display:none">
+        <span id="attachPreviewText"></span>
+        <button class="attach-preview-remove" id="removeAttachBtn" type="button" aria-label="إزالة المرفق">✕</button>
+      </div>
+
+      <div class="attach-menu" id="attachMenu" role="menu" aria-label="خيارات الإرفاق">
+        <div class="attach-quick-row">
+          <button class="attach-chip" id="menuAttachImage" type="button">
+            <svg class="svg-ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.5"/><path d="M21 16l-5-5-6 6-2-2-5 5"/></svg>
+            <span id="lblPhotos">الصور</span>
+          </button>
+          <button class="attach-chip" id="menuAttachCamera" type="button">
+            <svg class="svg-ico" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2z"/><circle cx="12" cy="14" r="3.5"/></svg>
+            <span id="lblCamera">الكاميرا</span>
+          </button>
+          <button class="attach-chip" id="menuAttachPdf" type="button">
+            <svg class="svg-ico" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg>
+            <span id="lblFiles">الملفات</span>
+          </button>
+        </div>
+        <div class="attach-list">
+          <button class="attach-item" id="menuExportPdf" type="button">
+            <i><svg class="svg-ico" viewBox="0 0 24 24"><path d="M12 4v11"/><path d="M8 11l4 4 4-4"/><path d="M4 19h16"/></svg></i>
+            <span><b>صنع PDF</b><small>تصدير المحادثة كملف PDF</small></span>
+          </button>
+          <button class="attach-item" id="menuModeImage" type="button">
+            <i><svg class="svg-ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M8 15l3-3 2 2 3-4 3 5"/></svg></i>
+            <span><b>إنشاء الصور</b><small>توليد صور من وصفك</small></span>
+          </button>
+          <button class="attach-item" id="menuModeStudy" type="button">
+            <i><svg class="svg-ico" viewBox="0 0 24 24"><path d="M4 6a2 2 0 0 1 2-2h5v16H6a2 2 0 0 1-2-2z"/><path d="M20 6a2 2 0 0 0-2-2h-5v16h5a2 2 0 0 0 2-2z"/></svg></i>
+            <span><b>التعلم الموجه</b><small>شرح وتلخيص الدروس</small></span>
+          </button>
+        </div>
+      </div>
+
+      <form class="chat-compose" id="chatForm">
+        <button class="gemini-plus-btn" id="plusBtn" type="button" aria-label="إضافة ملف أو صورة" aria-expanded="false">
+          <svg class="svg-ico" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        </button>
+        <input id="chatInput" placeholder="اكتب رسالتك..." autocomplete="off">
+        <button class="mic-btn" id="micBtn" type="button" aria-label="تسجيل صوتي">
+          <svg class="svg-ico" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><line x1="12" y1="17" x2="12" y2="22"/></svg>
+        </button>
+        <button class="wave-btn" id="voiceCallBtn" type="button" aria-label="تحدث صوتياً">
+          <svg class="svg-ico" viewBox="0 0 24 24"><line x1="5" y1="9" x2="5" y2="15"/><line x1="9.5" y1="5" x2="9.5" y2="19"/><line x1="14" y1="8" x2="14" y2="16"/><line x1="18.5" y1="10" x2="18.5" y2="14"/></svg>
+        </button>
+        <button class="action-send-btn" id="actionSendBtn" type="submit" aria-label="إرسال">
+          <svg class="svg-ico" viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <input type="file" id="imageFileInput" accept="image/*" style="display:none">
+  <input type="file" id="cameraFileInput" accept="image/*" capture="environment" style="display:none">
+  <input type="file" id="pdfFileInput" accept="application/pdf,.pdf,*/*" style="display:none">
+</section>
+
+<section class="screen" id="tools">
+  <h1 class="page-title">الأدوات الذكية</h1>
+  <div class="tool-list" style="margin-top:14px">
+    <button class="tool-card" data-tool="image"><div class="feature-icon"><svg class="svg-ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.5"/><path d="M21 16l-5-5-6 6-2-2-5 5"/></svg></div><b>مولّد الصور</b></button>
+    <button class="tool-card" data-tool="code"><div class="feature-icon"><svg class="svg-ico" viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg></div><b>مساعد البرمجة</b></button>
+    <button class="tool-card" data-tool="summary"><div class="feature-icon"><svg class="svg-ico" viewBox="0 0 24 24"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="16" y2="12"/><line x1="4" y1="18" x2="12" y2="18"/></svg></div><b>تلخيص النصوص</b></button>
+    <button class="tool-card" data-tool="translate"><div class="feature-icon"><svg class="svg-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a15 15 0 0 1 0 18a15 15 0 0 1 0-18"/></svg></div><b>الترجمة</b></button>
+    <button class="tool-card" data-tool="study"><div class="feature-icon"><svg class="svg-ico" viewBox="0 0 24 24"><path d="M4 6a2 2 0 0 1 2-2h5v16H6a2 2 0 0 1-2-2z"/><path d="M20 6a2 2 0 0 0-2-2h-5v16h5a2 2 0 0 0 2-2z"/></svg></div><b>التعلم والدراسة</b></button>
+    <button class="tool-card" data-tool="voice"><div class="feature-icon"><svg class="svg-ico" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><line x1="12" y1="17" x2="12" y2="22"/></svg></div><b>الأدوات الصوتية</b></button>
+  </div>
+</section>
+
+<section class="screen" id="files">
+  <h1 class="page-title">ملفاتي</h1>
+  <div class="hero"><div class="eyebrow">YOUR WORKSPACE</div><h2>كل أفكارك في مكان واحد</h2></div>
+  <div class="section-head"><h2>الوصول السريع</h2></div>
+  <div class="feature-grid">
+    <button class="feature" data-tool="pdf"><div class="feature-icon"><svg class="svg-ico" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg></div><b>قارئ وصانع PDF</b></button>
+    <button class="feature" data-tool="upload"><div class="feature-icon"><svg class="svg-ico" viewBox="0 0 24 24"><path d="M12 19V5"/><polyline points="5 12 12 5 19 12"/></svg></div><b>رفع ملف</b></button>
+  </div>
+</section>
+
+<section class="screen" id="more">
+  <h1 class="page-title">المزيد</h1>
+  <div class="settings-list" style="margin-top:14px">
+    <button class="google-btn" id="googleAuthBtn" type="button">
+      <span><b style="display:block;font-size:14px;color:#fff">تسجيل الدخول بجوجل</b><small id="googleAuthStatus" style="color:var(--muted)">غير مسجل</small></span>
+      <span class="vip-badge" id="googleAuthBadge">Google</span>
+    </button>
+    <div class="vip-card" id="vipCard">
+      <div>
+        <b style="font-size:15px;display:block">اشتراك VIP</b>
+      </div>
+      <span class="vip-badge" id="vipBadge">قريباً</span>
+    </div>
+    <button class="setting" data-open="settings"><span style="color:#fff">الإعدادات</span><span>إدارة التطبيق</span></button>
+    <button class="setting" data-open="profile"><span style="color:#fff">الملف الشخصي</span><span>حسابك</span></button>
+    <button class="setting" data-open="goals"><span style="color:#fff">أهدافي</span><span>خططك وإنجازاتك</span></button>
+    <button class="setting" data-open="about"><span style="color:#fff">حول FAMO</span><span>الإصدار 1.0</span></button>
+  </div>
+</section>
+
+<section class="screen" id="settings">
+  <h1 class="page-title">الإعدادات</h1>
+  <div class="settings-list" style="margin-top:14px">
+    <button class="google-btn" id="googleAuthBtnSettings" type="button">
+      <span><b style="display:block;font-size:14px;color:#fff">حساب Google</b><small id="googleAuthStatusSettings" style="color:var(--muted)">ربط أو تسجيل الخروج</small></span>
+      <span class="vip-badge">OAuth</span>
+    </button>
+    <div class="setting">الوضع الداكن <button class="switch on" data-pref="dark" aria-label="الوضع الداكن"></button></div>
+    <div class="setting">المؤثرات الحركية <button class="switch on" data-pref="motion" aria-label="المؤثرات"></button></div>
+    <button class="setting" id="langBtn" type="button">اللغة <span id="langLabel">العربية · تغيير</span></button>
+    <div class="setting">الرد الصوتي التلقائي <button class="switch on" data-pref="tts" aria-label="الرد الصوتي"></button></div>
+    <button class="setting" id="clearDbBtn" type="button">مسح سجل قاعدة البيانات <span>حذف المحادثات</span></button>
+    <div class="setting">FAMO AI <span>الإصدار 1.0.0</span></div>
+  </div>
+</section>
+</main>
+
+<nav class="bottom-nav" aria-label="التنقل">
+  <button class="nav-item active" data-nav="home"><svg class="svg-ico" viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span data-i18n="home">الرئيسية</span></button>
+  <button class="nav-item" data-nav="tools">
+    <svg class="svg-ico" viewBox="0 0 24 24" aria-hidden="true">
+      <rect x="3.5" y="3.5" width="7" height="7" rx="2.2"/>
+      <rect x="13.5" y="3.5" width="7" height="7" rx="2.2"/>
+      <rect x="3.5" y="13.5" width="7" height="7" rx="2.2"/>
+      <path d="M17 14v6M14 17h6"/>
+    </svg>
+    <span data-i18n="tools">الأدوات</span>
+  </button>
+  <button class="nav-item" data-nav="files"><svg class="svg-ico" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg><span data-i18n="files">الملفات</span></button>
+  <button class="nav-item" data-nav="more"><svg class="svg-ico" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg><span data-i18n="more">المزيد</span></button>
+  <button class="nav-item" data-nav="settings"><svg class="svg-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span data-i18n="settings">الإعدادات</span></button>
+</nav>
+</div>
+
+<div class="voice-modal" id="voiceModal" role="dialog" aria-label="محادثة صوتية مع FAMO">
+  <div class="voice-card">
+    <div class="eyebrow">VOICE CALL</div>
+    <h2 style="margin:6px 0 0">تحدث مع FAMO AI</h2>
+    <div class="voice-orb" id="voiceOrb">
+      <svg class="svg-ico" style="width:36px;height:36px" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><line x1="12" y1="17" x2="12" y2="22"/></svg>
+    </div>
+    <p id="voiceStatus" style="color:var(--muted);font-size:13px;margin:8px 0 18px">اضغط ابدأ للتحدث بدون كتابة</p>
+    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+      <button class="primary" id="toggleCallListenBtn" type="button">ابدأ الاستماع</button>
+      <button class="icon-btn" id="testWelcomeVoiceBtn" type="button" style="width:auto;padding:0 14px;font-size:12px">نطق الترحيب</button>
+      <button class="icon-btn" id="closeVoiceModalBtn" type="button" style="width:auto;padding:0 16px;font-size:13px">إغلاق</button>
+    </div>
+  </div>
+</div>
+
+<div class="drawer" id="drawer">
+  <div class="drawer-panel">
+    <button class="icon-btn drawer-close" id="closeDrawer">✕</button>
+    <div class="drawer-logo">
+      <div class="brand-mark">
+        <span class="butterfly-3d"><svg viewBox="0 0 64 64"><path d="M32 32C15 10 5 18 9 35C12 43 23 41 32 35Z" fill="#e9d5ff"/><path d="M32 32C49 10 59 18 55 35C52 43 41 41 32 35Z" fill="#c084fc"/><rect x="30.5" y="18" width="3" height="28" rx="1.5" fill="#fff"/></svg></span>
+      </div>
+      <h2>FAMO AI</h2><small style="color:var(--muted)">Dream • Learn • Achieve</small>
+    </div>
+    <button class="drawer-link" data-nav="home">الرئيسية</button>
+    <button class="drawer-link" data-nav="chat">المحادثة الذكية</button>
+    <button class="drawer-link" data-nav="tools">الأدوات المتطورة</button>
+    <button class="drawer-link" data-nav="files">الملفات والوثائق</button>
+    <button class="drawer-link" data-nav="settings">الإعدادات</button>
+    <button class="drawer-link" data-nav="more">المزيد</button>
+  </div>
+  <div style="flex:1" id="drawerBackdrop"></div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+'use strict';
+const WORKER_URL = 'https://bold-surf-87cb.faomai2008.workers.dev';
+const API_CONFIG = { chatEndpoint: WORKER_URL, imageEndpoint: WORKER_URL };
+const DB_KEYS = { threads: 'famo_ai_threads_v8', prefs: 'famo_ai_prefs_v8' };
+
+const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => Array.from(root.querySelectorAll(s));
 const toastEl = $('#toast');
 let toastTimer;
 function toast(message){
-toastEl.textContent = message;
-toastEl.classList.add('show');
-clearTimeout(toastTimer);
-toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2600);
+  toastEl.textContent = message;
+  toastEl.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2600);
 }
 
-// Animated stars in chat background
 (function buildStars(){
-const layer = $('#starsLayer');
-if (!layer) return;
-for (let i = 0; i < 45; i++) {
-const d = document.createElement('span');
-d.className = 'star-dot';
-const sz = (Math.random() * 2.4 + 1).toFixed(1);
-d.style.width = sz + 'px';
-d.style.height = sz + 'px';
-d.style.left = (Math.random() * 100).toFixed(1) + '%';
-d.style.top = (Math.random() * 100).toFixed(1) + '%';
-d.style.animationDuration = (Math.random() * 4.5 + 3.5).toFixed(1) + 's';
-d.style.animationDelay = (Math.random() * 4).toFixed(1) + 's';
-layer.appendChild(d);
-}
+  const layer = $('#starsLayer');
+  if (!layer) return;
+  for (let i = 0; i < 45; i++) {
+    const d = document.createElement('span');
+    d.className = 'star-dot';
+    const sz = (Math.random() * 2.4 + 1).toFixed(1);
+    d.style.width = sz + 'px';
+    d.style.height = sz + 'px';
+    d.style.left = (Math.random() * 100).toFixed(1) + '%';
+    d.style.top = (Math.random() * 100).toFixed(1) + '%';
+    d.style.animationDuration = (Math.random() * 4.5 + 3.5).toFixed(1) + 's';
+    d.style.animationDelay = (Math.random() * 4).toFixed(1) + 's';
+    layer.appendChild(d);
+  }
 })();
 
 if (window.pdfjsLib) {
-pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 }
 
 function loadPrefs(){
-try{ return Object.assign({ dark:true, motion:true, tts:true, lang:'ar' }, JSON.parse(localStorage.getItem(DB_KEYS.prefs) || '{}')); }
-catch{ return { dark:true, motion:true, tts:true, lang:'ar' }; }
+  try{ return Object.assign({ dark:true, motion:true, tts:true, lang:'ar' }, JSON.parse(localStorage.getItem(DB_KEYS.prefs) || '{}')); }
+  catch{ return { dark:true, motion:true, tts:true, lang:'ar' }; }
 }
 let prefs = loadPrefs();
 function savePrefs(){ try{ localStorage.setItem(DB_KEYS.prefs, JSON.stringify(prefs)); }catch{} }
 
-const I18N = {
-ar: {
-dir: 'rtl', lang: 'ar',
-home: 'الرئيسية', tools: 'الأدوات', chat: 'المحادثة', files: 'الملفات', more: 'المزيد',
-heroTitle: 'مرحباً بك في<br><span style="background:linear-gradient(90deg,#fff,#c18aff);background-clip:text;color:transparent">FAMO AI</span>',
-heroSub: 'مساحتك الذكية للإبداع والتعلّم والإنجاز.',
-quickPh: 'اسأل FAMO AI أي شيء...',
-chatPh: 'اكتب رسالتك...',
-capsTitle: 'اكتشف إمكانيات FAMO', capsTag: 'مصممة للإبداع',
-capChat: 'المحادثة الذكية', capChatSub: 'تحدث مع مساعدك الذكي',
-capImg: 'إنشاء الصور', capImgSub: 'حوّل أفكارك إلى صور',
-capTools: 'الأدوات المتطورة', capToolsSub: 'مجموعة أدوات ذكية',
-capStudy: 'التعلم والدراسة', capStudySub: 'افهم وتعلّم بطريقة أذكى',
-photos: 'الصور', camera: 'الكاميرا', filesMenu: 'الملفات',
-vipBadge: 'قريباً', langLabel: 'العربية · تغيير', langToast: 'تم التبديل إلى العربية'
-},
-en: {
-dir: 'ltr', lang: 'en',
-home: 'Home', tools: 'Tools', chat: 'Chat', files: 'Files', more: 'More',
-heroTitle: 'Welcome to<br><span style="background:linear-gradient(90deg,#fff,#c18aff);background-clip:text;color:transparent">FAMO AI</span>',
-heroSub: 'Your smart space for creativity, learning, and execution.',
-quickPh: 'Ask FAMO AI anything...',
-chatPh: 'Type your message...',
-capsTitle: 'Explore FAMO Capabilities', capsTag: 'Built for creation',
-capChat: 'Smart Chat', capChatSub: 'Talk with your AI assistant',
-capImg: 'Image Generation', capImgSub: 'Turn ideas into visuals',
-capTools: 'Advanced Tools', capToolsSub: 'Smart utility suite',
-capStudy: 'Learn & Study', capStudySub: 'Understand smarter',
-photos: 'Photos', camera: 'Camera', filesMenu: 'Files',
-vipBadge: 'Soon', langLabel: 'English · Switch', langToast: 'Switched to English'
+let currentGoogleUserName = '';
+function getHeroTitleHtml(name){
+  const grad = 'background:linear-gradient(90deg,#fff,#c18aff);background-clip:text;color:transparent';
+  if (prefs.lang === 'en') {
+    return name
+      ? `Welcome, <span style="${grad}">${escapeHtml(name)}</span>`
+      : `Welcome to<br><span style="${grad}">FAMO AI</span>`;
+  }
+  return name
+    ? `مرحباً <span style="${grad}">${escapeHtml(name)}</span>`
+    : `مرحباً بك في<br><span style="${grad}">FAMO AI</span>`;
 }
+function escapeHtml(s){
+  return String(s || '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+}
+
+const I18N = {
+  ar: {
+    dir: 'rtl', lang: 'ar',
+    home: 'الرئيسية', tools: 'الأدوات', files: 'الملفات', more: 'المزيد', settings: 'الإعدادات',
+    quickPh: 'اسأل FAMO AI أي شيء...',
+    chatPh: 'اكتب رسالتك...',
+    capsTitle: 'اكتشف إمكانيات FAMO',
+    capChat: 'المحادثة الذكية',
+    capImg: 'إنشاء الصور',
+    capTools: 'الأدوات المتطورة',
+    capStudy: 'التعلم والدراسة',
+    photos: 'الصور', camera: 'الكاميرا', filesMenu: 'الملفات',
+    vipBadge: 'قريباً', langLabel: 'العربية · تغيير', langToast: 'تم التبديل إلى العربية'
+  },
+  en: {
+    dir: 'ltr', lang: 'en',
+    home: 'Home', tools: 'Tools', files: 'Files', more: 'More', settings: 'Settings',
+    quickPh: 'Ask FAMO AI anything...',
+    chatPh: 'Type your message...',
+    capsTitle: 'Explore FAMO Capabilities',
+    capChat: 'Smart Chat',
+    capImg: 'Image Generation',
+    capTools: 'Advanced Tools',
+    capStudy: 'Learn & Study',
+    photos: 'Photos', camera: 'Camera', filesMenu: 'Files',
+    vipBadge: 'Soon', langLabel: 'English · Switch', langToast: 'Switched to English'
+  }
 };
 
 function applyLanguage(){
-const t = I18N[prefs.lang] || I18N.ar;
-document.documentElement.lang = t.lang;
-document.documentElement.dir = t.dir;
-$$('[data-i18n]').forEach(el => { const k = el.dataset.i18n; if (t[k]) el.textContent = t[k]; });
-$('#heroTitle').innerHTML = t.heroTitle;
-$('#heroSub').textContent = t.heroSub;
-$('#quickInput').placeholder = t.quickPh;
-$('#chatInput').placeholder = t.chatPh;
-$('#capsTitle').textContent = t.capsTitle;
-$('#capsTag').textContent = t.capsTag;
-$('#capChat').textContent = t.capChat; $('#capChatSub').textContent = t.capChatSub;
-$('#capImg').textContent = t.capImg; $('#capImgSub').textContent = t.capImgSub;
-$('#capTools').textContent = t.capTools; $('#capToolsSub').textContent = t.capToolsSub;
-$('#capStudy').textContent = t.capStudy; $('#capStudySub').textContent = t.capStudySub;
-$('#lblPhotos').textContent = t.photos;
-$('#lblCamera').textContent = t.camera;
-$('#lblFiles').textContent = t.filesMenu;
-$('#vipBadge').textContent = t.vipBadge;
-$('#langLabel').textContent = t.langLabel;
+  const t = I18N[prefs.lang] || I18N.ar;
+  document.documentElement.lang = t.lang;
+  document.documentElement.dir = t.dir;
+  $$('[data-i18n]').forEach(el => { const k = el.dataset.i18n; if (t[k]) el.textContent = t[k]; });
+  $('#heroTitle').innerHTML = getHeroTitleHtml(currentGoogleUserName);
+  $('#quickInput').placeholder = t.quickPh;
+  $('#chatInput').placeholder = t.chatPh;
+  $('#capsTitle').textContent = t.capsTitle;
+  $('#capChat').textContent = t.capChat;
+  $('#capImg').textContent = t.capImg;
+  $('#capTools').textContent = t.capTools;
+  $('#capStudy').textContent = t.capStudy;
+  $('#lblPhotos').textContent = t.photos;
+  $('#lblCamera').textContent = t.camera;
+  $('#lblFiles').textContent = t.filesMenu;
+  $('#vipBadge').textContent = t.vipBadge;
+  $('#langLabel').textContent = t.langLabel;
 }
 
+window.__setGoogleUserName = function(name){
+  currentGoogleUserName = (name || '').trim();
+  $('#heroTitle').innerHTML = getHeroTitleHtml(currentGoogleUserName);
+};
+
 function applyPrefs(){
-$$('.switch[data-pref]').forEach(sw => sw.classList.toggle('on', Boolean(prefs[sw.dataset.pref])));
-$$('.orb').forEach(o => { o.style.animationPlayState = prefs.motion ? 'running' : 'paused'; });
-applyLanguage();
+  $$('.switch[data-pref]').forEach(sw => sw.classList.toggle('on', Boolean(prefs[sw.dataset.pref])));
+  $$('.orb').forEach(o => { o.style.animationPlayState = prefs.motion ? 'running' : 'paused'; });
+  applyLanguage();
 }
 applyPrefs();
 
 function cleanAiText(text){
-return String(text || '')
-.replace(/^#{1,6}\s*/gm, '')
-.replace(/**(.?)**/g, '$1')
-.replace(/__(.?)__/g, '$1')
-.replace(/*/g, '');
+  return String(text || '')
+    .replace(/^#{1,6}\s*/gm, '')
+    .replace(/\*\*(.*?)\*\*/g, '$1')
+    .replace(/__(.*?)__/g, '$1')
+    .replace(/\*/g, '');
 }
 
 let welcomeSpoken = false;
 function speakSmooth(text, forceLang = ''){
-if (!prefs.tts && !forceLang) return;
-if (!('speechSynthesis' in window) || !text) return;
-const clean = cleanAiText(text).replace(/[^\u0600-\u06FF\w\s.,!?؟،-]/g, ' ').trim();
-if (!clean) return;
-const chunks = clean.match(/[^.!?؟\n]{1,180}(?:[.!?؟\n]|$)/g) || [clean];
-try{
-window.speechSynthesis.cancel();
-const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
-chunks.forEach(part => {
-const u = new SpeechSynthesisUtterance(part.trim());
-const isEn = forceLang === 'en' || (!forceLang && prefs.lang === 'en' && !/[\u0600-\u06FF]/.test(part)) || (/[A-Za-z]{4,}/.test(part) && !/[\u0600-\u06FF]/.test(part));
-u.lang = isEn ? 'en-US' : 'ar-SA';
-u.rate = isEn ? 0.98 : 0.96;
-u.pitch = 1.02;
-const v = voices.find(vo => isEn ? /en/i.test(vo.lang) : /ar/i.test(vo.lang));
-if (v) u.voice = v;
-window.speechSynthesis.speak(u);
-});
-}catch{}
+  if (!prefs.tts && !forceLang) return;
+  if (!('speechSynthesis' in window) || !text) return;
+  const clean = cleanAiText(text).replace(/[^\u0600-\u06FF\w\s.,!?؟،-]/g, ' ').trim();
+  if (!clean) return;
+  const chunks = clean.match(/[^.!?؟\n]{1,180}(?:[.!?؟\n]|$)/g) || [clean];
+  try{
+    window.speechSynthesis.cancel();
+    const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+    chunks.forEach(part => {
+      const u = new SpeechSynthesisUtterance(part.trim());
+      const isEn = forceLang === 'en' || (!forceLang && prefs.lang === 'en' && !/[\u0600-\u06FF]/.test(part)) || (/[A-Za-z]{4,}/.test(part) && !/[\u0600-\u06FF]/.test(part));
+      u.lang = isEn ? 'en-US' : 'ar-SA';
+      u.rate = isEn ? 0.98 : 0.96;
+      u.pitch = 1.02;
+      const v = voices.find(vo => isEn ? /en/i.test(vo.lang) : /ar/i.test(vo.lang));
+      if (v) u.voice = v;
+      window.speechSynthesis.speak(u);
+    });
+  }catch{}
 }
 
 function speakWelcome(force = false){
-if (!prefs.tts && !force) return;
-if (welcomeSpoken && !force) return;
-speakSmooth('Welcome to FAMO AI', 'en');
-welcomeSpoken = true;
+  if (!prefs.tts && !force) return;
+  if (welcomeSpoken && !force) return;
+  speakSmooth('Welcome to FAMO AI', 'en');
+  welcomeSpoken = true;
 }
 
 let splashDismissed = false;
 function dismissSplash(){
-if (splashDismissed) return;
-splashDismissed = true;
-const sp = $('#splash');
-if (!sp) return;
-sp.classList.add('hide');
-setTimeout(() => { sp.style.display = 'none'; }, 480);
-speakWelcome(false);
+  if (splashDismissed) return;
+  splashDismissed = true;
+  const sp = $('#splash');
+  if (!sp) return;
+  sp.classList.add('hide');
+  setTimeout(() => { sp.style.display = 'none'; }, 480);
+  speakWelcome(false);
 }
 $('#splash').addEventListener('click', () => { speakWelcome(false); dismissSplash(); });
 document.addEventListener('pointerdown', () => { if (!welcomeSpoken) speakWelcome(false); }, { once: true });
@@ -519,356 +639,418 @@ let isGenerating = false;
 function saveThreads(){ try{ localStorage.setItem(DB_KEYS.threads, JSON.stringify(threadsDb)); }catch{} }
 
 const welcomeTitles = {
-general: 'Welcome to FAMO AI',
-famod: 'أهلاً بك في FAMO Mode',
-image: 'أهلاً بك في مولّد الصور',
-code: 'أهلاً بك في مساعد البرمجة',
-summary: 'أهلاً بك في تلخيص النصوص',
-translate: 'أهلاً بك في الترجمة',
-study: 'أهلاً بك في التعلم والدراسة',
-voice: 'أهلاً بك في الأدوات الصوتية',
-pdf: 'أهلاً بك في شات PDF وصناعة الملفات',
-upload: 'أهلاً بك في رفع الملفات'
+  general: 'Welcome to FAMO AI',
+  famod: 'أهلاً بك في FAMO Mode',
+  image: 'أهلاً بك في مولّد الصور',
+  code: 'أهلاً بك في مساعد البرمجة',
+  summary: 'أهلاً بك في تلخيص النصوص',
+  translate: 'أهلاً بك في الترجمة',
+  study: 'أهلاً بك في التعلم والدراسة',
+  voice: 'أهلاً بك في الأدوات الصوتية',
+  pdf: 'أهلاً بك في شات PDF وصناعة الملفات',
+  upload: 'أهلاً بك في رفع الملفات'
 };
 
 function syncComposeState(){
-const form = $('#chatForm');
-const val = ($('#chatInput').value || '').trim();
-const hasContent = Boolean(val || pendingAttachment);
-form.classList.toggle('has-text', hasContent);
-form.classList.toggle('is-generating', isGenerating);
-const btn = $('#actionSendBtn');
-if (isGenerating) {
-btn.classList.add('stop');
-btn.textContent = '■';
-btn.setAttribute('aria-label', 'إيقاف الرد');
-} else {
-btn.classList.remove('stop');
-btn.innerHTML = '<svg class="svg-ico" viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>';
-btn.setAttribute('aria-label', 'إرسال');
-}
+  const form = $('#chatForm');
+  const val = ($('#chatInput').value || '').trim();
+  const hasContent = Boolean(val || pendingAttachment);
+  form.classList.toggle('has-text', hasContent);
+  form.classList.toggle('is-generating', isGenerating);
+  const btn = $('#actionSendBtn');
+  if (isGenerating) {
+    btn.classList.add('stop');
+    btn.textContent = '■';
+    btn.setAttribute('aria-label', 'إيقاف الرد');
+  } else {
+    btn.classList.remove('stop');
+    btn.innerHTML = '<svg class="svg-ico" viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>';
+    btn.setAttribute('aria-label', 'إرسال');
+  }
 }
 
 function setPendingAttachment(att){
-pendingAttachment = att;
-const box = $('#attachPreview');
-const img = $('#attachPreviewImg');
-const txt = $('#attachPreviewText');
-if (!att) {
-box.classList.remove('show'); img.style.display = 'none'; img.src = ''; txt.textContent = '';
-syncComposeState(); return;
-}
-box.classList.add('show');
-if (att.type === 'image' && att.dataUrl) {
-img.src = att.dataUrl; img.style.display = 'block'; txt.textContent = att.name || 'صورة مرفقة';
-} else {
-img.style.display = 'none';
-const pagesCount = Array.isArray(att.pageImages) ? att.pageImages.length : 0;
-txt.textContent = (att.name || 'ملف') + (att.extractedText ? ' (تم استخراج النص)' : pagesCount ?  (${pagesCount} صفحات) : '');
-}
-syncComposeState();
+  pendingAttachment = att;
+  const box = $('#attachPreview');
+  const img = $('#attachPreviewImg');
+  const txt = $('#attachPreviewText');
+  if (!att) {
+    box.classList.remove('show'); img.style.display = 'none'; img.src = ''; txt.textContent = '';
+    syncComposeState(); return;
+  }
+  box.classList.add('show');
+  if (att.type === 'image' && att.dataUrl) {
+    img.src = att.dataUrl; img.style.display = 'block'; txt.textContent = att.name || 'صورة مرفقة';
+  } else {
+    img.style.display = 'none';
+    const pagesCount = Array.isArray(att.pageImages) ? att.pageImages.length : 0;
+    txt.textContent = (att.name || 'ملف') + (att.extractedText ? ' (تم استخراج النص: أول 8 صفحات وبحد 12000 حرف)' : pagesCount ? ` (${pagesCount} صفحات مصوّرة)` : ' (تعذر استخراج النص؛ قد يكون الملف ممسوحاً أو غير مدعوم)');
+  }
+  syncComposeState();
 }
 $('#removeAttachBtn').addEventListener('click', () => setPendingAttachment(null));
 
 function closeAttachMenu(){
-$('#attachMenu').classList.remove('open');
-$('#plusBtn').classList.remove('open');
-$('#plusBtn').setAttribute('aria-expanded', 'false');
+  $('#attachMenu').classList.remove('open');
+  $('#plusBtn').classList.remove('open');
+  $('#plusBtn').setAttribute('aria-expanded', 'false');
 }
 $('#plusBtn').addEventListener('click', e => {
-e.stopPropagation();
-const menu = $('#attachMenu');
-const willOpen = !menu.classList.contains('open');
-menu.classList.toggle('open', willOpen);
-$('#plusBtn').classList.toggle('open', willOpen);
-$('#plusBtn').setAttribute('aria-expanded', String(willOpen));
+  e.stopPropagation();
+  const menu = $('#attachMenu');
+  const willOpen = !menu.classList.contains('open');
+  menu.classList.toggle('open', willOpen);
+  $('#plusBtn').classList.toggle('open', willOpen);
+  $('#plusBtn').setAttribute('aria-expanded', String(willOpen));
 });
 document.addEventListener('click', e => {
-if (!e.target.closest('#attachMenu') && !e.target.closest('#plusBtn')) closeAttachMenu();
+  if (!e.target.closest('#attachMenu') && !e.target.closest('#plusBtn')) closeAttachMenu();
 });
 
 function renderMessageNode(item){
-const box = $('#messages');
-const div = document.createElement('div');
-div.className = 'msg ' + (item.who === 'user' ? 'user' : 'ai');
-if (item.text) {
-const span = document.createElement('div');
-span.textContent = item.who === 'ai' ? cleanAiText(item.text) : item.text;
-div.appendChild(span);
-}
-if (item.imageUrl) {
-const img = document.createElement('img');
-img.src = item.imageUrl; img.alt = item.text || 'صورة';
-div.appendChild(img);
-}
-if (item.audioData) {
-const aud = document.createElement('audio');
-aud.controls = true; aud.src = item.audioData;
-div.appendChild(aud);
-}
-box.appendChild(div);
-box.scrollTop = box.scrollHeight;
+  const box = $('#messages');
+  const div = document.createElement('div');
+  div.className = 'msg ' + (item.who === 'user' ? 'user' : 'ai');
+  if (item.text) {
+    const span = document.createElement('div');
+    span.textContent = item.who === 'ai' ? cleanAiText(item.text) : item.text;
+    div.appendChild(span);
+  }
+  if (item.imageUrl) {
+    const img = document.createElement('img');
+    img.src = item.imageUrl; img.alt = item.text || 'صورة';
+    div.appendChild(img);
+  }
+  if (item.audioData) {
+    const aud = document.createElement('audio');
+    aud.controls = true; aud.src = item.audioData;
+    div.appendChild(aud);
+  }
+  box.appendChild(div);
+  box.scrollTop = box.scrollHeight;
 }
 
 function renderThread(){
-closeAttachMenu();
-$('#chatWelcomeText').textContent = welcomeTitles[activeThread] || welcomeTitles.general;
-const isPdf = activeThread === 'pdf';
-$('#attachPdfBtn').style.display = isPdf ? 'inline-flex' : 'none';
-$('#exportPdfBtn').style.display = isPdf ? 'inline-flex' : 'none';
-const list = threadsDb[activeThread] || [];
-document.body.classList.toggle('chat-started', list.some(m => m.who === 'user'));
-$('#messages').innerHTML = '';
-list.forEach(renderMessageNode);
-syncComposeState();
+  closeAttachMenu();
+  const baseWelcome = welcomeTitles[activeThread] || welcomeTitles.general;
+  $('#chatWelcomeText').textContent = (activeThread === 'general' && currentGoogleUserName)
+    ? `مرحباً ${currentGoogleUserName}`
+    : baseWelcome;
+  const isPdf = activeThread === 'pdf';
+  $('#attachPdfBtn').style.display = isPdf ? 'inline-flex' : 'none';
+  $('#exportPdfBtn').style.display = isPdf ? 'inline-flex' : 'none';
+  const list = threadsDb[activeThread] || [];
+  document.body.classList.toggle('chat-started', list.some(m => m.who === 'user'));
+  $('#messages').innerHTML = '';
+  list.forEach(renderMessageNode);
+  syncComposeState();
 }
 
 function pushMessage(item){
-if (!Array.isArray(threadsDb[activeThread])) threadsDb[activeThread] = [];
-threadsDb[activeThread].push(item);
-threadsDb[activeThread] = threadsDb[activeThread].slice(-80);
-saveThreads();
-if (item.who === 'user') document.body.classList.add('chat-started');
-renderMessageNode(item);
+  if (!Array.isArray(threadsDb[activeThread])) threadsDb[activeThread] = [];
+  threadsDb[activeThread].push(item);
+  threadsDb[activeThread] = threadsDb[activeThread].slice(-80);
+  saveThreads();
+  if (item.who === 'user') document.body.classList.add('chat-started');
+  renderMessageNode(item);
 }
 
 let lastNonChatScreen = 'home';
 function showScreen(name){
-const target = document.getElementById(name);
-if (!target) { toast(prefs.lang === 'en' ? 'Section coming soon' : 'هذه الصفحة قيد التجهيز'); return; }
-$$('.screen').forEach(s => s.classList.toggle('active', s.id === name));
-$$('.nav-item').forEach(b => b.classList.toggle('active', b.dataset.nav === name));
-$('#drawer').classList.remove('open');
-closeAttachMenu();
-document.body.classList.toggle('in-chat', name === 'chat');
-if (name !== 'chat') { lastNonChatScreen = name; document.body.classList.remove('chat-started'); }
-if (name === 'chat') renderThread();
-window.scrollTo({ top: 0, behavior: 'smooth' });
+  const target = document.getElementById(name);
+  if (!target) { toast(prefs.lang === 'en' ? 'Section coming soon' : 'هذه الصفحة قيد التجهيز'); return; }
+  $$('.screen').forEach(s => s.classList.toggle('active', s.id === name));
+  $$('.nav-item').forEach(b => b.classList.toggle('active', b.dataset.nav === name));
+  $('#drawer').classList.remove('open');
+  closeAttachMenu();
+  document.body.classList.toggle('in-chat', name === 'chat');
+  if (name !== 'chat') { lastNonChatScreen = name; document.body.classList.remove('chat-started'); }
+  if (name === 'chat') renderThread();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 $('#backFromChatBtn').addEventListener('click', () => showScreen(lastNonChatScreen || 'home'));
 
 document.addEventListener('click', e => {
-const nav = e.target.closest('[data-nav]');
-if (nav) { if (nav.dataset.nav === 'chat') activeThread = 'general'; showScreen(nav.dataset.nav); return; }
-const go = e.target.closest('[data-go]');
-if (go) { if (go.dataset.go === 'chat') activeThread = 'general'; showScreen(go.dataset.go); return; }
-const open = e.target.closest('[data-open]');
-if (open) { const page = open.dataset.open; if (page === 'settings') showScreen(page); else toast(prefs.lang === 'en' ? 'Section coming soon' : 'هذه الصفحة قيد التجهيز'); return; }
-const tool = e.target.closest('[data-tool]');
-if (tool) { openTool(tool.dataset.tool); return; }
-const sw = e.target.closest('.switch');
-if (sw) {
-sw.classList.toggle('on');
-if (sw.dataset.pref) { prefs[sw.dataset.pref] = sw.classList.contains('on'); savePrefs(); applyPrefs(); }
-}
+  const nav = e.target.closest('[data-nav]');
+  if (nav) { if (nav.dataset.nav === 'chat') activeThread = 'general'; showScreen(nav.dataset.nav); return; }
+  const go = e.target.closest('[data-go]');
+  if (go) { if (go.dataset.go === 'chat') activeThread = 'general'; showScreen(go.dataset.go); return; }
+  const open = e.target.closest('[data-open]');
+  if (open) { const page = open.dataset.open; if (page === 'settings') showScreen(page); else toast(prefs.lang === 'en' ? 'Section coming soon' : 'هذه الصفحة قيد التجهيز'); return; }
+  const tool = e.target.closest('[data-tool]');
+  if (tool) { openTool(tool.dataset.tool); return; }
+  const sw = e.target.closest('.switch');
+  if (sw) {
+    sw.classList.toggle('on');
+    if (sw.dataset.pref) { prefs[sw.dataset.pref] = sw.classList.contains('on'); savePrefs(); applyPrefs(); }
+  }
 });
 
 $('#vipCard').addEventListener('click', () => toast(prefs.lang === 'en' ? 'VIP subscription coming soon' : 'اشتراك VIP قريباً'));
-$('#menuBtn').addEventListener('click', () => $('#drawer').classList.add('open'));
+$('#menuBtn').addEventListener('click', () => {
+  if (document.body.classList.contains('in-chat')) showScreen(lastNonChatScreen || 'home');
+  else $('#drawer').classList.add('open');
+});
 $('#closeDrawer').addEventListener('click', () => $('#drawer').classList.remove('open'));
 $('#drawerBackdrop').addEventListener('click', () => $('#drawer').classList.remove('open'));
 $('#notifyBtn').addEventListener('click', () => toast(prefs.lang === 'en' ? 'No new notifications' : 'لا توجد إشعارات جديدة'));
 $('#langBtn').addEventListener('click', () => {
-prefs.lang = prefs.lang === 'ar' ? 'en' : 'ar';
-savePrefs();
-applyPrefs();
-toast(I18N[prefs.lang].langToast);
+  prefs.lang = prefs.lang === 'ar' ? 'en' : 'ar';
+  savePrefs();
+  applyPrefs();
+  toast(I18N[prefs.lang].langToast);
 });
 $('#clearDbBtn').addEventListener('click', () => { threadsDb = {}; saveThreads(); renderThread(); toast('تم مسح قاعدة البيانات المحلية'); });
 
 function openTool(key){
-activeThread = key || 'general';
-showScreen('chat');
-const input = $('#chatInput');
-input.value = '';
-setPendingAttachment(null);
-input.focus();
+  activeThread = key || 'general';
+  showScreen('chat');
+  const input = $('#chatInput');
+  input.value = '';
+  setPendingAttachment(null);
+  input.focus();
 }
 
 function compressImageDataUrl(dataUrl, maxSide = 1024, quality = 0.8){
-return new Promise(resolve => {
-const img = new Image();
-img.onload = () => {
-const scale = Math.min(1, maxSide / Math.max(img.width || 1, img.height || 1));
-const c = document.createElement('canvas');
-c.width = Math.max(1, Math.round(img.width * scale));
-c.height = Math.max(1, Math.round(img.height * scale));
-const ctx = c.getContext('2d');
-ctx.drawImage(img, 0, 0, c.width, c.height);
-resolve(c.toDataURL('image/jpeg', quality));
-};
-img.onerror = () => resolve(dataUrl);
-img.src = dataUrl;
-});
+  return new Promise(resolve => {
+    const img = new Image();
+    img.onload = () => {
+      const scale = Math.min(1, maxSide / Math.max(img.width || 1, img.height || 1));
+      const c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round(img.width * scale));
+      c.height = Math.max(1, Math.round(img.height * scale));
+      const ctx = c.getContext('2d');
+      ctx.drawImage(img, 0, 0, c.width, c.height);
+      resolve(c.toDataURL('image/jpeg', quality));
+    };
+    img.onerror = () => resolve(dataUrl);
+    img.src = dataUrl;
+  });
 }
 
 function splitDataUrl(dataUrl){
-const m = String(dataUrl || '').match(/^data:([^;]+);base64,(.+)$/);
-return m ? { mimeType: m[1], data: m[2] } : null;
+  const m = String(dataUrl || '').match(/^data:([^;]+);base64,(.+)$/);
+  return m ? { mimeType: m[1], data: m[2] } : null;
 }
 
-function makeDemoSvgImage(prompt){
-const safe = (prompt || 'FAMO AI').replace(/[<>&"]/g, '').slice(0, 36);
-const svg = <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#28144a"/><stop offset="55%" stop-color="#7c3aed"/><stop offset="100%" stop-color="#e45dff"/></linearGradient></defs><rect width="512" height="512" rx="48" fill="url(#g)"/><circle cx="256" cy="215" r="92" fill="#0d0818" opacity=".65"/><text x="256" y="228" text-anchor="middle" fill="#fff" font-family="Cairo,sans-serif" font-size="38" font-weight="900">FAMO AI</text><text x="256" y="370" text-anchor="middle" fill="#f8f4ff" font-family="Cairo,sans-serif" font-size="24">${safe}</text></svg>;
-return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+function normalizeImageOutput(data){
+  if (!data || typeof data !== 'object') return '';
+  const direct = data.imageUrl || data.image || data.url || '';
+  if (typeof direct === 'string' && direct.trim()) {
+    const val = direct.trim();
+    if (/^(https?:\/\/|data:image\/)/i.test(val)) return val;
+    return 'data:image/png;base64,' + val;
+  }
+  if (typeof data.base64 === 'string' && data.base64.trim()) {
+    const mime = data.mimeType || 'image/png';
+    return `data:${mime};base64,${data.base64.trim()}`;
+  }
+  return '';
 }
 
 function buildSystemInstruction({ mode, spoken, hasImage, isEditRequest }){
-const base = [
-'أنت FAMO AI، مساعد ذكي مباشر وواضح.',
-'لا تستخدم علامات # أو ** أو __ أو * في ردودك.',
-'إذا طُلب منك تعديل أو معالجة صورة، تعامل مع الصورة المرفقة مباشرة وقدّم خطوات التعديل أو الوصف الدقيق.',
-'إذا طُلب منك تحليل ملف PDF، لخّص واستخرج النقاط المهمة بدقة.'
-];
-if (spoken || mode === 'voice') base.push('أنت الآن في مكالمة صوتية مباشرة: أجب بجمل قصيرة ومحادثة طبيعية.');
-if (hasImage || isEditRequest) base.push('وضع معالجة الصور مفعّل: حلّل الصورة المرفقة بدقة.');
-return base.join('\n');
+  const base = [
+    'أنت FAMO AI، مساعد ذكي مباشر وواضح.',
+    'لا تستخدم علامات # أو ** أو __ أو * في ردودك.',
+    'إذا طُلب منك تعديل أو معالجة صورة، تعامل مع الصورة المرفقة مباشرة وقدّم خطوات التعديل أو الوصف الدقيق.',
+    'إذا طُلب منك تحليل ملف PDF، لخّص واستخرج النقاط المهمة بدقة.'
+  ];
+  if (spoken || mode === 'voice') base.push('أنت الآن في مكالمة صوتية مباشرة: أجب بجمل قصيرة ومحادثة طبيعية.');
+  if (hasImage || isEditRequest) base.push('وضع معالجة الصور مفعّل: حلّل الصورة المرفقة بدقة.');
+  return base.join('\n');
 }
 
 async function generateImage(prompt, signal, sourceImage = ''){
-const inlineData = sourceImage ? splitDataUrl(sourceImage) : null;
-if (API_CONFIG.imageEndpoint) {
-try{
-const res = await fetch(API_CONFIG.imageEndpoint, {
-method: 'POST', headers: { 'Content-Type': 'application/json' }, signal,
-body: JSON.stringify({
-prompt, message: 'صورة: ' + prompt, mode: sourceImage ? 'edit_image' : 'image', thread: activeThread,
-imageData: sourceImage || undefined, inlineData: inlineData || undefined,
-systemInstruction: buildSystemInstruction({ mode: 'image', hasImage: Boolean(sourceImage), isEditRequest: true })
-})
-});
-const data = await res.json();
-const url = data && (data.imageUrl || data.image || data.url);
-if (url) return { imageUrl: url, reply: cleanAiText(data.reply || ('تمت معالجة الصورة: ' + prompt)) };
-}catch(err){ if (err && err.name === 'AbortError') throw err; }
-}
-return { imageUrl: makeDemoSvgImage(prompt), reply: 'تم توليد الصورة: ' + prompt };
+  const inlineData = sourceImage ? splitDataUrl(sourceImage) : null;
+  if (!API_CONFIG.imageEndpoint) {
+    throw new Error('خدمة توليد الصور غير مهيأة حالياً.');
+  }
+  let res;
+  try{
+    res = await fetch(API_CONFIG.imageEndpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      signal,
+      body: JSON.stringify({
+        prompt,
+        message: 'صورة: ' + prompt,
+        mode: sourceImage ? 'edit_image' : 'image',
+        thread: activeThread,
+        imageData: sourceImage || undefined,
+        inlineData: inlineData || undefined,
+        systemInstruction: buildSystemInstruction({ mode: 'image', hasImage: Boolean(sourceImage), isEditRequest: true })
+      })
+    });
+  }catch(err){
+    if (err && err.name === 'AbortError') throw err;
+    throw new Error('تعذر الاتصال بخدمة توليد الصور (تحقق من الإنترنت أو CORS).');
+  }
+
+  let data = null;
+  try { data = await res.json(); } catch {}
+  if (!res.ok) {
+    const detail = (data && (data.message || data.error)) || `HTTP ${res.status}`;
+    throw new Error(detail);
+  }
+  const url = normalizeImageOutput(data);
+  if (url) {
+    return { imageUrl: url, reply: cleanAiText((data && data.reply) || ('تمت معالجة الصورة: ' + prompt)) };
+  }
+  throw new Error((data && (data.error || data.message)) || 'لم يرجع الخادم رابط صورة صالحاً.');
 }
 
 async function askAI(prompt, signal, extra = {}){
-const history = (threadsDb[activeThread] || []).slice(-10).map(m => ({ role: m.who === 'user' ? 'user' : 'assistant', text: m.text || '' }));
-const inlineData = extra.imageData ? splitDataUrl(extra.imageData) : null;
-const res = await fetch(API_CONFIG.chatEndpoint, {
-method: 'POST', headers: { 'Content-Type': 'application/json' }, signal,
-body: JSON.stringify({
-prompt, message: prompt, mode: extra.mode || (extra.spoken ? 'voice' : activeThread), thread: activeThread, history,
-imageData: extra.imageData || undefined, inlineData: inlineData || undefined, images: extra.images || undefined,
-systemInstruction: buildSystemInstruction({
-mode: extra.mode || activeThread, spoken: Boolean(extra.spoken),
-hasImage: Boolean(extra.imageData || (extra.images && extra.images.length)), isEditRequest: Boolean(extra.isEditRequest)
-})
-})
-});
-const data = await res.json();
-return { reply: cleanAiText(data && (data.reply || data.text || data.response || data.error) || 'لم يصل رد.'), imageUrl: data && (data.imageUrl || data.image || '') || '' };
+  const history = (threadsDb[activeThread] || []).slice(-10).map(m => ({ role: m.who === 'user' ? 'user' : 'assistant', text: m.text || '' }));
+  const inlineData = extra.imageData ? splitDataUrl(extra.imageData) : null;
+  let res;
+  try{
+    res = await fetch(API_CONFIG.chatEndpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      signal,
+      body: JSON.stringify({
+        prompt,
+        message: prompt,
+        mode: extra.mode || (extra.spoken ? 'voice' : activeThread),
+        thread: activeThread,
+        history,
+        imageData: extra.imageData || undefined,
+        inlineData: inlineData || undefined,
+        images: extra.images || undefined,
+        systemInstruction: buildSystemInstruction({
+          mode: extra.mode || activeThread,
+          spoken: Boolean(extra.spoken),
+          hasImage: Boolean(extra.imageData || (extra.images && extra.images.length)),
+          isEditRequest: Boolean(extra.isEditRequest)
+        })
+      })
+    });
+  }catch(err){
+    if (err && err.name === 'AbortError') throw err;
+    throw new Error('تعذر الاتصال بالخادم (تحقق من الاتصال أو CORS).');
+  }
+
+  let data;
+  try { data = await res.json(); } catch { throw new Error('استجابة الخادم ليست JSON صالحاً.'); }
+  if (!res.ok) {
+    throw new Error((data && (data.message || data.error)) || `HTTP ${res.status}`);
+  }
+  if (data && data.error && !data.reply && !data.text && !data.response) {
+    throw new Error(String(data.error));
+  }
+  return {
+    reply: cleanAiText((data && (data.reply || data.text || data.response)) || 'لم يصل رد من الخادم.'),
+    imageUrl: normalizeImageOutput(data)
+  };
 }
 
 async function extractPdfContent(file){
-const result = { extractedText: '', pageImages: [] };
-if (!window.pdfjsLib) return result;
-try{
-const buf = await file.arrayBuffer();
-const doc = await pdfjsLib.getDocument({ data: buf }).promise;
-const maxPages = Math.min(doc.numPages || 0, 8);
-let textOut = '';
-for (let i = 1; i <= maxPages; i++) {
-const page = await doc.getPage(i);
-const tc = await page.getTextContent();
-const pageText = tc.items.map(it => it.str || '').join(' ').trim();
-if (pageText) textOut += \n[صفحة ${i}]\n + pageText;
-if (textOut.length > 12000) break;
-}
-result.extractedText = textOut.slice(0, 12000).trim();
-if (!result.extractedText) {
-const imgPages = Math.min(doc.numPages || 0, 3);
-for (let i = 1; i <= imgPages; i++) {
-const page = await doc.getPage(i);
-const vp = page.getViewport({ scale: 1.0 });
-const canvas = document.createElement('canvas');
-canvas.width = vp.width; canvas.height = vp.height;
-await page.render({ canvasContext: canvas.getContext('2d'), viewport: vp }).promise;
-result.pageImages.push(canvas.toDataURL('image/jpeg', 0.72));
-}
-}
-}catch{}
-return result;
+  const result = { extractedText: '', pageImages: [] };
+  if (!window.pdfjsLib) return result;
+  try{
+    const buf = await file.arrayBuffer();
+    const doc = await pdfjsLib.getDocument({ data: buf }).promise;
+    const maxPages = Math.min(doc.numPages || 0, 8);
+    let textOut = '';
+    for (let i = 1; i <= maxPages; i++) {
+      const page = await doc.getPage(i);
+      const tc = await page.getTextContent();
+      const pageText = tc.items.map(it => it.str || '').join(' ').trim();
+      if (pageText) textOut += `\n[صفحة ${i}]\n` + pageText;
+      if (textOut.length > 12000) break;
+    }
+    result.extractedText = textOut.slice(0, 12000).trim();
+    if (!result.extractedText) {
+      const imgPages = Math.min(doc.numPages || 0, 3);
+      for (let i = 1; i <= imgPages; i++) {
+        const page = await doc.getPage(i);
+        const vp = page.getViewport({ scale: 1.0 });
+        const canvas = document.createElement('canvas');
+        canvas.width = vp.width; canvas.height = vp.height;
+        await page.render({ canvasContext: canvas.getContext('2d'), viewport: vp }).promise;
+        result.pageImages.push(canvas.toDataURL('image/jpeg', 0.72));
+      }
+    }
+  }catch{}
+  return result;
 }
 
 function stopCurrentGeneration(){ if (currentController) { currentController.abort(); currentController = null; } }
 
 async function sendChat(text, { spoken = false, attachment = null } = {}){
-if (isGenerating) return;
-const value = (text || '').trim();
-const att = attachment || pendingAttachment;
-if (!value && !att) return;
+  if (isGenerating) return;
+  const value = (text || '').trim();
+  const att = attachment || pendingAttachment;
+  if (!value && !att) return;
 
-const isEditCommand = /(عدل|تعديل|غير|احذف|أضف|حسّن|لون|خلفية|edit|modify)/i.test(value);
-const isImageThread = activeThread === 'image' && !att;
-const imgMatch = !att && value.match(/^(?:صورة|ارسم|image)\s*[:：]\s*(.+)$/i);
+  const isEditCommand = /(عدل|تعديل|غير|احذف|أضف|حسّن|لون|خلفية|edit|modify)/i.test(value);
+  const isImageThread = activeThread === 'image' && !att;
+  const imgMatch = !att && value.match(/^(?:صورة|ارسم|image)\s*[:：]\s*(.+)$/i);
 
-let compressedImage = '';
-if (att && att.type === 'image' && att.dataUrl) compressedImage = await compressImageDataUrl(att.dataUrl, 1024, 0.8);
+  let compressedImage = '';
+  if (att && att.type === 'image' && att.dataUrl) compressedImage = await compressImageDataUrl(att.dataUrl, 1024, 0.8);
 
-let displayText = value;
-if (att) displayText = att.type === 'image' ? (value || (att.name || 'صورة مرفقة')) : ((value ? value + '\n' : '') + 'ملف: ' + att.name);
-pushMessage({ who: 'user', text: displayText, imageUrl: att && att.type === 'image' ? (compressedImage || att.dataUrl) : '' });
-if (!attachment) setPendingAttachment(null);
+  let displayText = value;
+  if (att) displayText = att.type === 'image' ? (value || (att.name || 'صورة مرفقة')) : ((value ? value + '\n' : '') + 'ملف: ' + att.name);
+  pushMessage({ who: 'user', text: displayText, imageUrl: att && att.type === 'image' ? (compressedImage || att.dataUrl) : '' });
+  if (!attachment) setPendingAttachment(null);
 
-const box = $('#messages');
-const wait = document.createElement('div');
-wait.className = 'msg ai typing';
-wait.textContent = (isImageThread || imgMatch) ? 'جاري توليد الصورة ...' : 'FAMO يفكر ...';
-box.appendChild(wait);
-box.scrollTop = box.scrollHeight;
+  const box = $('#messages');
+  const wait = document.createElement('div');
+  wait.className = 'msg ai typing';
+  wait.textContent = (isImageThread || imgMatch) ? 'جاري توليد الصورة ...' : 'FAMO يفكر ...';
+  box.appendChild(wait);
+  box.scrollTop = box.scrollHeight;
 
-isGenerating = true; currentController = new AbortController(); syncComposeState();
-try{
-if (isImageThread || imgMatch) {
-const prompt = imgMatch ? imgMatch[1].trim() : value;
-const gen = await generateImage(prompt, currentController.signal, compressedImage);
-wait.remove();
-pushMessage({ who: 'ai', text: gen.reply, imageUrl: gen.imageUrl });
-if (spoken) speakSmooth(gen.reply);
-} else {
-let payloadPrompt = value, images = undefined;
-if (att && att.type === 'pdf') {
-if (att.extractedText) payloadPrompt = (value || 'لخّص وحلّل هذا الملف بدقة:') + '\n\n' + att.extractedText;
-else if (Array.isArray(att.pageImages) && att.pageImages.length) { images = att.pageImages; payloadPrompt = (value || 'حلّل صفحات هذا الملف:') + '\n' + att.name; }
-else payloadPrompt = (value || 'لخّص وحلّل هذا الملف:') + '\n' + att.name;
-} else if (att && att.type === 'image') {
-payloadPrompt = value || (isEditCommand ? 'عدّل هذه الصورة:' : 'حلّل واشرح هذه الصورة:');
-}
-const res = await askAI(payloadPrompt, currentController.signal, {
-spoken, imageData: compressedImage, images,
-isEditRequest: isEditCommand && Boolean(compressedImage),
-mode: spoken ? 'voice' : (compressedImage ? 'image_edit' : activeThread)
-});
-wait.remove();
-pushMessage({ who: 'ai', text: res.reply, imageUrl: res.imageUrl || '' });
-if (spoken) speakSmooth(res.reply);
-}
-}catch(err){
-wait.remove();
-pushMessage({ who: 'ai', text: err && err.name === 'AbortError' ? 'تم إيقاف الرد.' : 'تعذر الاتصال بالخادم حالياً.' });
-}finally{
-isGenerating = false; currentController = null; syncComposeState(); $('#chatInput').focus();
-}
+  isGenerating = true; currentController = new AbortController(); syncComposeState();
+  try{
+    if (isImageThread || imgMatch) {
+      const prompt = imgMatch ? imgMatch[1].trim() : value;
+      const gen = await generateImage(prompt, currentController.signal, compressedImage);
+      wait.remove();
+      pushMessage({ who: 'ai', text: gen.reply, imageUrl: gen.imageUrl });
+      if (spoken) speakSmooth(gen.reply);
+    } else {
+      let payloadPrompt = value, images = undefined;
+      if (att && att.type === 'pdf') {
+        if (att.extractedText) payloadPrompt = (value || 'لخّص وحلّل هذا الملف بدقة:') + '\n\n' + att.extractedText;
+        else if (Array.isArray(att.pageImages) && att.pageImages.length) { images = att.pageImages; payloadPrompt = (value || 'حلّل صفحات هذا الملف:') + '\n' + att.name; }
+        else payloadPrompt = (value || 'لخّص وحلّل هذا الملف:') + '\n' + att.name;
+      } else if (att && att.type === 'image') {
+        payloadPrompt = value || (isEditCommand ? 'عدّل هذه الصورة:' : 'حلّل واشرح هذه الصورة:');
+      }
+      const res = await askAI(payloadPrompt, currentController.signal, {
+        spoken, imageData: compressedImage, images,
+        isEditRequest: isEditCommand && Boolean(compressedImage),
+        mode: spoken ? 'voice' : (compressedImage ? 'image_edit' : activeThread)
+      });
+      wait.remove();
+      pushMessage({ who: 'ai', text: res.reply, imageUrl: res.imageUrl || '' });
+      if (spoken) speakSmooth(res.reply);
+    }
+  }catch(err){
+    wait.remove();
+    const isAbort = err && err.name === 'AbortError';
+    const msg = isAbort ? 'تم إيقاف الرد.' : ((err && err.message) ? 'حدث خطأ: ' + err.message : 'تعذر الاتصال بالخادم حالياً.');
+    pushMessage({ who: 'ai', text: msg });
+  }finally{
+    isGenerating = false; currentController = null; syncComposeState(); $('#chatInput').focus();
+  }
 }
 
 $('#chatInput').addEventListener('input', syncComposeState);
 $('#chatForm').addEventListener('submit', e => {
-e.preventDefault(); closeAttachMenu();
-if (isGenerating) { stopCurrentGeneration(); return; }
-const input = $('#chatInput'); const v = input.value; input.value = ''; syncComposeState(); sendChat(v);
+  e.preventDefault(); closeAttachMenu();
+  if (isGenerating) { stopCurrentGeneration(); return; }
+  const input = $('#chatInput'); const v = input.value; input.value = ''; syncComposeState(); sendChat(v);
 });
 $('#quickForm').addEventListener('submit', e => {
-e.preventDefault(); const v = $('#quickInput').value; $('#quickInput').value = '';
-activeThread = 'general'; showScreen('chat'); sendChat(v);
+  e.preventDefault(); const v = $('#quickInput').value; $('#quickInput').value = '';
+  activeThread = 'general'; showScreen('chat'); sendChat(v);
 });
-// Direct entry into chat when tapping quick input box without typing
 $('#quickInput').addEventListener('click', () => {
-if (!$('#quickInput').value.trim()) { activeThread = 'general'; showScreen('chat'); setTimeout(() => $('#chatInput').focus(), 60); }
+  if (!$('#quickInput').value.trim()) { activeThread = 'general'; showScreen('chat'); setTimeout(() => $('#chatInput').focus(), 60); }
 });
 
 $('#menuAttachImage').addEventListener('click', () => { closeAttachMenu(); $('#imageFileInput').click(); });
@@ -879,171 +1061,194 @@ $('#menuModeImage').addEventListener('click', () => { closeAttachMenu(); openToo
 $('#menuModeStudy').addEventListener('click', () => { closeAttachMenu(); openTool('study'); });
 
 function handleImageSelection(e){
-const file = e.target.files && e.target.files[0]; e.target.value = ''; if (!file) return;
-const reader = new FileReader();
-reader.onload = () => { setPendingAttachment({ type: 'image', name: file.name, dataUrl: String(reader.result || '') }); $('#chatInput').focus(); };
-reader.readAsDataURL(file);
+  const file = e.target.files && e.target.files[0]; e.target.value = ''; if (!file) return;
+  if (!file.type.startsWith('image/')) { toast('الملف المحدد ليس صورة مدعومة.'); return; }
+  if (file.size > 15 * 1024 * 1024) { toast('حجم الصورة أكبر من 15 MB. اختر صورة أصغر.'); return; }
+  const reader = new FileReader();
+  reader.onload = () => { setPendingAttachment({ type: 'image', name: file.name, dataUrl: String(reader.result || '') }); $('#chatInput').focus(); };
+  reader.readAsDataURL(file);
 }
 $('#imageFileInput').addEventListener('change', handleImageSelection);
 $('#cameraFileInput').addEventListener('change', handleImageSelection);
 
 $('#attachPdfBtn').addEventListener('click', () => $('#pdfFileInput').click());
 $('#pdfFileInput').addEventListener('change', async e => {
-const file = e.target.files && e.target.files[0]; e.target.value = ''; if (!file) return;
-toast('جاري قراءة الملف...');
-const parsed = file.type === 'application/pdf' || /.pdf$/i.test(file.name) ? await extractPdfContent(file) : { extractedText: await file.text().catch(() => ''), pageImages: [] };
-setPendingAttachment({ type: 'pdf', name: file.name, extractedText: parsed.extractedText, pageImages: parsed.pageImages });
-$('#chatInput').focus();
+  const file = e.target.files && e.target.files[0]; e.target.value = ''; if (!file) return;
+  if (file.size > 25 * 1024 * 1024) { toast('حجم الملف أكبر من 25 MB. اختر ملفاً أصغر.'); return; }
+  toast('جاري قراءة الملف...');
+  const parsed = file.type === 'application/pdf' || /\.pdf$/i.test(file.name) ? await extractPdfContent(file) : { extractedText: await file.text().catch(() => ''), pageImages: [] };
+  setPendingAttachment({ type: 'pdf', name: file.name, extractedText: parsed.extractedText, pageImages: parsed.pageImages });
+  $('#chatInput').focus();
 });
 
 function exportThreadToPdf(){
-const list = threadsDb[activeThread] || threadsDb['pdf'] || [];
-const lines = list.map(m => (m.who === 'user' ? 'المستخدم: ' : 'FAMO AI: ') + cleanAiText(m.text || '')).filter(Boolean);
-const content = lines.length ? lines.join('\n\n') : 'ملف PDF جديد من FAMO AI';
-const w = window.open('', '_blank');
-if (w) {
-const esc = content.replace(/[&<>]/g, c => ({ '&': '&', '<': '<', '>': '>' }[c]));
-w.document.write('<html dir="rtl"><head><title>FAMO PDF</title><style>body{font-family:Cairo,Arial,sans-serif;padding:28px;line-height:1.9;color:#111}pre{white-space:pre-wrap;font-family:inherit}</style></head><body><h2>FAMO AI - PDF</h2><pre>' + esc + '</pre><script>window.print();</script></body></html>');  w.document.close();
-
-}
-toast('تم تجهيز ملف PDF');
+  const list = threadsDb[activeThread] || threadsDb['pdf'] || [];
+  const lines = list.map(m => (m.who === 'user' ? 'المستخدم: ' : 'FAMO AI: ') + cleanAiText(m.text || '')).filter(Boolean);
+  const content = lines.length ? lines.join('\n\n') : 'ملف PDF جديد من FAMO AI';
+  const w = window.open('', '_blank');
+  if (w) {
+    const esc = content.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+    w.document.write('<html dir="rtl"><head><title>FAMO PDF</title><style>body{font-family:Cairo,Arial,sans-serif;padding:28px;line-height:1.9;color:#111}pre{white-space:pre-wrap;font-family:inherit}</style></head><body><h2>FAMO AI - PDF</h2><pre>' + esc + '</pre><script>window.print();<\/script></body></html>');
+    w.document.close();
+  }
+  toast('تم تجهيز ملف PDF');
 }
 $('#exportPdfBtn').addEventListener('click', exportThreadToPdf);
-async function webSearch(query) {
-const res = await fetch(
-'https://bold-surf-87cb.faomai2008.workers.dev/search?q=' +
-encodeURIComponent(query)
-);
-if (!res.ok) return [];
-const data = await res.json();
-return data.results || [];
-}
 
 let mediaRecorder = null, audioChunks = [], isRecording = false, sttRec = null, sttTranscript = '';
 function createSpeechRecognizer(){
-const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-if (!SR) return null;
-const r = new SR(); r.lang = prefs.lang === 'en' ? 'en-US' : 'ar-SA'; r.interimResults = false; r.maxAlternatives = 1; return r;
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) return null;
+  const r = new SR(); r.lang = prefs.lang === 'en' ? 'en-US' : 'ar-SA'; r.interimResults = false; r.maxAlternatives = 1; return r;
 }
 async function toggleChatRecording(){
-if (isGenerating) return;
-const btn = $('#micBtn');
-if (!isRecording) {
-if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { toast('الميكروفون غير مدعوم'); return; }
-try{
-const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-audioChunks = []; sttTranscript = '';
-mediaRecorder = new MediaRecorder(stream);
-mediaRecorder.ondataavailable = ev => { if (ev.data && ev.data.size) audioChunks.push(ev.data); };
-mediaRecorder.onstop = () => {
-stream.getTracks().forEach(t => t.stop());
-const blob = new Blob(audioChunks, { type: mediaRecorder.mimeType || 'audio/webm' });
-const reader = new FileReader();
-reader.onloadend = async () => {
-const text = sttTranscript || 'رسالة صوتية';
-pushMessage({ who: 'user', text, audioData: reader.result });
-const res = await askAI(text, null, { spoken: true, mode: 'voice' });
-pushMessage({ who: 'ai', text: res.reply, imageUrl: res.imageUrl || '' });
-speakSmooth(res.reply);
-};
-reader.readAsDataURL(blob);
-};
-sttRec = createSpeechRecognizer();
-if (sttRec) { sttRec.onresult = ev => { sttTranscript = ev.results?.[0]?.[0]?.transcript || ''; }; try{ sttRec.start(); }catch{} }
-mediaRecorder.start(); isRecording = true; btn.classList.add('recording');
-toast('جاري التسجيل...');
-}catch{ toast('تعذر الوصول إلى الميكروفون'); }
-} else {
-isRecording = false; btn.classList.remove('recording');
-if (sttRec) { try{ sttRec.stop(); }catch{} }
-if (mediaRecorder && mediaRecorder.state !== 'inactive') mediaRecorder.stop();
-}
+  if (isGenerating) return;
+  const btn = $('#micBtn');
+  if (!isRecording) {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { toast('الميكروفون غير مدعوم'); return; }
+    try{
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      audioChunks = []; sttTranscript = '';
+      mediaRecorder = new MediaRecorder(stream);
+      mediaRecorder.ondataavailable = ev => { if (ev.data && ev.data.size) audioChunks.push(ev.data); };
+      mediaRecorder.onstop = () => {
+        stream.getTracks().forEach(t => t.stop());
+        const blob = new Blob(audioChunks, { type: mediaRecorder.mimeType || 'audio/webm' });
+        const reader = new FileReader();
+        reader.onloadend = async () => {
+          const text = sttTranscript || 'رسالة صوتية';
+          pushMessage({ who: 'user', text, audioData: reader.result });
+          const res = await askAI(text, null, { spoken: true, mode: 'voice' });
+          pushMessage({ who: 'ai', text: res.reply, imageUrl: res.imageUrl || '' });
+          speakSmooth(res.reply);
+        };
+        reader.readAsDataURL(blob);
+      };
+      sttRec = createSpeechRecognizer();
+      if (sttRec) { sttRec.onresult = ev => { sttTranscript = ev.results?.[0]?.[0]?.transcript || ''; }; try{ sttRec.start(); }catch{} }
+      mediaRecorder.start(); isRecording = true; btn.classList.add('recording');
+      toast('جاري التسجيل...');
+    }catch{ toast('تعذر الوصول إلى الميكروفون'); }
+  } else {
+    isRecording = false; btn.classList.remove('recording');
+    if (sttRec) { try{ sttRec.stop(); }catch{} }
+    if (mediaRecorder && mediaRecorder.state !== 'inactive') mediaRecorder.stop();
+  }
 }
 $('#micBtn').addEventListener('click', toggleChatRecording);
 
 let voiceCallListening = false, callRec = null;
 function openVoiceModal(){ if (!isGenerating) { $('#voiceModal').classList.add('open'); speakWelcome(true); } }
 function closeVoiceModal(){
-voiceCallListening = false; $('#voiceOrb').classList.remove('active'); $('#toggleCallListenBtn').textContent = 'ابدأ الاستماع';
-$('#voiceStatus').textContent = 'اضغط ابدأ للتحدث بدون كتابة';
-if (callRec) { try{ callRec.stop(); }catch{} }
-$('#voiceModal').classList.remove('open');
+  voiceCallListening = false; $('#voiceOrb').classList.remove('active'); $('#toggleCallListenBtn').textContent = 'ابدأ الاستماع';
+  $('#voiceStatus').textContent = 'اضغط ابدأ للتحدث بدون كتابة';
+  if (callRec) { try{ callRec.stop(); }catch{} }
+  $('#voiceModal').classList.remove('open');
 }
 $('#voiceCallBtn').addEventListener('click', openVoiceModal);
 $('#testWelcomeVoiceBtn').addEventListener('click', () => speakWelcome(true));
 $('#closeVoiceModalBtn').addEventListener('click', closeVoiceModal);
 $('#toggleCallListenBtn').addEventListener('click', () => {
-const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-if (!SR) { toast('التعرف الصوتي المباشر غير مدعوم هنا'); return; }
-if (!voiceCallListening) {
-voiceCallListening = true; $('#voiceOrb').classList.add('active'); $('#toggleCallListenBtn').textContent = 'إيقاف'; $('#voiceStatus').textContent = 'أستمع إليك الآن...';
-callRec = new SR(); callRec.lang = prefs.lang === 'en' ? 'en-US' : 'ar-SA'; callRec.interimResults = false;
-callRec.onresult = async ev => { const spokenText = ev.results?.[0]?.[0]?.transcript || ''; if (!spokenText) return; $('#voiceStatus').textContent = 'أنت: ' + spokenText; await sendChat(spokenText, { spoken: true }); };
-callRec.onend = () => { if (voiceCallListening) { try{ callRec.start(); }catch{} } };
-try{ callRec.start(); }catch{ closeVoiceModal(); }
-} else { closeVoiceModal(); }
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { toast('التعرف الصوتي المباشر غير مدعوم هنا'); return; }
+  if (!voiceCallListening) {
+    voiceCallListening = true; $('#voiceOrb').classList.add('active'); $('#toggleCallListenBtn').textContent = 'إيقاف'; $('#voiceStatus').textContent = 'أستمع إليك الآن...';
+    callRec = new SR(); callRec.lang = prefs.lang === 'en' ? 'en-US' : 'ar-SA'; callRec.interimResults = false;
+    callRec.onresult = async ev => { const spokenText = ev.results?.[0]?.[0]?.transcript || ''; if (!spokenText) return; $('#voiceStatus').textContent = 'أنت: ' + spokenText; await sendChat(spokenText, { spoken: true }); };
+    callRec.onend = () => { if (voiceCallListening) { try{ callRec.start(); }catch{} } };
+    try{ callRec.start(); }catch{ closeVoiceModal(); }
+  } else { closeVoiceModal(); }
 });
 </script>
 
-<script type="module">    
-  import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';    
-    
-  const SUPABASE_URL = 'https://ulgfryqypwzedmhxkpix.supabase.co';    
-  // ضع هنا مفتاح anon public من Supabase -> Project Settings -> API    
-  const SUPABASE_ANON_KEY = 'YOUR_SUPABASE_ANON_KEY';    
-    
-  const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);    
-    
-  function updateGoogleAuthUI(session) {    
-    const user = session && session.user;    
-    const statusEl = document.getElementById('googleAuthStatus');    
-    const statusSettingsEl = document.getElementById('googleAuthStatusSettings');    
-    const badgeEl = document.getElementById('googleAuthBadge');    
-    const labelEl = document.querySelector('#googleAuthBtn b');    
-    
-    if (user) {    
-      if (labelEl) labelEl.textContent = 'تسجيل الخروج من جوجل';    
-      if (statusEl) statusEl.textContent = user.email || 'مسجل الدخول';    
-      if (statusSettingsEl) statusSettingsEl.textContent = user.email || 'متصل';    
-      if (badgeEl) badgeEl.textContent = 'متصل';    
-    } else {    
-      if (labelEl) labelEl.textContent = 'تسجيل الدخول بجوجل';    
-      if (statusEl) statusEl.textContent = 'غير مسجل';    
-      if (statusSettingsEl) statusSettingsEl.textContent = 'ربط أو تسجيل الخروج';    
-      if (badgeEl) badgeEl.textContent = 'Google';    
-    }    
-  }    
-    
-  async function handleGoogleAuthClick() {    
-    const { data: { session } } = await supabase.auth.getSession();    
-    if (session) {    
-      const { error } = await supabase.auth.signOut();    
-      if (error) {    
-        toast('تعذر تسجيل الخروج');    
-        return;    
-      }    
-      toast('تم تسجيل الخروج');    
-      return;    
-    }    
-    
-    const { error } = await supabase.auth.signInWithOAuth({    
-      provider: 'google',    
-      options: {    
-        redirectTo: window.location.origin + window.location.pathname    
-      }    
-    });    
-    if (error) {    
-      toast('تعذر بدء تسجيل الدخول بجوجل');    
-    }    
-  }    
-    
-  document.getElementById('googleAuthBtn')?.addEventListener('click', handleGoogleAuthClick);    
-  document.getElementById('googleAuthBtnSettings')?.addEventListener('click', handleGoogleAuthClick);    
-    
-  const { data: { session } } = await supabase.auth.getSession();    
-  updateGoogleAuthUI(session);    
-    
-  supabase.auth.onAuthStateChange((_event, nextSession) => {    
-    updateGoogleAuthUI(nextSession);    
-  });    
-</script>  </body>    </html> 
+<script type="module">
+  import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+  const SUPABASE_URL = 'https://ulgfryqypwzedmhxkpix.supabase.co';
+  const storedKey = (() => {
+    try { return (localStorage.getItem('famo_supabase_anon_key') || '').trim(); }
+    catch { return ''; }
+  })();
+  // ضع مفتاح anon public هنا أو احفظه في localStorage تحت famo_supabase_anon_key
+  const SUPABASE_ANON_KEY = storedKey || 'YOUR_SUPABASE_ANON_KEY';
+  const authButtons = [document.getElementById('googleAuthBtn'), document.getElementById('googleAuthBtnSettings')].filter(Boolean);
+
+  if (!SUPABASE_ANON_KEY || SUPABASE_ANON_KEY === 'YOUR_SUPABASE_ANON_KEY') {
+    const statusEl = document.getElementById('googleAuthStatus');
+    const statusSettingsEl = document.getElementById('googleAuthStatusSettings');
+    if (statusEl) statusEl.textContent = 'إعداد Supabase مطلوب';
+    if (statusSettingsEl) statusSettingsEl.textContent = 'أضف مفتاح anon / publishable أولاً';
+    authButtons.forEach(button => button.addEventListener('click', () => toast('تسجيل Google غير مفعّل بعد: أضف مفتاح Supabase anon / publishable في إعدادات المشروع.')));
+  } else {
+    const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+    });
+
+    function getGoogleDisplayName(user) {
+      const meta = (user && user.user_metadata) || {};
+      return (meta.full_name || meta.name || meta.user_name || '').trim();
+    }
+
+    function updateGoogleAuthUI(session) {
+      const user = session && session.user;
+      const statusEl = document.getElementById('googleAuthStatus');
+      const statusSettingsEl = document.getElementById('googleAuthStatusSettings');
+      const badgeEl = document.getElementById('googleAuthBadge');
+      const labelEl = document.querySelector('#googleAuthBtn b');
+
+      if (user) {
+        const displayName = getGoogleDisplayName(user) || user.email || 'مستخدم Google';
+        if (typeof window.__setGoogleUserName === 'function') {
+          window.__setGoogleUserName(displayName);
+        }
+        if (labelEl) labelEl.textContent = 'تسجيل الخروج من جوجل';
+        if (statusEl) statusEl.textContent = displayName;
+        if (statusSettingsEl) statusSettingsEl.textContent = displayName;
+        if (badgeEl) badgeEl.textContent = 'متصل';
+      } else {
+        if (typeof window.__setGoogleUserName === 'function') {
+          window.__setGoogleUserName('');
+        }
+        if (labelEl) labelEl.textContent = 'تسجيل الدخول بجوجل';
+        if (statusEl) statusEl.textContent = 'غير مسجل';
+        if (statusSettingsEl) statusSettingsEl.textContent = 'ربط أو تسجيل الخروج';
+        if (badgeEl) badgeEl.textContent = 'Google';
+      }
+    }
+
+    async function handleGoogleAuthClick() {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (session) {
+        const { error } = await supabase.auth.signOut();
+        if (error) {
+          toast('تعذر تسجيل الخروج');
+          return;
+        }
+        toast('تم تسجيل الخروج');
+        return;
+      }
+
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: 'google',
+        options: {
+          redirectTo: window.location.origin + window.location.pathname
+        }
+      });
+      if (error) {
+        toast('تعذر بدء تسجيل الدخول بجوجل');
+      }
+    }
+
+    document.getElementById('googleAuthBtn')?.addEventListener('click', handleGoogleAuthClick);
+    document.getElementById('googleAuthBtnSettings')?.addEventListener('click', handleGoogleAuthClick);
+
+    const { data: { session } } = await supabase.auth.getSession();
+    updateGoogleAuthUI(session);
+
+    supabase.auth.onAuthStateChange((_event, nextSession) => {
+      updateGoogleAuthUI(nextSession);
+    });
+  }
+</script>
+</body>
+</html>
